@@ -5,8 +5,8 @@
  */
 import {decodeRealVariant, PAGE_SIZE, type RealVariant, type RealVariantSource} from './liveVariants';
 
-export const SNAPSHOT_DATE = '14 October 2026';
-export const SNAPSHOT_EXPECTED_COUNT = 2234;
+export const SNAPSHOT_DATE = '25 November 2026';
+export const SNAPSHOT_EXPECTED_COUNT = 2172;
 
 interface SnapshotPayload {
   snapshot_date: string;
@@ -21,7 +21,7 @@ async function snapshotRecords(): Promise<readonly RealVariant[]> {
   if (!recordsPromise) {
     recordsPromise = import('../data/cftr-public-snapshot.json').then(module => {
       const payload = module.default as unknown as SnapshotPayload;
-      if (payload.snapshot_date !== '2026-10-14' ||
+      if (payload.snapshot_date !== '2026-11-25' ||
           payload.record_count !== SNAPSHOT_EXPECTED_COUNT ||
           payload.records?.length !== SNAPSHOT_EXPECTED_COUNT ||
           payload.columns?.join(',') !== 'id,legacy_name,protein_name,cdna_name,alt_names')

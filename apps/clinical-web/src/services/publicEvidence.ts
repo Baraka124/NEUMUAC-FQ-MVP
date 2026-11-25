@@ -1,6 +1,6 @@
 import raw from '../data/cftr-evidence-snapshot.json';
 export interface EvidenceReference { id:number;variantId:string;type:string;title:string;url:string;source:string;category:string|null;journal:string|null;year:number|null;pmid:string|null;doi:string|null }
-export const EVIDENCE_SNAPSHOT_DATE='14 October 2026';
+export const EVIDENCE_SNAPSHOT_DATE='25 November 2026';
 export const EVIDENCE_REFERENCE_COUNT=154;
 const allowed=/^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov|scholar\.google\.com|www\.ncbi\.nlm\.nih\.gov|cftr2\.org|doi\.org)\//;
 const items:readonly EvidenceReference[]=Object.freeze(raw.records.map((r) => {
