@@ -270,7 +270,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,s
 /* Phase 3B — LIGHT-FIRST institutional research system, after the structural Phase 3A.
    Quiet pale navigation, white canvas, graphite type, deep-teal interaction only.
    Retain explicit visual hierarchy and never encode scientific certainty by colour. */
-:root{--subtle:#758880;background:#fbfcfa;color:#20332e}
+:root{background:#fbfcfa;color:#20332e}
 .app-frame,.app-frame.sidebar-collapsed{background:#fbfcfa}
 .sidebar{color:#274239;border-right:1px solid #dce5dd;box-shadow:inset -1px 0 #ffffffa8}
 .wordmark{color:#223c32}

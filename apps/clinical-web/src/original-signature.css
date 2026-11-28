@@ -14,11 +14,7 @@
 
 /* Original tokens as explicit, inspectable design vocabulary. */
 .app-frame{
- --nfq-signature-night:#05091a;
- --nfq-signature-sidebar:#0c1422;
- --nfq-signature-surface:#0f1d30;
  --nfq-signature-electric:#2979ff;
- --nfq-signature-cyan:#22c8d8;
  --nfq-signature-ink:#162540;
  --nfq-signature-secondary:#455672;
  --nfq-signature-muted:#64748b;
@@ -30,10 +26,7 @@
  --muted:var(--nfq-signature-muted);
  --line:var(--nfq-signature-rule);
  --paper:var(--nfq-signature-paper);
- --accent:var(--nfq-signature-electric);
  --focus:var(--nfq-signature-electric);
- --nfq-ink:var(--nfq-signature-ink);
- --nfq-muted:var(--nfq-signature-muted);
  --nfq-line:var(--nfq-signature-rule);
  --nfq-accent:var(--nfq-signature-electric);
 }

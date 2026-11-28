@@ -9,14 +9,10 @@
 .app-frame{
  --nfq-e03-shadow:0 12px 32px rgba(14,31,57,.10);
  --nfq-e03-dialog-edge:#d9e2ed;
- --nfq-e03-hairline:#e5eaf1;
- --nfq-e03-subhead:#576b84;
 }
 .app-frame[data-nfq-theme="midnight"]{
  --nfq-e03-shadow:0 18px 38px rgba(0,0,0,.30);
  --nfq-e03-dialog-edge:#3b4d67;
- --nfq-e03-hairline:#35445c;
- --nfq-e03-subhead:#b1c3da;
 }
 /* Dialogs must read as a distinct instrument, not another webpage. */
 .app-frame .workspace-launcher{
@@ -210,10 +206,6 @@
 .app-frame{
  --nfq-editorial-measure:68ch;
  --nfq-editorial-rhythm:1.54;
- --nfq-editorial-quiet:#64758a;
-}
-.app-frame[data-nfq-theme="midnight"]{
- --nfq-editorial-quiet:#b4c5db;
 }
 /* Quiet, useful hierarchy: reduce artificial letter spacing on utility text. */
 .app-frame .workspace-frame :is(

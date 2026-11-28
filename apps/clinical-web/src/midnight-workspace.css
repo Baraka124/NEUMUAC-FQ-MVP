@@ -34,7 +34,6 @@
  --nfq-night-canvas:#05091a;
  --nfq-night-header:#0c1422;
  --nfq-night-paper:#0f1d30;
- --nfq-night-raised:#15263d;
  --nfq-night-soft:#111f33;
  --nfq-night-line:rgba(119,157,218,.25);
  --nfq-night-ink:#eef5ff;
@@ -51,24 +50,13 @@
  --nfq-signature-hover:var(--nfq-night-hover);
  --ink:var(--nfq-night-ink);
  --muted:var(--nfq-night-muted);
- --subtle:var(--nfq-night-subtle);
  --paper:var(--nfq-night-paper);
  --line:var(--nfq-night-line);
- --accent:#7caeff;
  --focus:#94c5ff;
- --nfq-ink:var(--nfq-night-ink);
- --nfq-muted:var(--nfq-night-muted);
  --nfq-line:var(--nfq-night-line);
- --nfq-canvas:var(--nfq-night-canvas);
- --nfq-surface:var(--nfq-night-paper);
  --nfq-accent:#7caeff;
  --border:var(--nfq-night-line);
- --border-strong:rgba(133,176,240,.42);
  --surface:var(--nfq-night-paper);
- --surface-alt:var(--nfq-night-soft);
- --text-primary:var(--nfq-night-ink);
- --text-secondary:var(--nfq-night-muted);
- --text-tertiary:var(--nfq-night-subtle);
  --text-muted:var(--nfq-night-muted);
  background:var(--nfq-night-canvas);
 }

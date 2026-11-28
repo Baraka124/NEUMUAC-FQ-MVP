@@ -1,7 +1,6 @@
 /* neumuuacFQ / Ultra-system signature v1. Shared research shell + responsive hierarchy.
    Presentation-only. Does not change scientific records, authorization or discovery. */
-:root{
- --nfq-forest:#153b34;--nfq-forest-deep:#102d29;
+:root{--nfq-forest-deep:#102d29;
 }
 body{font-size:14px}
 .sidebar{background:var(--nfq-forest-deep);padding-top:27px}

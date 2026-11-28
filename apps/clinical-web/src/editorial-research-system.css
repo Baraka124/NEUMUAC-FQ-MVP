@@ -24,7 +24,6 @@
  --ed-side:#0c1422;
  --ed-side-text:#dbe5f2;
  --ed-side-muted:#96abc5;
- --ed-radius:5px;
  --ed-text:13px;
  --ed-heading:clamp(29px,2.45vw,38px);
  font-size:var(--ed-text);
