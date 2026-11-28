@@ -1,3 +1,4 @@
+-- NOT a migration: run once by the project owner in the Supabase SQL editor on 2026-11-25; not in supabase_migrations history. Kept for the record.
 -- Applied to project oxlkisjwfarseyqgeyuw on 2026-11-25 (accuracy audit vs CFTR2 30-Jan-2026 and Burgel 2025). Recorded here so the repo reflects the live schema.
 -- Run by the project owner in the SQL editor (single transaction).
 -- NeumuacFQ accuracy corrections, 25 Nov 2026 — run AFTER parts 1-2 (already applied: backup + Burgel reference table)

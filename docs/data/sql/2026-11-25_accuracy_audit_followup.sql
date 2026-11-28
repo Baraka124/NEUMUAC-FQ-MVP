@@ -1,3 +1,4 @@
+-- NOT a migration: run once by the project owner in the Supabase SQL editor on 2026-11-25; not in supabase_migrations history. Kept for the record.
 -- Applied to project oxlkisjwfarseyqgeyuw on 2026-11-25 (accuracy audit vs CFTR2 30-Jan-2026 and Burgel 2025). Recorded here so the repo reflects the live schema.
 -- Follow-up to NeumuacFQ_corrections_20261125.sql — run once in the SQL editor (Cystic Fibrosis project)
 begin;
