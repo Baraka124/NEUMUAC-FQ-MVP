@@ -36,11 +36,11 @@
 .app-frame .nfq-evidence-heading h1,
 .app-frame .helios-head h1{color:var(--nfq-signature-ink)!important}
 .app-frame .page h2,.app-frame .nfq-therapy-heading h3,
-.app-frame .variant-page .rail-topline h2{color:#243a58!important}
+.app-frame .variant-page .rail-topline h2{color:var(--nfq-ink)!important}
 .app-frame .eyebrow,.app-frame .section-label,
-.app-frame .nfq-therapy-kicker{color:#5e7391!important}
+.app-frame .nfq-therapy-kicker{color:var(--nfq-ink-3)!important}
 .app-frame :is(.surface,.record-overview,.record-rail,.nfq-therapy,.unselected-record){
- background:#fff!important;border-color:var(--nfq-signature-rule)!important;box-shadow:none!important;
+ background:var(--nfq-paper)!important;border-color:var(--nfq-signature-rule)!important;box-shadow:none!important;
 }
 
 /* Original night navigation against the calm, premium daylight workspace. */
@@ -60,16 +60,16 @@
 }
 .app-frame .nfq-therapy-row[data-therapy="ETI"] .nfq-therapy-row-main,
 .app-frame .nfq-therapy-row[data-therapy="ALYFTREK"] .nfq-therapy-row-main{
- background:linear-gradient(90deg,rgba(41,121,255,.045),#fff 75%)!important;
+ background:linear-gradient(90deg,rgba(41,121,255,.045),var(--nfq-paper) 75%)!important;
 }
 .app-frame :is(.nfq-therapy-jump a,.nfq-dossier-jump a,.nfq-therapy-genotype-link){
- color:#255bb4!important;background:#fff!important;border-color:#cbd6e6!important;box-shadow:none!important;
+ color:var(--nfq-accent-text)!important;background:var(--nfq-paper)!important;border-color:var(--nfq-line-strong)!important;box-shadow:none!important;
 }
 .app-frame :is(.nfq-therapy-jump a,.nfq-dossier-jump a,.nfq-therapy-genotype-link):hover{
  background:var(--nfq-signature-hover)!important;border-color:#9ab9e8!important;
 }
-.app-frame .nfq-therapy-detail{border-left-color:var(--nfq-signature-electric)!important;background:#f7faff!important}
-.app-frame .nfq-therapy-result{color:#244b79!important}
+.app-frame .nfq-therapy-detail{border-left-color:var(--nfq-signature-electric)!important;background:var(--nfq-hover)!important}
+.app-frame .nfq-therapy-result{color:var(--nfq-accent-deep)!important}
 
 /* Quiet buttons: 40px interactive floor with much calmer visible weight.
  * The original .btn-sm was 34px; we retain that compact feeling using
@@ -93,8 +93,8 @@
  line-height:1.3!important;
  text-decoration:none;
  background:transparent!important;
- color:#285caa!important;
- border:1px solid #c8d5e8!important;
+ color:var(--nfq-accent-text)!important;
+ border:1px solid var(--nfq-line-strong)!important;
  box-shadow:none!important;
  transform:none!important;
  transition:background-color .12s ease,border-color .12s ease,color .12s ease!important;
@@ -107,7 +107,7 @@
 ):hover:not(:disabled),
 .app-frame .pair-drugs :is(.pair-drugs-actions button,.pair-drugs-main button):hover:not(:disabled),
 .app-frame .nfq-evidence-curation-item button:hover:not(:disabled){
- background:var(--nfq-signature-hover)!important;border-color:#92b4ea!important;color:#164da4!important;
+ background:var(--nfq-signature-hover)!important;border-color:#92b4ea!important;color:var(--nfq-accent-deep)!important;
 }
 .app-frame .nfq-science-ui :is(.nfq-therapy-inspect,.nfq-details-trigger)[aria-expanded=true]{
  background:rgba(41,121,255,.075)!important;border-color:#88b2ee!important;
@@ -123,9 +123,9 @@
 
 /* Original light-theme navigation on narrow screens. No fixed overlays. */
 @media(max-width:760px){
- .app-frame .mobile-nav{background:#fff!important;border-bottom:1px solid var(--nfq-signature-rule)!important}
- .app-frame .mobile-nav a{background:#fff!important;color:#344e71!important;border-bottom-color:var(--nfq-signature-rule)!important}
- .app-frame .mobile-nav a.router-link-exact-active{background:rgba(41,121,255,.085)!important;color:#184d9f!important;box-shadow:inset 2px 0 var(--nfq-signature-electric)!important}
+ .app-frame .mobile-nav{background:var(--nfq-paper)!important;border-bottom:1px solid var(--nfq-signature-rule)!important}
+ .app-frame .mobile-nav a{background:var(--nfq-paper)!important;color:var(--nfq-ink-2)!important;border-bottom-color:var(--nfq-signature-rule)!important}
+ .app-frame .mobile-nav a.router-link-exact-active{background:rgba(41,121,255,.085)!important;color:var(--nfq-accent-deep)!important;box-shadow:inset 2px 0 var(--nfq-signature-electric)!important}
  .app-frame .nfq-therapy-row-main{min-height:60px!important}
  .app-frame .nfq-science-ui :is(.nfq-therapy-inspect,.nfq-dossier-jump a,.nfq-therapy-jump a){padding:7px 8px!important;font-size:11px!important}
 }
@@ -220,7 +220,7 @@
 }
 .app-frame .workspace-launcher-trigger kbd{
  flex:none;
- border-color:#dbe5f1;
+ border-color:var(--nfq-line);
  padding:2px 4px;
 }
 .app-frame .header-environment{

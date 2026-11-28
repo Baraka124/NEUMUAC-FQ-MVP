@@ -34,15 +34,15 @@ async function submit(){
  </main>
 </template>
 <style scoped>
-.nfq-recovery-page{min-height:75dvh;display:grid;place-items:center;padding:clamp(20px,5vw,70px);background:#fafbf9;color:#223c45}
-.nfq-recovery-panel{width:min(100%,480px);padding:28px;border:1px solid #d7e1df;background:#fff;border-radius:7px}
+.nfq-recovery-page{min-height:75dvh;display:grid;place-items:center;padding:clamp(20px,5vw,70px);background:var(--nfq-paper);color:var(--nfq-ink)}
+.nfq-recovery-panel{width:min(100%,480px);padding:28px;border:1px solid var(--nfq-line);background:var(--nfq-paper);border-radius:7px}
 .nfq-recovery-logo{max-width:175px;max-height:74px;object-fit:contain;margin-bottom:18px}
 .nfq-recovery-panel h1{font-size:clamp(23px,3vw,31px);line-height:1.2;letter-spacing:-.035em}
-.nfq-recovery-panel p{font-size:13px;line-height:1.7;color:#5b7079}
+.nfq-recovery-panel p{font-size:13px;line-height:1.7;color:var(--nfq-ink-3)}
 .nfq-recovery-panel form{display:grid;gap:12px;margin:22px 0}
 .nfq-recovery-panel label{font-size:12px;font-weight:650}
-.nfq-recovery-panel input{min-height:44px;border:1px solid #b9c9cc;border-radius:5px;padding:10px 12px;background:#fff;color:#223c45}
-.nfq-recovery-panel button{min-height:43px;padding:10px 18px;border:0;border-radius:5px;background:#193d4b;color:#fff;font-weight:650;cursor:pointer}
+.nfq-recovery-panel input{min-height:44px;border:1px solid var(--nfq-line-strong);border-radius:5px;padding:10px 12px;background:var(--nfq-paper);color:var(--nfq-ink)}
+.nfq-recovery-panel button{min-height:43px;padding:10px 18px;border:0;border-radius:5px;background:#193d4b;color:var(--nfq-on-accent);font-weight:650;cursor:pointer}
 .nfq-recovery-panel button:disabled{opacity:.55}
-.nfq-recovery-panel a{display:inline-flex;margin-top:12px;color:#265c69;font-size:13px}
+.nfq-recovery-panel a{display:inline-flex;margin-top:12px;color:var(--nfq-ink-2);font-size:13px}
 </style>

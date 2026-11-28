@@ -188,52 +188,52 @@ const areas=[
 /* Clinical Mineral · restrained scientific review. Read-only behavior is defined in the source layer. */
 .helios-workspace{max-width:1180px;min-width:0;margin:0 auto;padding-bottom:44px}
 .helios-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:11px;margin-bottom:13px}
-.helios-head h1{margin:0;font-size:clamp(27px,2.8vw,37px);font-weight:740;letter-spacing:-.04em;line-height:1.15;color:#292f33}
+.helios-head h1{margin:0;font-size:clamp(27px,2.8vw,37px);font-weight:740;letter-spacing:-.04em;line-height:1.15;color:var(--nfq-ink)}
 .helios-head :deep(.nfq-context-help summary){width:34px;height:34px}
-.helios-current{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:35px;margin:0 0 14px;padding:3px 0 9px;border-bottom:1px solid #dce1de;font-size:12px;font-weight:570;color:#50616a;overflow-wrap:anywhere}
+.helios-current{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:35px;margin:0 0 14px;padding:3px 0 9px;border-bottom:1px solid var(--nfq-line);font-size:12px;font-weight:570;color:var(--nfq-ink-2);overflow-wrap:anywhere}
 .helios-status-dot{width:7px;height:7px;flex:none;background:#89949b;border-radius:50%}
 .helios-status-sep{opacity:.5}
-.helios-panel{display:grid;grid-template-columns:minmax(190px,236px) minmax(0,1fr);background:#fff;border:1px solid #dce1de;border-radius:5px;min-width:0;overflow:visible;box-shadow:none}
-.helios-area-nav{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:13px 10px;background:#f7f8f6;border-right:1px solid #dce1de;min-width:0}
-.helios-area-nav button{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:43px;padding:9px 13px;border:1px solid transparent;border-radius:3px;background:transparent;color:#47565e;font:inherit;font-size:12px;font-weight:640;line-height:1.4;text-align:left;cursor:pointer}
-.helios-area-nav button:hover{background:#eef2f0;border-color:#dce1de}
-.helios-area-nav button.helios-area-selected{background:#e6eeee;border-color:#ccdadb;box-shadow:inset 3px 0 #197b82;color:#253940}
+.helios-panel{display:grid;grid-template-columns:minmax(190px,236px) minmax(0,1fr);background:var(--nfq-paper);border:1px solid var(--nfq-line);border-radius:5px;min-width:0;overflow:visible;box-shadow:none}
+.helios-area-nav{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:13px 10px;background:var(--nfq-canvas);border-right:1px solid var(--nfq-line);min-width:0}
+.helios-area-nav button{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:43px;padding:9px 13px;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--nfq-ink-2);font:inherit;font-size:12px;font-weight:640;line-height:1.4;text-align:left;cursor:pointer}
+.helios-area-nav button:hover{background:var(--nfq-success-soft);border-color:var(--nfq-line)}
+.helios-area-nav button.helios-area-selected{background:var(--nfq-sunken);border-color:var(--nfq-line-strong);box-shadow:inset 3px 0 #197b82;color:var(--nfq-ink)}
 .helios-area-nav button:focus-visible,.helios-review-steps button:focus-visible,.helios-proposal-list button:focus-visible,.helios-queue-pages button:focus-visible,.helios-selected-review button:focus-visible,.helios-source-continuity a:focus-visible{outline:2px solid #197b82;outline-offset:3px}
 .helios-area-detail{grid-column:2;grid-row:1;min-width:0;padding:clamp(17px,2.25vw,27px);min-height:220px}
 .helios-area-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 0 15px}
-.helios-area-intro h2{margin:0;color:#292f33;font-size:clamp(19px,1.8vw,24px);font-weight:730;letter-spacing:-.03em;line-height:1.2}
+.helios-area-intro h2{margin:0;color:var(--nfq-ink);font-size:clamp(19px,1.8vw,24px);font-weight:730;letter-spacing:-.03em;line-height:1.2}
 .helios-area-intro :deep(.nfq-context-help summary){width:30px;height:30px}
-.helios-read-state{padding:6px 0;color:#50616a;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.helios-read-state{padding:6px 0;color:var(--nfq-ink-2);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
 .helios-proposal-list{display:grid;gap:7px;margin:12px 0 0}
-.helios-proposal-list button{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;min-width:0;padding:13px 14px;background:#fff;border:1px solid #dce1de;border-radius:4px;font:inherit;font-size:12px;color:#35444b;text-align:left;cursor:pointer}
+.helios-proposal-list button{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;min-width:0;padding:13px 14px;background:var(--nfq-paper);border:1px solid var(--nfq-line);border-radius:4px;font:inherit;font-size:12px;color:var(--nfq-ink-2);text-align:left;cursor:pointer}
 .helios-proposal-list button strong{font-weight:690;letter-spacing:-.01em}
-.helios-proposal-list button:hover{background:#f5f7f6}
-.helios-selected-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;color:#65717a;font-size:12px}
-.helios-selected-review button{padding:6px 0;background:transparent;border:0;color:#245f66;font:inherit;font-weight:670;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.helios-proposal-list button:hover{background:var(--nfq-canvas)}
+.helios-selected-review{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;color:var(--nfq-ink-3);font-size:12px}
+.helios-selected-review button{padding:6px 0;background:transparent;border:0;color:var(--nfq-ink-2);font:inherit;font-weight:670;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .helios-review-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0}
-.helios-review-steps button{min-height:40px;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:4px;color:#56656d;font:inherit;font-size:12px;font-weight:640;cursor:pointer}
-.helios-review-steps button:hover{background:#f5f7f6}
-.helios-review-steps button[aria-pressed="true"]{color:#245f66;border-color:#c7d8d9;background:#e9f1f1}
+.helios-review-steps button{min-height:40px;padding:8px 12px;background:transparent;border:1px solid transparent;border-radius:4px;color:var(--nfq-ink-2);font:inherit;font-size:12px;font-weight:640;cursor:pointer}
+.helios-review-steps button:hover{background:var(--nfq-canvas)}
+.helios-review-steps button[aria-pressed="true"]{color:var(--nfq-ink-2);border-color:var(--nfq-line-strong);background:var(--nfq-sunken)}
 .helios-assessment-grid{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 22px;min-width:0;margin:0;padding:0}
 .helios-assessment-cell:not([hidden]){display:block;flex:1 1 220px;min-width:0;padding:9px 0 11px}
 .helios-assessment-cell[hidden]{display:none}
-.helios-assessment-label{display:block;margin:0 0 6px;color:#485962;font-size:11px;font-weight:720}
-.helios-assessment-cell p{margin:0;color:#5e6b73;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.helios-assessment-label{display:block;margin:0 0 6px;color:var(--nfq-ink-2);font-size:11px;font-weight:720}
+.helios-assessment-cell p{margin:0;color:var(--nfq-ink-3);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .helios-recovery-sections{display:grid;gap:11px;margin:1px 0 0}
 .helios-recovery-sections>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 20px;min-width:0;padding:7px 0;border:0}
-.helios-recovery-sections strong{color:#343f46;font-size:12px;font-weight:730}
-.helios-recovery-sections span{color:#65717a;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.helios-recovery-sections strong{color:var(--nfq-ink-2);font-size:12px;font-weight:730}
+.helios-recovery-sections span{color:var(--nfq-ink-3);font-size:11px;line-height:1.55;overflow-wrap:anywhere}
 .helios-restricted{display:inline-flex;align-items:center;gap:7px;min-width:0}
-.helios-restricted svg{flex:none;color:#65717a;opacity:.75}
+.helios-restricted svg{flex:none;color:var(--nfq-ink-3);opacity:.75}
 .helios-source-continuity{margin:18px 0 0;font-size:12px;line-height:1.5}
-.helios-source-continuity a,.helios-queue-access a{color:#245f66;font-weight:670;text-decoration:underline;text-underline-offset:3px}
-.helios-queue-pages{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 0;font-size:12px;color:#65717a}
-.helios-queue-pages button{min-height:40px;padding:8px 12px;border:1px solid #dce1de;border-radius:4px;background:#fff;color:#245f66;font:inherit;font-weight:650;cursor:pointer}
+.helios-source-continuity a,.helios-queue-access a{color:var(--nfq-ink-2);font-weight:670;text-decoration:underline;text-underline-offset:3px}
+.helios-queue-pages{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 0;font-size:12px;color:var(--nfq-ink-3)}
+.helios-queue-pages button{min-height:40px;padding:8px 12px;border:1px solid var(--nfq-line);border-radius:4px;background:var(--nfq-paper);color:var(--nfq-ink-2);font:inherit;font-weight:650;cursor:pointer}
 .helios-queue-pages button:disabled{opacity:.45;cursor:not-allowed}
 .helios-queue-access{margin:13px 0 0}
 @media(max-width:900px){
  .helios-panel{grid-template-columns:minmax(0,1fr)}
- .helios-area-nav{grid-column:1;grid-row:1;flex-direction:row;flex-wrap:wrap;gap:5px;padding:10px;background:#f7f8f6;border-right:0;border-bottom:1px solid #dce1de}
+ .helios-area-nav{grid-column:1;grid-row:1;flex-direction:row;flex-wrap:wrap;gap:5px;padding:10px;background:var(--nfq-canvas);border-right:0;border-bottom:1px solid var(--nfq-line)}
  .helios-area-nav button{flex:1 1 145px;justify-content:center;text-align:center;min-height:40px;padding:8px 10px}
  .helios-area-detail{grid-column:1;grid-row:2;min-height:170px}
 }
@@ -276,9 +276,9 @@ const areas=[
 }
 .helios-workspace .helios-area-nav button.helios-area-selected{
  background:rgba(41,121,255,.065);
- color:#285caa;
+ color:var(--nfq-accent-text);
  border-color:#aec6e8;
- box-shadow:inset 2px 0 #2979ff;
+ box-shadow:inset 2px 0 var(--nfq-brand);
 }
 .helios-workspace .helios-area-detail{
  padding:clamp(14px,1.7vw,22px);
@@ -292,24 +292,24 @@ const areas=[
  width:auto;
  flex:0 1 auto;
  padding:7px 10px;
- border:1px solid #d5e0ee;
+ border:1px solid var(--nfq-line);
  border-radius:6px;
  background:transparent;
  box-shadow:none;
- color:#426182;
+ color:var(--nfq-ink-2);
  font-size:11.5px;
  font-weight:580;
 }
 .helios-workspace .helios-review-steps button[aria-pressed="true"]{
  background:rgba(41,121,255,.065);
  border-color:#9fbee9;
- color:#285caa;
+ color:var(--nfq-accent-text);
 }
 .helios-workspace .helios-queue-pages{
  flex-wrap:wrap;
 }
 .helios-workspace :is(.helios-area-nav button,.helios-review-steps button):focus-visible{
- outline:2px solid #2979ff;
+ outline:2px solid var(--nfq-brand);
  outline-offset:2px;
 }
 @media(max-width:900px){

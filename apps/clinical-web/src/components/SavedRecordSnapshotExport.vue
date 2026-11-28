@@ -67,14 +67,14 @@ async function exportLive():Promise<void>{
 .nfq-snapshot-actions>button{
  display:inline-flex;align-items:center;justify-content:center;
  min-height:40px;width:auto;max-width:100%;padding:7px 11px;
- border:1px solid #c8d5e8;border-radius:6px;background:transparent;
- color:#2d60a9;box-shadow:none;font-family:inherit;font-size:11.5px;
+ border:1px solid var(--nfq-line-strong);border-radius:6px;background:transparent;
+ color:var(--nfq-accent-text);box-shadow:none;font-family:inherit;font-size:11.5px;
  font-weight:600;line-height:1.3;cursor:pointer
 }
 .nfq-snapshot-actions>button:hover:not(:disabled){border-color:#94b7e4;background:rgba(41,121,255,.055)}
 .nfq-snapshot-actions>button:disabled{opacity:.55;cursor:default}
-.nfq-snapshot-actions>button:focus-visible{outline:2px solid #2979ff;outline-offset:2px}
-.nfq-snapshot-status{margin:2px 0 0;font-size:11px;line-height:1.55;color:#657e99}
+.nfq-snapshot-actions>button:focus-visible{outline:2px solid var(--nfq-brand);outline-offset:2px}
+.nfq-snapshot-status{margin:2px 0 0;font-size:11px;line-height:1.55;color:var(--nfq-ink-3)}
 .app-frame[data-nfq-theme="midnight"] .nfq-snapshot-actions>button{
  background:transparent!important;border-color:var(--nfq-night-line)!important;
  color:var(--nfq-night-link)!important

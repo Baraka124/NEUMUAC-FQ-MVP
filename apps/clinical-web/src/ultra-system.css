@@ -19,15 +19,15 @@ main{padding-top:25px}
 .surface p{line-height:1.6}
 button,input,select,textarea{accent-color:var(--nfq-accent)}
 input,select,textarea{max-width:100%}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #24765e;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--nfq-success);outline-offset:3px}
 .page-footer{border-color:var(--nfq-line)}
 /* Scientific search: large identifiers, restrained status and true selected-record hierarchy */
 .record-list{gap:5px}
-.record-list button{background:#fff;border-color:#e3eae6;border-radius:5px}
-.record-first strong{font-size:14px;color:#203f34}
-.record-rail input{min-height:46px;border-color:#c7d5ce;border-radius:5px}
+.record-list button{background:var(--nfq-paper);border-color:var(--nfq-line);border-radius:5px}
+.record-first strong{font-size:14px;color:var(--nfq-ink)}
+.record-rail input{min-height:46px;border-color:var(--nfq-line-strong);border-radius:5px}
 .facet-set button{border-radius:4px}
-.facet-set button[aria-pressed=true]{background:#e7f2eb;color:#1d5b43;border-color:#a1c7b0}
+.facet-set button[aria-pressed=true]{background:var(--nfq-success-soft);color:var(--nfq-success);border-color:#a1c7b0}
 /* Therapy evidence is a scientific comparison, not another decorative card */
 .nfq-therapy-source-type{line-height:1.5!important;letter-spacing:.005em}
 .nfq-therapy-detail{line-height:1.55}
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .intro{font-size:13px;line-height:1.55;margin-bottom:19px}
  .surface,.variant-columns .surface,.record-overview,.record-section,.unselected-record,.record-rail{padding:17px;border-radius:5px}
  .mobile-nav{padding:12px 14px;gap:3px;grid-template-columns:1fr}
- .mobile-nav a{background:#fff;border-bottom:1px solid var(--nfq-line);min-height:46px;display:flex;align-items:center}
+ .mobile-nav a{background:var(--nfq-paper);border-bottom:1px solid var(--nfq-line);min-height:46px;display:flex;align-items:center}
  .nfq-therapy-result{grid-column:1!important;grid-row:2!important}
  .nfq-therapy-inspect{grid-column:2!important;grid-row:1/span 2!important}
  .nfq-therapy-meta{grid-template-columns:1fr 1fr!important;gap:12px}

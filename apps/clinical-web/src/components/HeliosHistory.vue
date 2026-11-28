@@ -63,9 +63,9 @@ const words=(v:string|null)=>v?v.replace(/_/g,' ').toLowerCase():'—';
 <style scoped>
 .hh{display:grid;gap:1.25rem}
 .hh h3{margin:0 0 .3rem}
-.hh-muted{color:var(--muted,#667085);font-size:.85rem}
+.hh-muted{color:var(--muted,var(--nfq-ink-3));font-size:.85rem}
 .hh-table{border-collapse:collapse;width:100%;font-size:.85rem}
-.hh-table th,.hh-table td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line,#d0d5dd)}
+.hh-table th,.hh-table td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line,var(--nfq-line-strong))}
 .hh-trail{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;font-size:.9rem}
 .hh-change{font-family:ui-monospace,monospace;font-size:.8rem}
 </style>

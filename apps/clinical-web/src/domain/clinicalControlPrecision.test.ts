@@ -4,12 +4,16 @@ import {readFileSync} from 'node:fs';
 const e01=readFileSync(new URL('../clinical-editorial-foundation.css',import.meta.url),'utf8');
 const e02=readFileSync(new URL('../clinical-control-precision.css',import.meta.url),'utf8');
 const main=readFileSync(new URL('../main.ts',import.meta.url),'utf8');
+const tokens=readFileSync(new URL('../design-tokens.css',import.meta.url),'utf8');
 describe('E02 clinical precision controls',()=>{
  it('preserves the original institutional sidebar and canvas after the E01 correction',()=>{
   expect(e01).toContain('--ed-side:#0c1422;');
   expect(e01).toContain('--ed-canvas:#f4f5f7;');
-  expect(e01).toContain('background:#0c1422!important');
-  expect(e01).toContain('background:#f4f5f7!important');
+  // Sidebar and canvas now resolve through the design tokens, which keep the original values.
+  expect(e01).toContain('background:var(--nfq-side)!important');
+  expect(e01).toContain('background:var(--nfq-canvas)!important');
+  expect(tokens).toContain('--nfq-side:#0c1422;');
+  expect(tokens).toContain('--nfq-canvas:#f4f5f7;');
  });
  it('loads after E01 and avoids mutations to domain/therapy code',()=>{
   expect(main.indexOf("import './clinical-control-precision.css';"))

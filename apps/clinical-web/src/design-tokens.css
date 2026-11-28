@@ -1,0 +1,81 @@
+/*
+ * NeumuacFQ design tokens — the single source of colour for both themes.
+ *
+ * Values are not new: surfaces, ink and lines come from the editorial research
+ * layer the app already renders with; brand blue, status colours and the
+ * CFTR functional-class palette (I–VI) come from the original index.html
+ * (Big-B-LAB/NeumuacFQ, ef2d371), where class colour carried clinical meaning.
+ *
+ * Roles:
+ *   text      --nfq-ink, --nfq-ink-2, --nfq-ink-3, --nfq-on-accent, --nfq-accent-text, status/class -text
+ *   surface   --nfq-canvas, --nfq-paper, --nfq-sunken, --nfq-hover, --nfq-side, *-soft, --nfq-brand
+ *   line      --nfq-line, --nfq-line-strong, --nfq-focus, status/class solids
+ * Sidebar and on-accent tokens are deliberately identical in both themes.
+ */
+:root,
+.app-frame{
+ --nfq-canvas:#f4f5f7;
+ --nfq-paper:#ffffff;
+ --nfq-sunken:#eaeef3;
+ --nfq-hover:#f2f5fa;
+ --nfq-side:#0c1422;
+ --nfq-side-raised:#16233a;
+
+ --nfq-ink:#14233c;
+ --nfq-ink-2:#465973;
+ --nfq-ink-3:#687b92;
+ --nfq-on-accent:#ffffff;
+ --nfq-side-text:#dbe5f2;
+ --nfq-side-muted:#96abc5;
+
+ --nfq-line:#e2e7ee;
+ --nfq-line-strong:#cad5e3;
+
+ --nfq-brand:#2979ff;
+ --nfq-accent-text:#2b66bb;
+ --nfq-accent-deep:#1d4f99;
+ --nfq-accent-soft:#eaf1ff;
+ --nfq-focus:#2979ff;
+
+ --nfq-success:#1d7a52;--nfq-success-soft:#e6f4ec;
+ --nfq-warning:#a15c07;--nfq-warning-soft:#fdf2e0;
+ --nfq-danger:#b42318;--nfq-danger-soft:#fdecea;
+
+ --nfq-class-i:#c93c3c;  --nfq-class-i-soft:#fdeeee;
+ --nfq-class-ii:#c2620f; --nfq-class-ii-soft:#fdf1e6;
+ --nfq-class-iii:#16825a;--nfq-class-iii-soft:#e8f6ef;
+ --nfq-class-iv:#2766c4; --nfq-class-iv-soft:#ebf2fd;
+ --nfq-class-v:#7c4ddb;  --nfq-class-v-soft:#f3eefd;
+ --nfq-class-vi:#c0367f; --nfq-class-vi-soft:#fcedf5;
+}
+
+html:has(.app-frame[data-nfq-theme="midnight"]),
+.app-frame[data-nfq-theme="midnight"]{
+ --nfq-canvas:#05091a;
+ --nfq-paper:#0f1d30;
+ --nfq-sunken:#0b1626;
+ --nfq-hover:#182b45;
+
+ --nfq-ink:#eef5ff;
+ --nfq-ink-2:#b1c3dc;
+ --nfq-ink-3:#95aac7;
+
+ --nfq-line:#22344d;
+ --nfq-line-strong:#324a6a;
+
+ --nfq-accent-text:#96beff;
+ --nfq-accent-deep:#c3d8ff;
+ --nfq-accent-soft:#13294a;
+ --nfq-focus:#96beff;
+
+ --nfq-success:#34d399;--nfq-success-soft:#0f2b2a;
+ --nfq-warning:#fbbf24;--nfq-warning-soft:#2b2514;
+ --nfq-danger:#f87171;--nfq-danger-soft:#2e1824;
+
+ --nfq-class-i:#f87171;  --nfq-class-i-soft:#2a1726;
+ --nfq-class-ii:#fb923c; --nfq-class-ii-soft:#2a1f1f;
+ --nfq-class-iii:#34d399;--nfq-class-iii-soft:#0f2b2a;
+ --nfq-class-iv:#60a5fa; --nfq-class-iv-soft:#13264a;
+ --nfq-class-v:#c084fc;  --nfq-class-v-soft:#221d45;
+ --nfq-class-vi:#f472b6; --nfq-class-vi-soft:#2a1a38;
+}

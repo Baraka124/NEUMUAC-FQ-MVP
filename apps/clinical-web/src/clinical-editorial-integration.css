@@ -70,7 +70,7 @@
 }
 .app-frame[data-nfq-theme="light"] .workspace-launcher{
  border:1px solid var(--nfq-e03-dialog-edge);
- background:#fff;
+ background:var(--nfq-paper);
 }
 .app-frame[data-nfq-theme="midnight"] .workspace-launcher{
  border:1px solid var(--nfq-e03-dialog-edge);
@@ -335,14 +335,14 @@
   border:1px solid #455771!important;
   border-radius:5px!important;
   background:transparent!important;
-  color:#c5d7ed!important;
+  color:var(--nfq-side-text)!important;
   box-shadow:none!important;
   transform:none!important;
   z-index:auto;
  }
  .app-frame .sidebar .nfq-sidebar-brand-row>.sidebar-toggle:hover{
-  background:#1b2b43!important;
-  color:#fff!important;
+  background:var(--nfq-side-raised)!important;
+  color:var(--nfq-on-accent)!important;
   border-color:#7898c0!important;
  }
  .app-frame .sidebar .nfq-sidebar-brand-row>.sidebar-toggle:focus-visible{

@@ -1,28 +1,28 @@
 /* 14H54–56 · Modulator Intelligence, presentation only. */
-.nfq-therapy{border:1px solid #dce1de!important;border-radius:7px!important;padding:22px 24px!important}
+.nfq-therapy{border:1px solid var(--nfq-line)!important;border-radius:7px!important;padding:22px 24px!important}
 .nfq-therapy-heading{align-items:flex-start!important;margin-bottom:18px!important}
 .nfq-therapy-title-group{display:grid;gap:5px;min-width:0}
 .nfq-therapy-kicker{font-size:10px;font-weight:750;letter-spacing:.12em}
 .nfq-therapy-heading h3{font-size:22px!important;letter-spacing:-.035em!important;line-height:1.2}
-.nfq-therapy-summary{font-size:12px;color:#65717a}
-.nfq-therapy-context{background:#f6f7f6;padding:11px 13px!important;border:1px solid #dce1de;border-radius:5px;margin:0 0 18px;gap:8px 20px!important}
+.nfq-therapy-summary{font-size:12px;color:var(--nfq-ink-3)}
+.nfq-therapy-context{background:var(--nfq-canvas);padding:11px 13px!important;border:1px solid var(--nfq-line);border-radius:5px;margin:0 0 18px;gap:8px 20px!important}
 .nfq-therapy-rows{border-top:0!important}
-.nfq-therapy-section-label{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;color:#46535c;font-size:10px;letter-spacing:.095em;font-weight:760;margin:14px 0 8px;padding:13px 0 8px;border-top:1px solid #dce1de}
+.nfq-therapy-section-label{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;color:var(--nfq-ink-2);font-size:10px;letter-spacing:.095em;font-weight:760;margin:14px 0 8px;padding:13px 0 8px;border-top:1px solid var(--nfq-line)}
 .nfq-therapy-group:first-of-type .nfq-therapy-section-label{border-top:0;margin-top:0}
-.nfq-therapy-section-label span{font-size:11px;color:#65717a;font-weight:500;letter-spacing:0}
-.nfq-therapy-row{border-bottom:1px solid #e2e6e4!important}
+.nfq-therapy-section-label span{font-size:11px;color:var(--nfq-ink-3);font-weight:500;letter-spacing:0}
+.nfq-therapy-row{border-bottom:1px solid var(--nfq-line)!important}
 .nfq-therapy-row-main{grid-template-columns:minmax(0,1.2fr) minmax(130px,.75fr) minmax(120px,auto)!important;min-height:74px!important;gap:12px 20px!important;padding:10px 4px!important}
 .nfq-therapy-name{gap:4px 10px!important}
 .nfq-therapy-name strong{font-size:15px!important;font-weight:720!important}
-.nfq-therapy-name small{font-size:11px!important;color:#65717a}
+.nfq-therapy-name small{font-size:11px!important;color:var(--nfq-ink-3)}
 .nfq-therapy-source-type{font-size:11px!important;flex-basis:100%}
 .nfq-therapy-result{font-size:14px!important;font-weight:690!important;line-height:1.4}
-.nfq-therapy-unknown{color:#65717a!important;font-weight:560!important}
-.nfq-therapy-inspect{min-height:40px!important;white-space:nowrap;padding:8px 12px!important;border:1px solid #bac9cb!important;color:#245f66!important;background:#fff!important;font-weight:670!important}
-.nfq-therapy-inspect[aria-expanded=true]{background:#e4eeee!important;border-color:#86b6b9!important}
-.nfq-therapy-inspect:hover{background:#edf3f3!important}
-.nfq-therapy-detail{border-left:3px solid #197b82;padding:16px 16px 20px!important;margin:0 0 14px 5px;background:#f8faf9;border-radius:0 3px 3px 0}
-.nfq-therapy-actions{padding-top:12px!important;border-top:1px solid #dce1de}
+.nfq-therapy-unknown{color:var(--nfq-ink-3)!important;font-weight:560!important}
+.nfq-therapy-inspect{min-height:40px!important;white-space:nowrap;padding:8px 12px!important;border:1px solid var(--nfq-line-strong)!important;color:var(--nfq-ink-2)!important;background:var(--nfq-paper)!important;font-weight:670!important}
+.nfq-therapy-inspect[aria-expanded=true]{background:var(--nfq-sunken)!important;border-color:#86b6b9!important}
+.nfq-therapy-inspect:hover{background:var(--nfq-canvas)!important}
+.nfq-therapy-detail{border-left:3px solid #197b82;padding:16px 16px 20px!important;margin:0 0 14px 5px;background:var(--nfq-canvas);border-radius:0 3px 3px 0}
+.nfq-therapy-actions{padding-top:12px!important;border-top:1px solid var(--nfq-line)}
 @media(max-width:760px){
  .nfq-therapy{padding:15px 14px!important;border-radius:5px!important}
  .nfq-therapy-heading{margin-bottom:14px!important}
@@ -41,15 +41,15 @@
 
 /* 14H58: meaningful progression into the original genotype research functionality. */
 .nfq-therapy-rule-context{display:grid;justify-items:start;gap:12px;max-width:68ch}
-.nfq-therapy-genotype-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid #bacfd1;text-decoration:none;font-size:12px;font-weight:720}
+.nfq-therapy-genotype-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid var(--nfq-line-strong);text-decoration:none;font-size:12px;font-weight:720}
 .nfq-therapy-genotype-link:focus-visible{outline:2px solid #197b82;outline-offset:3px}
 .nfq-therapy-row[data-therapy="ETI"] .nfq-therapy-result,.nfq-therapy-row[data-therapy="ALYFTREK"] .nfq-therapy-result{font-weight:760!important}
 @media(max-width:760px){.nfq-therapy-rule-context{width:100%}.nfq-therapy-genotype-link{width:100%;max-width:280px}}
 
 /* Research-workspace navigation, evidence focus and mobile comparison density. */
-.nfq-therapy-jump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid #dce1de}
-.nfq-therapy-jump a{display:inline-flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #cbd8d8;border-radius:4px;text-decoration:none;padding:10px 13px;min-height:43px;font-size:12px;font-weight:660}
-.nfq-therapy-jump a span{border-left:1px solid #dce1de;padding-left:10px;font-variant-numeric:tabular-nums;color:#65717a}
+.nfq-therapy-jump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--nfq-line)}
+.nfq-therapy-jump a{display:inline-flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--nfq-line-strong);border-radius:4px;text-decoration:none;padding:10px 13px;min-height:43px;font-size:12px;font-weight:660}
+.nfq-therapy-jump a span{border-left:1px solid var(--nfq-line);padding-left:10px;font-variant-numeric:tabular-nums;color:var(--nfq-ink-3)}
 .nfq-therapy-section-label{scroll-margin-top:75px}
 .nfq-therapy-row[data-therapy="ETI"] .nfq-therapy-row-main,.nfq-therapy-row[data-therapy="ALYFTREK"] .nfq-therapy-row-main{padding-left:10px!important;padding-right:10px!important}
 .nfq-therapy-detail:focus{outline:2px solid #197b82;outline-offset:2px}
@@ -60,7 +60,7 @@
 @media(max-width:360px){.nfq-therapy-jump{grid-template-columns:1fr}}
 
 /* 14H91: scientific comparison scanline, not a decorative card. */
-.nfq-therapy-column-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(130px,.75fr) minmax(120px,auto);gap:12px 20px;align-items:center;padding:10px 4px 9px;border-bottom:1px solid #cbd4d3;color:#65717a;font-size:10px;font-weight:740;letter-spacing:.055em;text-transform:uppercase}
+.nfq-therapy-column-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(130px,.75fr) minmax(120px,auto);gap:12px 20px;align-items:center;padding:10px 4px 9px;border-bottom:1px solid var(--nfq-line-strong);color:var(--nfq-ink-3);font-size:10px;font-weight:740;letter-spacing:.055em;text-transform:uppercase}
 .nfq-therapy-column-head span:last-child{text-align:right}
 .nfq-therapy-row-main{min-width:0}
 .nfq-therapy-row-main > *{min-width:0}
@@ -70,9 +70,9 @@
 .nfq-therapy-group{min-width:0}
 .nfq-therapy-group+.nfq-therapy-group{margin-top:23px}
 .nfq-therapy-group .nfq-therapy-section-label{scroll-margin-top:80px}
-.nfq-therapy-group .nfq-therapy-section-label h4{margin:0;color:#394952;font:inherit;font-size:11px;font-weight:780;letter-spacing:.085em;text-transform:uppercase;line-height:1.45}
-.nfq-therapy-group .nfq-therapy-section-label span{color:#65717a;font-size:11px;letter-spacing:0;line-height:1.4}
-.nfq-therapy-group .nfq-therapy-row:last-child{border-bottom-color:#cbd4d3!important}
+.nfq-therapy-group .nfq-therapy-section-label h4{margin:0;color:var(--nfq-ink-2);font:inherit;font-size:11px;font-weight:780;letter-spacing:.085em;text-transform:uppercase;line-height:1.45}
+.nfq-therapy-group .nfq-therapy-section-label span{color:var(--nfq-ink-3);font-size:11px;letter-spacing:0;line-height:1.4}
+.nfq-therapy-group .nfq-therapy-row:last-child{border-bottom-color:var(--nfq-line-strong)!important}
 @media(max-width:760px){
  .nfq-therapy-group+.nfq-therapy-group{margin-top:19px}
  .nfq-therapy-group .nfq-therapy-section-label{scroll-margin-top:64px}

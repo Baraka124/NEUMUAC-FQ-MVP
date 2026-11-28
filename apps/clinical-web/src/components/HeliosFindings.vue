@@ -193,30 +193,30 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
 .hf{display:grid;gap:.75rem}
 .hf-toolbar,.hf-types{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
 .hf-toolbar label{display:grid;gap:.2rem;font-size:.85rem}
-.hf-types button{border:1px solid var(--line,#d0d5dd);border-radius:999px;padding:.2rem .7rem;background:none;color:inherit;cursor:pointer}
+.hf-types button{border:1px solid var(--line,var(--nfq-line-strong));border-radius:999px;padding:.2rem .7rem;background:none;color:inherit;cursor:pointer}
 .hf-types button[aria-pressed="true"]{border-color:currentColor;font-weight:600}
 .hf-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;align-items:start}
 @media (max-width:820px){.hf-grid{grid-template-columns:1fr}}
 .hf-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;max-height:70vh;overflow:auto}
-.hf-list button{width:100%;text-align:left;display:grid;gap:.2rem;padding:.6rem .7rem;border:1px solid var(--line,#d0d5dd);border-radius:8px;background:none;color:inherit;cursor:pointer}
+.hf-list button{width:100%;text-align:left;display:grid;gap:.2rem;padding:.6rem .7rem;border:1px solid var(--line,var(--nfq-line-strong));border-radius:8px;background:none;color:inherit;cursor:pointer}
 .hf-list button[aria-current="true"]{border-color:currentColor}
 .hf-row1{display:flex;gap:.5rem;font-size:.8rem;align-items:center}
 .hf-summary{font-size:.85rem;opacity:.85}
 .hf-pri{font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:.05rem .4rem;border-radius:4px;border:1px solid currentColor}
-.hf-pri-urgent{color:#b42318}.hf-pri-routine{color:#175cd3}.hf-pri-low{opacity:.7}
-.hf-muted{color:var(--muted,#667085);font-size:.85rem}
-.hf-detail{border:1px solid var(--line,#d0d5dd);border-radius:8px;padding:1rem;display:grid;gap:.6rem}
+.hf-pri-urgent{color:var(--nfq-danger)}.hf-pri-routine{color:var(--nfq-accent-text)}.hf-pri-low{opacity:.7}
+.hf-muted{color:var(--muted,var(--nfq-ink-3));font-size:.85rem}
+.hf-detail{border:1px solid var(--line,var(--nfq-line-strong));border-radius:8px;padding:1rem;display:grid;gap:.6rem}
 .hf-detail h3,.hf-detail h4{margin:0}
 .hf-reasoning{white-space:pre-line;font-size:.9rem}
 .hf-change{border-collapse:collapse;font-size:.9rem}
-.hf-change th{text-align:left;padding:.2rem 1rem .2rem 0;font-weight:500;color:var(--muted,#667085)}
-.hf-warn{color:#b54708;font-weight:600}
+.hf-change th{text-align:left;padding:.2rem 1rem .2rem 0;font-weight:500;color:var(--muted,var(--nfq-ink-3))}
+.hf-warn{color:var(--nfq-warning);font-weight:600}
 .hf-evidence ul{margin:.3rem 0 0;padding-left:1.1rem;font-size:.85rem}
-.hf-form{display:grid;gap:.6rem;border-top:1px solid var(--line,#d0d5dd);padding-top:.8rem}
+.hf-form{display:grid;gap:.6rem;border-top:1px solid var(--line,var(--nfq-line-strong));padding-top:.8rem}
 .hf-form fieldset{border:0;padding:0;margin:0;display:flex;gap:1rem;flex-wrap:wrap}
 .hf-form label{display:grid;gap:.25rem;font-size:.9rem}
 .hf-form fieldset label{display:flex;gap:.35rem;align-items:center}
-.hf-form input[type=text],.hf-form textarea,.hf-form select{font:inherit;padding:.4rem;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:none;color:inherit}
+.hf-form input[type=text],.hf-form textarea,.hf-form select{font:inherit;padding:.4rem;border:1px solid var(--line,var(--nfq-line-strong));border-radius:6px;background:none;color:inherit}
 .hf-claim{display:flex;gap:.5rem}
 .hf-message{font-size:.9rem}
 </style>

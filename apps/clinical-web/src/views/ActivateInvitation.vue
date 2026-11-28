@@ -41,15 +41,15 @@ async function submit(){
  </main>
 </template>
 <style scoped>
-.nfq-invite-page{min-height:75dvh;display:grid;place-items:center;padding:clamp(20px,5vw,70px);background:#fafbf9;color:#223c45}
-.nfq-invite-panel{width:min(100%,480px);padding:28px;border:1px solid #d7e1df;background:#fff;border-radius:7px}
+.nfq-invite-page{min-height:75dvh;display:grid;place-items:center;padding:clamp(20px,5vw,70px);background:var(--nfq-paper);color:var(--nfq-ink)}
+.nfq-invite-panel{width:min(100%,480px);padding:28px;border:1px solid var(--nfq-line);background:var(--nfq-paper);border-radius:7px}
 .nfq-invite-logo{width:175px;height:auto;max-height:74px;object-fit:contain;object-position:left center;margin-bottom:19px}
 .nfq-invite-panel h1{font-size:clamp(23px,3vw,31px);font-weight:720;letter-spacing:-.035em;line-height:1.2;margin:0 0 12px}
-.nfq-invite-desc{color:#5b7079;font-size:13px;line-height:1.6}
+.nfq-invite-desc{color:var(--nfq-ink-3);font-size:13px;line-height:1.6}
 .nfq-invite-form{display:grid;gap:10px;margin:21px 0}
 .nfq-invite-form label{font-size:12px;font-weight:650}
-.nfq-invite-form input{min-height:43px;padding:10px 12px;border:1px solid #b9c9cc;border-radius:5px;background:#fff;color:#223c45}
-.nfq-invite-form button,.nfq-invite-continue{display:inline-flex;justify-content:center;align-items:center;min-height:43px;padding:10px 18px;border-radius:5px;border:1px solid #193d4b;background:#193d4b;color:#fff;font-size:13px;font-weight:650;text-decoration:none}
+.nfq-invite-form input{min-height:43px;padding:10px 12px;border:1px solid var(--nfq-line-strong);border-radius:5px;background:var(--nfq-paper);color:var(--nfq-ink)}
+.nfq-invite-form button,.nfq-invite-continue{display:inline-flex;justify-content:center;align-items:center;min-height:43px;padding:10px 18px;border-radius:5px;border:1px solid #193d4b;background:#193d4b;color:var(--nfq-on-accent);font-size:13px;font-weight:650;text-decoration:none}
 .nfq-invite-form button:disabled{opacity:.55}
-.nfq-invite-back{display:inline-flex;font-size:13px;margin-top:20px;color:#265c69}
+.nfq-invite-back{display:inline-flex;font-size:13px;margin-top:20px;color:var(--nfq-ink-2)}
 </style>

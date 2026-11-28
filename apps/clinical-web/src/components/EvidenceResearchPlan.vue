@@ -88,25 +88,25 @@ watch(()=>props.passport.variantId,()=>{expanded.value=false;band.value='all';se
 </template>
 
 <style scoped>
-.nfq-triage{border-top:1px solid var(--border,#dfe7ef);padding:13px 0 9px;color:var(--text,#243d5b)}
+.nfq-triage{border-top:1px solid var(--border,var(--nfq-line));padding:13px 0 9px;color:var(--text,var(--nfq-ink))}
 .nfq-triage-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .nfq-triage-header strong{font-size:12px;font-weight:680;letter-spacing:-.01em}
-.nfq-triage-header p{font-size:11px;color:var(--text-muted,#728299);margin:3px 0}
+.nfq-triage-header p{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));margin:3px 0}
 .nfq-triage button{font:inherit;font-size:11px;cursor:pointer;color:inherit}
-.nfq-triage-toggle{padding:6px 9px;border-radius:5px;border:1px solid var(--border,#c7d8e7);background:transparent}
+.nfq-triage-toggle{padding:6px 9px;border-radius:5px;border:1px solid var(--border,var(--nfq-line-strong));background:transparent}
 .nfq-triage-summary{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:11px;margin:12px 0 5px}
-.nfq-triage-caution,.nfq-triage-empty{font-size:11px;line-height:1.55;color:var(--text-muted,#70849b)}
+.nfq-triage-caution,.nfq-triage-empty{font-size:11px;line-height:1.55;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-triage-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.nfq-triage-filters button{padding:5px 8px;border:1px solid var(--border,#d5e0e8);border-radius:4px;background:transparent}
+.nfq-triage-filters button{padding:5px 8px;border:1px solid var(--border,var(--nfq-line));border-radius:4px;background:transparent}
 .nfq-triage-filters button[aria-pressed=true]{border-color:var(--text,#243d5b);font-weight:680}
-.nfq-triage-item{border-top:1px solid var(--border,#e1e9f0);padding:11px 0}
+.nfq-triage-item{border-top:1px solid var(--border,var(--nfq-line));padding:11px 0}
 .nfq-triage-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .nfq-triage-top strong{font-size:12px;font-weight:650}
-.nfq-triage-top span,.nfq-triage-context,.nfq-triage-trace{font-size:10px;color:var(--text-muted,#728299)}
+.nfq-triage-top span,.nfq-triage-context,.nfq-triage-trace{font-size:10px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-triage-item p{font-size:11px;line-height:1.55;margin:4px 0}
 .nfq-triage-item .nfq-triage-trace{font-size:10px;overflow-wrap:anywhere}
 .nfq-triage-action{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;margin-top:5px}
-.nfq-triage-questions{font-size:11px;color:var(--text-muted,#728299);padding:10px 0}
+.nfq-triage-questions{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));padding:10px 0}
 .nfq-triage-questions p{line-height:1.55}
-.nfq-triage button:focus-visible{outline:2px solid #3876c5;outline-offset:2px}
+.nfq-triage button:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 </style>

@@ -1,17 +1,17 @@
 /* neumuuacFQ 14H72–74: variant discovery and scientific dossier visual grammar.
    Read-only presentation: source matching, filters and data contracts remain unchanged. */
-.variant-page .variant-heading{align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid #dce1de;margin-bottom:12px}
+.variant-page .variant-heading{align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--nfq-line);margin-bottom:12px}
 .variant-page .variant-heading h1{margin:0;font-size:clamp(27px,3vw,38px);letter-spacing:-.042em}
-.variant-page .nfq-access-note{font-size:11px;color:#65717a;white-space:normal;text-align:right}
+.variant-page .nfq-access-note{font-size:11px;color:var(--nfq-ink-3);white-space:normal;text-align:right}
 .variant-page .record-layout{align-items:start;gap:clamp(12px,1.6vw,24px)}
 .variant-page .record-rail{padding:17px!important;border-radius:4px;box-shadow:none}
 .variant-page .rail-topline h2{font-size:18px;letter-spacing:-.027em}
 .variant-page .discovery-input{border-radius:5px}
-.variant-page .record-list button{border:1px solid #dce1de;border-radius:5px;transition:background-color .12s ease,border-color .12s ease}
+.variant-page .record-list button{border:1px solid var(--nfq-line);border-radius:5px;transition:background-color .12s ease,border-color .12s ease}
 .variant-page .record-list button .record-first strong{font-weight:720;letter-spacing:-.01em}
 .variant-page .record-content{min-width:0}
-.nfq-dossier-jump{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:0 0 11px;border-bottom:1px solid #dce1de}
-.nfq-dossier-jump a{display:inline-flex;align-items:center;min-height:40px;padding:9px 13px;border:1px solid #cbd8d8;border-radius:4px;text-decoration:none;font-size:12px;font-weight:690}
+.nfq-dossier-jump{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:0 0 11px;border-bottom:1px solid var(--nfq-line)}
+.nfq-dossier-jump a{display:inline-flex;align-items:center;min-height:40px;padding:9px 13px;border:1px solid var(--nfq-line-strong);border-radius:4px;text-decoration:none;font-size:12px;font-weight:690}
 .nfq-dossier-jump a:hover{border-color:#a4c2c4}
 .nfq-dossier-jump a:focus-visible{outline:2px solid #197b82;outline-offset:2px}
 #nfq-variant-identity,#nfq-variant-therapy,#nfq-variant-science{scroll-margin-top:80px}
@@ -38,14 +38,14 @@
 .variant-page .nfq-dossier-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 24px;margin:12px 0 0;padding-block:6px 13px}
 .variant-page .nfq-dossier-identity>div{min-width:0}
 .variant-page .nfq-dossier-identity dd{overflow-wrap:anywhere}
-.nfq-dossier-therapy-anchor{display:block;border-top:1px solid #dce1de;padding-top:15px;margin-top:3px}
+.nfq-dossier-therapy-anchor{display:block;border-top:1px solid var(--nfq-line);padding-top:15px;margin-top:3px}
 .nfq-dossier-therapy-anchor>.nfq-therapy{margin-top:0}
 #nfq-variant-identity:focus,#nfq-variant-therapy:focus,#nfq-variant-science:focus{outline:2px solid #197b82;outline-offset:3px}
 @media(max-width:560px){.variant-page .nfq-dossier-identity{grid-template-columns:minmax(0,1fr);gap:13px;padding-block:11px 17px}.nfq-dossier-therapy-anchor{padding-top:15px}}
 
 /* 14H98 — reclaim first-viewport working space. One return/section toolbar, one divider. */
 .variant-page .record-content{gap:10px}
-.variant-page .nfq-dossier-navigation{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 15px;min-width:0;padding:0 0 9px;border-bottom:1px solid #dce1de}
+.variant-page .nfq-dossier-navigation{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 15px;min-width:0;padding:0 0 9px;border-bottom:1px solid var(--nfq-line)}
 .variant-page .nfq-dossier-navigation .nfq-research-trail{display:flex;flex:1 1 155px;min-width:0;align-items:center;justify-content:flex-start;gap:0;margin:0;padding:0;border:0}
 .variant-page .nfq-dossier-navigation .nfq-research-trail a{min-height:36px;padding:7px 0;font-weight:710;line-height:1.35}
 .variant-page .nfq-dossier-navigation .nfq-dossier-jump{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;min-width:0;margin:0;padding:0;border:0}
@@ -80,13 +80,13 @@
 .variant-page .nfq-dossier-identity>div{border:0;padding:0}
 .variant-page .nfq-dossier-primary .nfq-identity-title{gap:9px 12px;align-items:center}
 .variant-page .nfq-dossier-primary .nfq-identity-title .nfq-context-help summary{width:30px;height:30px}
-.variant-page .nfq-dossier-therapy-anchor{border-top:1px solid #dce1de;margin-top:15px;padding-top:17px}
+.variant-page .nfq-dossier-therapy-anchor{border-top:1px solid var(--nfq-line);margin-top:15px;padding-top:17px}
 .variant-page .nfq-dossier-therapy-anchor .nfq-therapy{margin-top:0}
 .variant-page .dossier-science{border-top:0;margin-top:11px;padding-top:0}
 .variant-page .nfq-details-control{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 2px}
 .variant-page .nfq-details-control .nfq-context-help{margin-left:auto}
 .variant-page .nfq-details-trigger{min-width:0;max-width:100%;min-height:40px;padding:6px 8px;line-height:1.4}
-.variant-page .nfq-details-trigger-label{font-weight:730;color:#394952}
+.variant-page .nfq-details-trigger-label{font-weight:730;color:var(--nfq-ink-2)}
 .variant-page .nfq-dossier-therapy-anchor .nfq-therapy-heading{margin-bottom:12px!important}
 @media(max-width:760px){
  .variant-page .nfq-dossier-identity{margin-top:11px;gap:13px}
