@@ -169,6 +169,6 @@ function exportPlan():void{
 .nfq-analysis-exclusions{font-size:11px;color:var(--text-muted,#607b94);margin:10px 0}
 .nfq-analysis-exclusions summary{cursor:pointer}
 .nfq-analysis-exclusions p{margin:3px 0}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-analysis-controls select{background:#12243a;color:#e8f0ff;border-color:#466281}
+.app-frame[data-nfq-theme="midnight"] .nfq-analysis-controls select{background:#12243a;color:#e8f0ff;border-color:#466281}
 @media(max-width:650px){.nfq-analysis-heading{flex-wrap:wrap}.nfq-analysis-controls>button{width:100%}}
 </style>

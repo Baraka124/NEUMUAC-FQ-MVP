@@ -267,13 +267,13 @@ onUnmounted(()=>request?.abort());
 .nfq-research-engines-limits summary{cursor:pointer;width:max-content;max-width:100%;font-weight:580}
 .nfq-research-engines-limits ul{padding-left:19px;line-height:1.55}
 .nfq-research-engines-footer{margin:9px 0 0}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-toggle{border-color:#4c6990;color:#a7cafa}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-title strong,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-metrics strong,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-detail dd{color:#e1ecff}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-state{color:#b7d3f5}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-state.has-review{color:#efc38a}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-detail a{color:#b2d6ff}
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-toggle{border-color:#4c6990;color:#a7cafa}
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-title strong,
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-metrics strong,
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-detail dd{color:#e1ecff}
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-state{color:#b7d3f5}
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-state.has-review{color:#efc38a}
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-detail a{color:#b2d6ff}
 @media(max-width:680px){
  .nfq-research-engines-head{align-items:flex-start}
  .nfq-research-engines-toggle{font-size:10.5px;min-height:34px}
@@ -289,7 +289,7 @@ onUnmounted(()=>request?.abort());
 .nfq-research-engines-export button{border:0;border-bottom:1px solid currentColor;background:transparent;color:#2867a5;padding:2px 0;cursor:pointer;font:inherit;font-size:11px;font-weight:600}
 .nfq-research-engines-export button:focus-visible{outline:2px solid #2877dc;outline-offset:2px}
 .nfq-research-engines-export span{font-size:10.7px;color:var(--text-muted,#647991)}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-research-engines-export button{color:#b3d5ff}
+.app-frame[data-nfq-theme="midnight"] .nfq-research-engines-export button{color:#b3d5ff}
 .nfq-research-endpoint-groups{margin:11px 0 12px;border-top:1px solid var(--border,#e1e8f0);padding-top:9px;
  font-size:11px;line-height:1.55}
 .nfq-research-endpoint-groups>strong{font-size:11px;color:var(--text,#294662)}

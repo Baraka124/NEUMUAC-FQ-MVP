@@ -757,3 +757,8 @@
 .app-frame[data-nfq-theme="midnight"] .nfq-reconciliation-actions button:hover{
  background:var(--nfq-night-hover)!important;
 }
+
+/* Midnight: the page behind the workspace takes the workspace canvas, so no light background
+   shows below the sidebar on long pages or during overscroll. */
+html:has(.app-frame[data-nfq-theme="midnight"]),
+html:has(.app-frame[data-nfq-theme="midnight"]) body{background:#05091a}

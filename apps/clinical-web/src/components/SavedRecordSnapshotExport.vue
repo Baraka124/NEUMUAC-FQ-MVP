@@ -75,10 +75,10 @@ async function exportLive():Promise<void>{
 .nfq-snapshot-actions>button:disabled{opacity:.55;cursor:default}
 .nfq-snapshot-actions>button:focus-visible{outline:2px solid #2979ff;outline-offset:2px}
 .nfq-snapshot-status{margin:2px 0 0;font-size:11px;line-height:1.55;color:#657e99}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-snapshot-actions>button{
+.app-frame[data-nfq-theme="midnight"] .nfq-snapshot-actions>button{
  background:transparent!important;border-color:var(--nfq-night-line)!important;
  color:var(--nfq-night-link)!important
 }
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-snapshot-status{color:var(--nfq-night-muted)!important}
+.app-frame[data-nfq-theme="midnight"] .nfq-snapshot-status{color:var(--nfq-night-muted)!important}
 @media(max-width:760px){.nfq-snapshot-actions>button{min-height:40px;font-size:12px}}
 </style>

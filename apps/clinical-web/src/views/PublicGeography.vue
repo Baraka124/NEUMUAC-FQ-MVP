@@ -119,10 +119,10 @@ onUnmounted(()=>pending?.abort());
  text-decoration:underline;text-underline-offset:3px;white-space:nowrap
 }
 .geo-page-variant-context a:focus-visible{outline:2px solid #2979ff;outline-offset:3px}
-:global(.app-frame[data-nfq-theme="midnight"]) .geo-page-title-main>span{color:#afc7e7}
-:global(.app-frame[data-nfq-theme="midnight"]) .geo-page-variant-identity strong{color:#c5ddff}
-:global(.app-frame[data-nfq-theme="midnight"]) .geo-page-variant-identity span{color:#b1c8e8}
-:global(.app-frame[data-nfq-theme="midnight"]) .geo-page-variant-context a{color:#a9d0ff}
+.app-frame[data-nfq-theme="midnight"] .geo-page-title-main>span{color:#afc7e7}
+.app-frame[data-nfq-theme="midnight"] .geo-page-variant-identity strong{color:#c5ddff}
+.app-frame[data-nfq-theme="midnight"] .geo-page-variant-identity span{color:#b1c8e8}
+.app-frame[data-nfq-theme="midnight"] .geo-page-variant-context a{color:#a9d0ff}
 @media(max-width:760px){
  .public-geography-page .geo-page-title{min-height:0;gap:5px 12px;margin-bottom:8px}
  .public-geography-page .geo-page-title h1{font-size:26px}

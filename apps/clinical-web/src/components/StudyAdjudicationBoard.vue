@@ -246,7 +246,7 @@ watch(()=>[props.snapshot.snapshotSha256,props.adjudications] as const,()=>cance
 .nfq-adj-pending{margin:11px 0}
 .nfq-adj-pending h4{margin:6px 0;font-size:12px}
 .nfq-adj-warning{color:#986a39}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-adj select,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-adj textarea,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-adj input{background:#12243a;color:#e8f0ff;border-color:#476281}
+.app-frame[data-nfq-theme="midnight"] .nfq-adj select,
+.app-frame[data-nfq-theme="midnight"] .nfq-adj textarea,
+.app-frame[data-nfq-theme="midnight"] .nfq-adj input{background:#12243a;color:#e8f0ff;border-color:#476281}
 </style>
