@@ -5,6 +5,15 @@ import {authController} from '../services/authSession';
 import {configuredHeliosQueueSource,HeliosQueueError,type HeliosQueuePage} from '../services/heliosQueue';
 import {describeHeliosReadState} from '../domain/heliosStatusPresentation';
 import type {HeliosReadState} from '../domain/heliosPublishedReview';
+import HeliosFindings from '../components/HeliosFindings.vue';
+import HeliosHistory from '../components/HeliosHistory.vue';
+import {researcherRole} from '../services/researchRole';
+import {configuredHeliosFindingsClient,canReadHeliosFindings,canReviewHeliosFindings} from '../services/heliosFindings';
+// NFQ-022/023: findings review for verified research members; anonymous visitors keep the read-only preparation view.
+const findingsClient=configuredHeliosFindingsClient(authController);
+const canReadFindings=computed(()=>canReadHeliosFindings(!!findingsClient,authController?.state.phase??'signed-out',researcherRole));
+const canReviewFindings=computed(()=>canReviewHeliosFindings(!!findingsClient,authController?.state.phase??'signed-out',researcherRole));
+const historyKey=ref(0);
 // No authorized endpoint has been attached. Never infer access from a browser session.
 const reviewReadState=ref<HeliosReadState>({kind:'not-connected'});
 const reviewPresentation=computed(()=>describeHeliosReadState(reviewReadState.value));
@@ -83,7 +92,7 @@ const areas=[
   </header>
   <div class="helios-current" role="status" data-testid="helios-status-banner">
    <span class="helios-status-dot" aria-hidden="true"></span>
-   <span>Read-only preparation</span>
+   <span>{{canReadFindings?(canReviewFindings?'Findings review':'Findings · read only'):'Read-only preparation'}}</span>
    <span class="helios-status-sep" aria-hidden="true">·</span>
    <span>{{queueSource?queueStatus.label:reviewPresentation.label}}</span>
   </div>
@@ -105,6 +114,7 @@ const areas=[
       <p v-if="area.id==='history'">Review chronology requires verified reviewer permissions and traceable source records.</p>
      </ContextHelp>
     </header>
+    <HeliosFindings v-if="area.id==='queue'&&canReadFindings&&findingsClient" :client="findingsClient" :can-review="canReviewFindings" @decided="historyKey++"/>
     <div v-if="area.id==='queue'" class="helios-read-state" role="status" data-testid="helios-review-read-state">{{queueSource?queueStatus.detail:reviewPresentation.detail}}</div>
     <template v-if="area.id==='queue' && availableReviews.length">
      <div class="helios-proposal-list">
@@ -131,7 +141,8 @@ const areas=[
      </div>
      <p class="helios-source-continuity"><RouterLink to="/evidence" data-testid="helios-recorded-evidence-link">Evidence &amp; Curation</RouterLink></p>
     </template>
-    <template v-if="area.id==='history'">
+    <HeliosHistory v-if="area.id==='history'&&canReadFindings&&findingsClient" :client="findingsClient" :refresh-key="historyKey"/>
+    <template v-if="area.id==='history'&&!canReadFindings">
      <div class="helios-recovery-sections" aria-label="Review history capabilities">
       <div><strong>Decisions</strong><span class="helios-restricted" data-testid="helios-locked-capability" title="Unavailable in this build; authorization is not yet connected"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Reviewer audit trail · Access restricted</span></div>
       <div><strong>Validation</strong><span class="helios-restricted" data-testid="helios-locked-capability" title="Unavailable in this build; authorization is not yet connected"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Scientific validation chronology · Not connected</span></div>
