@@ -13,6 +13,7 @@
     "test:e2e:curation": "playwright test --config playwright.curation.config.ts",
     "test:differential": "tsx tests/compare.mts",
     "test:e2e:live": "playwright test --config playwright.live.config.ts",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:release": "node --test tests/public-release-audit.test.mjs",
     "test:migration": "node --test tests/audit-therapy-snapshot.test.mjs tests/reconcile-therapy-baseline.test.mjs"
   },

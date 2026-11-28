@@ -1,7 +1,7 @@
 /* 14H94. Clinical Mineral scientific operations: evidence and review visual hierarchy. Presentation only; no writes enabled. */
 .evidence-page,.helios-workspace,.page:has(.administration-workspace){--nfq-research-ink:#292f33;--nfq-research-line:#dce1de}
 .nfq-evidence-heading{border-bottom:1px solid #dce1de;padding-bottom:17px;margin-bottom:20px!important;gap:14px}
-.nfq-evidence-heading h1{font-weight:720!important;letter-spacing:-.04em!important;color:#292f33!important;line-height:1.14}
+.nfq-evidence-heading h1{font-weight:720!important;letter-spacing:-.04em!important;line-height:1.14}
 .evidence-page button,.helios-workspace button{touch-action:manipulation}
 .evidence-page [role="status"],.helios-workspace [role="status"]{overflow-wrap:anywhere}
 .evidence-page section,.helios-workspace section{min-width:0}

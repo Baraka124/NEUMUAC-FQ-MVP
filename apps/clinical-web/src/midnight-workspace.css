@@ -70,7 +70,6 @@
  --text-secondary:var(--nfq-night-muted);
  --text-tertiary:var(--nfq-night-subtle);
  --text-muted:var(--nfq-night-muted);
- color:var(--nfq-night-ink);
  background:var(--nfq-night-canvas);
 }
 /* All research reading surfaces; never apply to sign-in/activation pages. */
@@ -80,7 +79,6 @@
  color:var(--nfq-night-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .institution-header{
- background:var(--nfq-night-header)!important;
  border-bottom:1px solid var(--nfq-night-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .header-path{color:#c1d2e9!important}
@@ -373,8 +371,6 @@
  background:transparent!important;color:var(--nfq-night-ink)!important;border-color:var(--nfq-night-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .launcher-options button:hover{background:var(--nfq-night-hover)!important}
-.app-frame[data-nfq-theme="midnight"] .launcher-options button span{color:var(--nfq-night-muted)!important}
-.app-frame[data-nfq-theme="midnight"] .launcher-search{border-color:var(--nfq-night-line)!important}
 .app-frame[data-nfq-theme="midnight"] .mobile-nav{
  background:var(--nfq-night-header)!important;border-color:var(--nfq-night-line)!important;
 }
@@ -455,14 +451,7 @@
  color:var(--nfq-night-muted)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .discovery-input{
- background:var(--nfq-night-soft)!important;
- border-color:var(--nfq-night-line)!important;
- color:var(--nfq-night-link)!important;
  box-shadow:none!important;
-}
-.app-frame[data-nfq-theme="midnight"] .variant-page .discovery-input:focus-within{
- border-color:#8db9ff!important;
- box-shadow:0 0 0 2px rgba(96,152,255,.17)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .discovery-input input{
  background:transparent!important;
@@ -625,17 +614,6 @@
 }
 /* Contextual (i) notes are first-class content on midnight, not floating
    bright panels; dropdown behavior is unchanged throughout the app. */
-.app-frame[data-nfq-theme="midnight"] .nfq-context-help summary{
- background:var(--nfq-night-soft)!important;
- border-color:var(--nfq-night-line)!important;
- color:var(--nfq-night-link)!important;
-}
-.app-frame[data-nfq-theme="midnight"] .nfq-context-help-panel{
- background:var(--nfq-night-paper)!important;
- border-color:var(--nfq-night-line)!important;
- color:var(--nfq-night-muted)!important;
- box-shadow:0 10px 25px rgba(0,0,0,.3)!important;
-}
 .app-frame[data-nfq-theme="midnight"] :is(
  .nfq-context-help-title,.nfq-context-help-body dt
 ){color:var(--nfq-night-ink)!important}

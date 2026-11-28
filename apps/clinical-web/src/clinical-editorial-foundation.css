@@ -93,15 +93,11 @@
 .app-frame :is(.page,.workspace-frame) :is(.record-total,.intelligence-metrics,.nfq-dossier-classification-strip){
  font-variant-numeric:tabular-nums;
 }
-.app-frame[data-nfq-theme="light"] .workspace-frame{
- background:var(--nfq-ui-canvas)!important;
-}
 .app-frame[data-nfq-theme="light"] .institution-header{
  background:var(--nfq-ui-paper)!important;
  border-bottom-color:var(--nfq-ui-hairline)!important;
 }
 .app-frame[data-nfq-theme="light"] .sidebar{
- background:var(--ed-side)!important;
  color:var(--ed-side-text)!important;
 }
 .app-frame[data-nfq-theme="light"] .workspace-frame>.page-footer{

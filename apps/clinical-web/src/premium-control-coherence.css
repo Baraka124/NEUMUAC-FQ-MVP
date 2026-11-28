@@ -7,10 +7,8 @@
    inside its existing decorated wrapper (including UA search focus). */
 .app-frame .variant-page .discovery-input{
  box-sizing:border-box;display:flex;align-items:center;
- width:100%;max-width:100%;min-height:43px;height:43px;
- padding:0 10px;gap:8px;border:1px solid #c3d4e8!important;
- border-radius:7px;background:#fff;color:#3c699f;
- box-shadow:none!important;
+ width:100%;min-height:43px;height:43px;
+ padding:0 10px;gap:8px;border:1px solid #c3d4e8!important;background:#fff;color:#3c699f;
 }
 .app-frame .variant-page .discovery-input:focus-within{
  border-color:#4885d5!important;
@@ -55,7 +53,6 @@
  flex:0 0 40px;min-width:40px!important;width:40px;height:40px!important;
  padding:0!important;font-size:12px!important;
 }
-.app-frame .variant-page .discovery-utility-row{gap:5px 7px}
 .app-frame .variant-page .discovery-utility-row .variant-filter-trigger[aria-expanded="true"]{
  background:rgba(65,126,206,.065)!important;border-color:#91b4e0!important;
 }
@@ -143,20 +140,16 @@
 /* Workspace switcher: text hierarchy must remain readable on both themes.
    No big white close square or heavy stacked action rectangles. */
 .app-frame .workspace-launcher{
- width:min(610px,100%);border:1px solid #d4dfed;
- border-radius:11px;box-shadow:0 22px 70px rgba(8,29,61,.18);
+ width:min(610px,100%);
 }
-.app-frame .launcher-search{
- gap:9px;padding:10px 13px;min-height:54px;
+.app-frame .launcher-search{padding:10px 13px;min-height:54px;
  border-bottom:1px solid #e4eaf2;
 }
-.app-frame .launcher-search input[type="search"]{
- min-width:0;flex:1;height:38px;min-height:38px;
+.app-frame .launcher-search input[type="search"]{flex:1;height:38px;min-height:38px;
  padding:5px 2px!important;border:0!important;border-radius:0!important;
  outline:0!important;box-shadow:none!important;background:transparent!important;
  color:#233e61!important;font-size:13px;
 }
-.app-frame .launcher-search:focus-within{box-shadow:inset 0 -2px #6599dd}
 .app-frame .launcher-search input[type="search"]::placeholder{color:#607993;opacity:1}
 .app-frame .launcher-search button{
  width:32px;min-width:32px;height:32px;min-height:32px;
@@ -164,18 +157,18 @@
  background:transparent;color:#4b6686;font-size:18px;line-height:1;
  box-shadow:none;
 }
-.app-frame .launcher-heading{margin:11px 15px 7px;color:#536f90!important}
+.app-frame .launcher-heading{margin:11px 15px 7px}
 .app-frame .launcher-options{padding:0 8px 8px;scrollbar-width:thin}
 .app-frame .launcher-options button{
- padding:9px 10px;gap:2px;background:transparent!important;border:0;border-radius:6px;
+ padding:9px 10px;background:transparent!important;border:0;
 }
-.app-frame .launcher-options button strong{color:#233f61!important;font-size:12.5px;font-weight:650}
-.app-frame .launcher-options button span{color:#5d738b!important;font-size:11.5px}
+.app-frame .launcher-options button strong{color:#233f61!important}
+.app-frame .launcher-options button span{color:#5d738b!important}
 .app-frame .launcher-options button:hover,.app-frame .launcher-options button:focus-visible{
  background:rgba(77,138,213,.07)!important
 }
 .app-frame .launcher-footnote{
- padding:10px 15px;color:#627893;font-size:11px;
+ padding:10px 15px;color:#627893;
 }
 .app-frame[data-nfq-theme="midnight"] .launcher-search{
  border-color:var(--nfq-night-line)!important;
@@ -203,8 +196,7 @@
    original public boundaries but make the atlas part of the theme system. */
 .app-frame .public-geography-page .geo-page-title span{color:#54739a!important}
 .app-frame .geo-observatory{
- color:#263e5b;--nfq-geo-ink:#263e5b;--nfq-geo-muted:#566e87;
- --nfq-geo-line:#dce5ef;--nfq-geo-paper:#fff;
+ color:#263e5b;
 }
 .app-frame .geo-observatory :is(.geo-kicker,.geo-map-heading div span,.geo-map-hint,
  .geo-map-foot,.geo-insight-intro,.geo-insight-note p,.geo-regions-heading p,
@@ -242,10 +234,6 @@
 .app-frame .geo-observatory .geo-insight-note{border-color:var(--nfq-geo-line)!important}
 .app-frame .geo-observatory .geo-map-foot{border-color:var(--nfq-geo-line)!important}
 .app-frame .geo-observatory .geo-regions-section{border-color:var(--nfq-geo-line)!important}
-.app-frame[data-nfq-theme="midnight"] .geo-observatory{
- --nfq-geo-ink:#e2edfc;--nfq-geo-muted:#b5c8e2;
- --nfq-geo-line:#354c68;--nfq-geo-paper:#132339;
-}
 .app-frame[data-nfq-theme="midnight"] .public-geography-page .geo-page-title span{
  color:#b5c8df!important
 }
@@ -266,9 +254,6 @@
 }
 .app-frame[data-nfq-theme="midnight"] .geo-observatory .geo-region.geo-region-selected{
  fill:#3c6591!important;stroke:#c3e0ff!important;stroke-width:2
-}
-.app-frame[data-nfq-theme="midnight"] .geo-observatory .geo-map-label{
- fill:#c0d6eb!important
 }
 .app-frame[data-nfq-theme="midnight"] .geo-observatory .geo-inset-outline{
  stroke:#819bb5!important
@@ -296,9 +281,6 @@
  .app-frame .variant-page .discovery-input input#search{font-size:16px}
  .app-frame .nfq-therapy .nfq-therapy-inspect{min-height:38px!important}
  .app-frame .geo-observatory .geo-region-grid button{min-height:40px!important}
-}
-@media(prefers-reduced-motion:reduce){
- .app-frame .variant-page .discovery-input{transition:none}
 }
 
 /* Restore the original multidimensional 14H137A blue vocabulary:
@@ -372,7 +354,7 @@
  color:#ecf5ff!important
 }
 .app-frame .launcher-heading{
- color:#506a90!important;letter-spacing:.065em
+ color:#506a90!important
 }
 .app-frame .launcher-search:focus-within{
  box-shadow:inset 0 -2px var(--nfq-signature-electric)!important
