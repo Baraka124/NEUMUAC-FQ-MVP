@@ -12,8 +12,7 @@
  .app-frame .institution-header{
   display:flex;align-items:center;justify-content:flex-start;
   position:sticky;top:0;z-index:40;
-  width:100%;min-width:0;height:56px!important;min-height:56px!important;
-  padding:0 12px!important;gap:8px;
+  width:100%;min-width:0;gap:8px;
  }
  .app-frame .header-location{flex:0 0 40px;min-width:0}
  .app-frame .header-overview-link{display:none!important}

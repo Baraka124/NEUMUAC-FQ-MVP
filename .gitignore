@@ -1,0 +1,5 @@
+
+# visual regression baselines are machine-specific
+apps/clinical-web/visual/__baseline__/
+apps/clinical-web/.visual-dist/
+apps/clinical-web/test-results/

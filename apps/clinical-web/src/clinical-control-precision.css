@@ -4,22 +4,12 @@
  * quiet, purposeful and keyboard-accessible. No DOM, data or behavior changes.
  */
 .app-frame{
- --nfq-control-border:#c9d4e2;
  --nfq-control-border-hover:#9eb4d1;
- --nfq-control-ink:#29486d;
  --nfq-control-accent:#275cae;
- --nfq-control-hover:rgba(39,92,174,.045);
- --nfq-control-pressed:rgba(39,92,174,.09);
- --nfq-control-track:#edf1f6;
 }
 .app-frame[data-nfq-theme="midnight"]{
- --nfq-control-border:#3c4b64;
  --nfq-control-border-hover:#6b89b6;
- --nfq-control-ink:#d9e6fa;
  --nfq-control-accent:#aac8f8;
- --nfq-control-hover:rgba(171,197,239,.085);
- --nfq-control-pressed:rgba(171,197,239,.13);
- --nfq-control-track:#29374e;
 }
 /* Refine explicitly known controls, leaving scientific classifications and
  * therapy-response signals in their own domain-owned styles. */

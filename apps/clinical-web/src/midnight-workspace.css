@@ -34,7 +34,6 @@
  --nfq-night-canvas:#05091a;
  --nfq-night-header:#0c1422;
  --nfq-night-paper:#0f1d30;
- --nfq-night-raised:#15263d;
  --nfq-night-soft:#111f33;
  --nfq-night-line:rgba(119,157,218,.25);
  --nfq-night-ink:#eef5ff;
@@ -51,26 +50,14 @@
  --nfq-signature-hover:var(--nfq-night-hover);
  --ink:var(--nfq-night-ink);
  --muted:var(--nfq-night-muted);
- --subtle:var(--nfq-night-subtle);
  --paper:var(--nfq-night-paper);
  --line:var(--nfq-night-line);
- --accent:#7caeff;
  --focus:#94c5ff;
- --nfq-ink:var(--nfq-night-ink);
- --nfq-muted:var(--nfq-night-muted);
  --nfq-line:var(--nfq-night-line);
- --nfq-canvas:var(--nfq-night-canvas);
- --nfq-surface:var(--nfq-night-paper);
  --nfq-accent:#7caeff;
  --border:var(--nfq-night-line);
- --border-strong:rgba(133,176,240,.42);
  --surface:var(--nfq-night-paper);
- --surface-alt:var(--nfq-night-soft);
- --text-primary:var(--nfq-night-ink);
- --text-secondary:var(--nfq-night-muted);
- --text-tertiary:var(--nfq-night-subtle);
  --text-muted:var(--nfq-night-muted);
- color:var(--nfq-night-ink);
  background:var(--nfq-night-canvas);
 }
 /* All research reading surfaces; never apply to sign-in/activation pages. */
@@ -80,7 +67,6 @@
  color:var(--nfq-night-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .institution-header{
- background:var(--nfq-night-header)!important;
  border-bottom:1px solid var(--nfq-night-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .header-path{color:#c1d2e9!important}
@@ -373,8 +359,6 @@
  background:transparent!important;color:var(--nfq-night-ink)!important;border-color:var(--nfq-night-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .launcher-options button:hover{background:var(--nfq-night-hover)!important}
-.app-frame[data-nfq-theme="midnight"] .launcher-options button span{color:var(--nfq-night-muted)!important}
-.app-frame[data-nfq-theme="midnight"] .launcher-search{border-color:var(--nfq-night-line)!important}
 .app-frame[data-nfq-theme="midnight"] .mobile-nav{
  background:var(--nfq-night-header)!important;border-color:var(--nfq-night-line)!important;
 }
@@ -455,14 +439,7 @@
  color:var(--nfq-night-muted)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .discovery-input{
- background:var(--nfq-night-soft)!important;
- border-color:var(--nfq-night-line)!important;
- color:var(--nfq-night-link)!important;
  box-shadow:none!important;
-}
-.app-frame[data-nfq-theme="midnight"] .variant-page .discovery-input:focus-within{
- border-color:#8db9ff!important;
- box-shadow:0 0 0 2px rgba(96,152,255,.17)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .discovery-input input{
  background:transparent!important;
@@ -625,17 +602,6 @@
 }
 /* Contextual (i) notes are first-class content on midnight, not floating
    bright panels; dropdown behavior is unchanged throughout the app. */
-.app-frame[data-nfq-theme="midnight"] .nfq-context-help summary{
- background:var(--nfq-night-soft)!important;
- border-color:var(--nfq-night-line)!important;
- color:var(--nfq-night-link)!important;
-}
-.app-frame[data-nfq-theme="midnight"] .nfq-context-help-panel{
- background:var(--nfq-night-paper)!important;
- border-color:var(--nfq-night-line)!important;
- color:var(--nfq-night-muted)!important;
- box-shadow:0 10px 25px rgba(0,0,0,.3)!important;
-}
 .app-frame[data-nfq-theme="midnight"] :is(
  .nfq-context-help-title,.nfq-context-help-body dt
 ){color:var(--nfq-night-ink)!important}
@@ -791,3 +757,8 @@
 .app-frame[data-nfq-theme="midnight"] .nfq-reconciliation-actions button:hover{
  background:var(--nfq-night-hover)!important;
 }
+
+/* Midnight: the page behind the workspace takes the workspace canvas, so no light background
+   shows below the sidebar on long pages or during overscroll. */
+html:has(.app-frame[data-nfq-theme="midnight"]),
+html:has(.app-frame[data-nfq-theme="midnight"]) body{background:#05091a}

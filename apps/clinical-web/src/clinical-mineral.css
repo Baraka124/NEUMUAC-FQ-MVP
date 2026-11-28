@@ -1,11 +1,7 @@
 /* Clinical Mineral / neumuuacFQ · 14H84–86.
    Restrained biomedical research palette. Source values and permissions unaffected. */
-:root{
- --nfq-graphite:#292f33;--nfq-titanium:#65717a;--nfq-porcelain:#f5f5f2;
- --nfq-teal:#197b82;--nfq-copper:#ae7753;--nfq-mineral-line:#dce1de;
- --nfq-ink:#292f33;--nfq-muted:#65717a;--nfq-line:#dce1de;
- --nfq-canvas:#f5f5f2;--nfq-surface:#ffffff;--nfq-accent:#197b82;
- --ink:#292f33;--muted:#65717a;--line:#dce1de;--paper:#fff;--accent:#197b82;--nav:#292f33;--focus:#197b82;
+:root{--nfq-line:#dce1de;--nfq-accent:#197b82;
+ --ink:#292f33;--muted:#65717a;--line:#dce1de;--paper:#fff;--focus:#197b82;
 }
 body,.workspace-frame{background:#f5f5f2!important;color:#292f33!important}
 @media(min-width:761px){

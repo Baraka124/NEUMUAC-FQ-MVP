@@ -667,9 +667,9 @@ const shortId=(value:string)=>value.slice(0,8);
 .nfq-review-audit ul{padding-left:18px;line-height:1.55}
 .nfq-review-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .nfq-review-decision{display:grid;gap:9px;margin-top:12px}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-reviewed-intake input,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-reviewed-intake select,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-reviewed-intake textarea{background:#12243a;color:#e1edff;border-color:#415c7d}
+.app-frame[data-nfq-theme="midnight"] .nfq-reviewed-intake input,
+.app-frame[data-nfq-theme="midnight"] .nfq-reviewed-intake select,
+.app-frame[data-nfq-theme="midnight"] .nfq-reviewed-intake textarea{background:#12243a;color:#e1edff;border-color:#415c7d}
 @media(max-width:650px){.nfq-reviewed-grid{grid-template-columns:minmax(0,1fr)}.nfq-reviewed-intake-head{flex-wrap:wrap}.nfq-reviewed-record-head{flex-wrap:wrap}}
 .nfq-endpoint-intake{margin:0;border:0;padding:2px 0 0;min-width:0}
 .nfq-endpoint-intake summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;

@@ -307,10 +307,10 @@ onUnmounted(()=>{active?.abort();pubmedAbort?.abort();});
 .nfq-acquisition-editor textarea{resize:vertical;min-height:48px}
 .nfq-acquisition-pagination{display:flex;align-items:center;gap:12px;justify-content:flex-end;padding:10px 0;color:var(--text-muted,#647d95);font-size:11px}
 .nfq-acquisition-empty{padding:13px 0;font-size:11px;color:var(--text-muted,#647d95)}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-acquisition-filters input,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-acquisition-filters select,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-acquisition-editor select,
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-acquisition-editor textarea{background:#12243a;color:#e6f0ff;border-color:#4b6382}
+.app-frame[data-nfq-theme="midnight"] .nfq-acquisition-filters input,
+.app-frame[data-nfq-theme="midnight"] .nfq-acquisition-filters select,
+.app-frame[data-nfq-theme="midnight"] .nfq-acquisition-editor select,
+.app-frame[data-nfq-theme="midnight"] .nfq-acquisition-editor textarea{background:#12243a;color:#e6f0ff;border-color:#4b6382}
 @media(max-width:760px){.nfq-acquisition-head{flex-wrap:wrap}.nfq-acquisition-editor{grid-template-columns:1fr}.nfq-acquisition-row{grid-template-columns:minmax(0,1fr) 14px;gap:4px}.nfq-acquisition-record-state{grid-column:1;grid-row:2}.nfq-acquisition-expander{grid-column:2;grid-row:1/3}.nfq-acquisition-filters>button{width:100%}}
 .nfq-acquisition-pubmed{margin:9px 0 10px;font-size:11px}
 .nfq-acquisition-pubmed button{border:0;border-bottom:1px solid currentColor;background:transparent;

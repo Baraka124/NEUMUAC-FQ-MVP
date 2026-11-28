@@ -58,8 +58,8 @@
  * at the viewport bottom on short pages, after all content on longer pages.
  * Overlay positioning would intercept filters, modal controls and scroll. */
 .app-frame{min-height:100vh;min-height:100dvh}
-.app-frame .workspace-frame{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;min-width:0}
-.app-frame .workspace-frame>main{flex:1 0 auto;min-width:0;padding-bottom:max(60px,env(safe-area-inset-bottom,0px))}
+.app-frame .workspace-frame{display:flex;flex-direction:column}
+.app-frame .workspace-frame>main{padding-bottom:max(60px,env(safe-area-inset-bottom,0px))}
 .app-frame .workspace-frame>.page-footer{
  position:static!important;bottom:auto;z-index:auto;flex:none;min-width:0;
  pointer-events:none; /* Informational footer cannot intercept floating research controls. */
@@ -75,8 +75,6 @@
  border-color:var(--nfq-night-line)!important;box-shadow:none!important;
 }
 .app-frame[data-nfq-theme="light"] .workspace-frame>.page-footer{
- background:var(--nfq-signature-day,#f8fbff)!important;
- color:var(--nfq-signature-secondary,#667f99)!important;
  border-color:var(--nfq-signature-rule,#dce6f0)!important
 }
 

@@ -285,6 +285,6 @@ const therapyLabel=(value:string)=>THERAPIES.find(x=>x.id===value)?.label??value
 .nfq-dataset-contexts summary{cursor:pointer}
 .nfq-dataset-contexts p{line-height:1.5}
 .nfq-dataset-contexts>div{overflow-wrap:anywhere;padding:5px 0;border-bottom:1px solid var(--border,#e0e8ef)}
-:global(.app-frame[data-nfq-theme="midnight"]) .nfq-dataset-controls select{background:#12243a;color:#e8f0ff;border-color:#4a6380}
+.app-frame[data-nfq-theme="midnight"] .nfq-dataset-controls select{background:#12243a;color:#e8f0ff;border-color:#4a6380}
 @media(max-width:750px){.nfq-dataset-head{flex-wrap:wrap}.nfq-dataset-export{width:100%}.nfq-dataset-record-head{flex-wrap:wrap}}
 </style>
