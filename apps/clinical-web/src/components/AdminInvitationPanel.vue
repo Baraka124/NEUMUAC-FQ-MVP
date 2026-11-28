@@ -141,39 +141,39 @@ const prettyStatus=(status:InvitationRecord['status']):string=>{
  </div>
 </template>
 <style scoped>
-.nfq-admin-invites{border:1px solid #e6edf3;background:#fcfdff;border-radius:9px;padding:10px 13px;margin:0 0 15px;min-width:0}
+.nfq-admin-invites{border:1px solid var(--nfq-line);background:var(--nfq-paper);border-radius:9px;padding:10px 13px;margin:0 0 15px;min-width:0}
 .nfq-invite-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap}
-.nfq-invite-intro{display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;color:#657c90;font-size:10.5px}
-.nfq-invite-intro strong{font-size:12px;color:#2b4660;font-weight:710}
+.nfq-invite-intro{display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;color:var(--nfq-ink-3);font-size:10.5px}
+.nfq-invite-intro strong{font-size:12px;color:var(--nfq-ink-2);font-weight:710}
 .nfq-invite-intro :deep(.nfq-context-help summary){width:23px;height:23px}
 .nfq-invite-actions{display:flex;align-items:center;gap:10px}
-.nfq-invite-light{border:0;background:transparent;padding:4px 2px;color:#326991;cursor:pointer;font-size:11px;font-weight:640}
-.nfq-invite-launch{border:1px solid #c8d9e8;border-radius:6px;background:#fff;color:#285c83;font-size:11px;padding:7px 10px;font-weight:690;cursor:pointer}
-.nfq-invite-launch:hover{background:#f4f9fd}
+.nfq-invite-light{border:0;background:transparent;padding:4px 2px;color:var(--nfq-accent-text);cursor:pointer;font-size:11px;font-weight:640}
+.nfq-invite-launch{border:1px solid var(--nfq-line-strong);border-radius:6px;background:var(--nfq-paper);color:var(--nfq-ink-2);font-size:11px;padding:7px 10px;font-weight:690;cursor:pointer}
+.nfq-invite-launch:hover{background:var(--nfq-hover)}
 .nfq-invite-launch:disabled,.nfq-invite-light:disabled{opacity:.45;cursor:not-allowed}
-.nfq-invite-composer{display:grid;gap:11px;margin-top:12px;border-top:1px solid #e8edf2;padding:13px 0 2px;max-width:560px}
+.nfq-invite-composer{display:grid;gap:11px;margin-top:12px;border-top:1px solid var(--nfq-line);padding:13px 0 2px;max-width:560px}
 .nfq-invite-field{display:grid;gap:5px}
-.nfq-invite-field label,.nfq-invite-kind legend{font-size:11px;color:#526a80;font-weight:660}
-.nfq-invite-field input{min-height:38px;width:100%;border:1px solid #d3e0ea;border-radius:7px;background:#fff;color:#29435b;padding:8px 10px;font-size:12px}
+.nfq-invite-field label,.nfq-invite-kind legend{font-size:11px;color:var(--nfq-ink-2);font-weight:660}
+.nfq-invite-field input{min-height:38px;width:100%;border:1px solid var(--nfq-line);border-radius:7px;background:var(--nfq-paper);color:var(--nfq-ink-2);padding:8px 10px;font-size:12px}
 .nfq-invite-kind{border:0;padding:0;margin:0;display:flex;gap:5px 16px;flex-wrap:wrap}
 .nfq-invite-kind legend{margin-bottom:7px}
-.nfq-invite-kind label,.nfq-invite-confirm{font-size:11px;display:flex;align-items:center;gap:7px;color:#546b80}
+.nfq-invite-kind label,.nfq-invite-confirm{font-size:11px;display:flex;align-items:center;gap:7px;color:var(--nfq-ink-2)}
 .nfq-invite-kind input,.nfq-invite-confirm input{accent-color:#275e89}
 .nfq-invite-confirm{align-items:flex-start;line-height:1.5}
 .nfq-invite-confirm input{margin:3px 0 0;flex:none}
 .nfq-invite-form-actions{display:flex;gap:14px;align-items:center}
-.nfq-invite-send{padding:8px 12px;min-height:36px;border:1px solid #265e89;border-radius:6px;background:#265e89;color:#fff;font-weight:680;font-size:11.5px;cursor:pointer}
+.nfq-invite-send{padding:8px 12px;min-height:36px;border:1px solid #265e89;border-radius:6px;background:#265e89;color:var(--nfq-on-accent);font-weight:680;font-size:11.5px;cursor:pointer}
 .nfq-invite-send:disabled{opacity:.42;cursor:not-allowed}
-.nfq-invite-alert,.nfq-invite-notice{font-size:11px;line-height:1.5;margin:0;color:#95603a}
-.nfq-invite-notice{margin:9px 0 0;color:#5b7389}
-.nfq-invite-notice-warning{color:#915b39}
-.nfq-invite-history{margin-top:10px;font-size:10.5px;color:#647d92}
+.nfq-invite-alert,.nfq-invite-notice{font-size:11px;line-height:1.5;margin:0;color:var(--nfq-warning)}
+.nfq-invite-notice{margin:9px 0 0;color:var(--nfq-ink-3)}
+.nfq-invite-notice-warning{color:var(--nfq-warning)}
+.nfq-invite-history{margin-top:10px;font-size:10.5px;color:var(--nfq-ink-3)}
 .nfq-invite-history summary{cursor:pointer}
 .nfq-invite-history-rows{display:grid;margin-top:8px;gap:0}
-.nfq-invite-history-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 15px;border-top:1px solid #edf2f6;padding:7px 0;color:#2c455d;font-size:11px}
-.nfq-invite-history-row small{color:#8094a5}
-.nfq-invite-history-row>span:last-child{color:#667f92}
-.nfq-invite-history-row .nfq-invite-uncertain{color:#966443}
+.nfq-invite-history-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 15px;border-top:1px solid var(--nfq-line);padding:7px 0;color:var(--nfq-ink-2);font-size:11px}
+.nfq-invite-history-row small{color:var(--nfq-ink-3)}
+.nfq-invite-history-row>span:last-child{color:var(--nfq-ink-3)}
+.nfq-invite-history-row .nfq-invite-uncertain{color:var(--nfq-warning)}
 .nfq-admin-invites button:focus-visible,.nfq-admin-invites input:focus-visible{outline:2px solid #4187b9;outline-offset:2px}
 @media(max-width:540px){.nfq-admin-invites{padding:10px}.nfq-invite-toolbar{align-items:flex-start}.nfq-invite-intro{flex:1;min-width:170px}}
 
@@ -181,7 +181,7 @@ const prettyStatus=(status:InvitationRecord['status']):string=>{
    and intact independent confirmation and audited delivery semantics. */
 .nfq-admin-invites{
  min-width:0;
- border-color:#dce5ef;
+ border-color:var(--nfq-line);
  border-radius:8px;
  background:transparent;
  box-shadow:none;
@@ -200,9 +200,9 @@ const prettyStatus=(status:InvitationRecord['status']):string=>{
  min-height:40px;
  padding:7px 10px;
  background:transparent;
- border:1px solid #c6d7e9;
+ border:1px solid var(--nfq-line-strong);
  border-radius:6px;
- color:#285caa;
+ color:var(--nfq-accent-text);
  font:inherit;
  font-size:11.5px;
  font-weight:590;
@@ -218,7 +218,7 @@ const prettyStatus=(status:InvitationRecord['status']):string=>{
 .nfq-invite-send:hover:not(:disabled){
  background:rgba(41,121,255,.06);
  border-color:#9dbce6;
- color:#20549b;
+ color:var(--nfq-accent-deep);
 }
 .nfq-invite-composer{
  width:100%;
@@ -233,7 +233,7 @@ const prettyStatus=(status:InvitationRecord['status']):string=>{
  min-height:42px;
  max-width:100%;
  border-radius:6px;
- border-color:#cbd9e8;
+ border-color:var(--nfq-line-strong);
  background:transparent;
 }
 .nfq-invite-kind{gap:6px 15px}
@@ -249,7 +249,7 @@ const prettyStatus=(status:InvitationRecord['status']):string=>{
 .nfq-invite-history-row{min-width:0;gap:4px 12px}
 .nfq-invite-history-row>span{min-width:0;overflow-wrap:anywhere}
 .nfq-admin-invites :is(button,input,summary):focus-visible{
- outline:2px solid #2979ff;
+ outline:2px solid var(--nfq-brand);
  outline-offset:2px;
 }
 @media(max-width:540px){

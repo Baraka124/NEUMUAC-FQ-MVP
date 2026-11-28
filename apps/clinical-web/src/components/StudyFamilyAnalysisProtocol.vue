@@ -147,28 +147,28 @@ function exportPlan():void{
  </section>
 </template>
 <style scoped>
-.nfq-analysis-protocol{border-top:1px solid var(--border,#e1e7ef);margin:11px 0 17px;padding-top:10px;color:var(--text,#223e5c)}
+.nfq-analysis-protocol{border-top:1px solid var(--border,var(--nfq-line));margin:11px 0 17px;padding-top:10px;color:var(--text,var(--nfq-ink))}
 .nfq-analysis-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .nfq-analysis-heading h3{margin:0;font-size:12px;font-weight:670;letter-spacing:-.015em}
-.nfq-analysis-heading p,.nfq-analysis-note{margin:4px 0 9px;font-size:11px;line-height:1.55;color:var(--text-muted,#667e96)}
-.nfq-analysis-protocol button{border:1px solid var(--border,#cbd9e8);border-radius:5px;background:transparent;color:inherit;font-size:11px;font-weight:600;padding:6px 9px;min-height:31px;cursor:pointer}
-.nfq-analysis-protocol button:focus-visible,.nfq-analysis-protocol select:focus-visible{outline:2px solid #3475cc;outline-offset:2px}
+.nfq-analysis-heading p,.nfq-analysis-note{margin:4px 0 9px;font-size:11px;line-height:1.55;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-analysis-protocol button{border:1px solid var(--border,var(--nfq-line-strong));border-radius:5px;background:transparent;color:inherit;font-size:11px;font-weight:600;padding:6px 9px;min-height:31px;cursor:pointer}
+.nfq-analysis-protocol button:focus-visible,.nfq-analysis-protocol select:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 .nfq-analysis-body{padding-top:9px}
 .nfq-analysis-controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px 13px}
-.nfq-analysis-controls label{min-width:170px;display:grid;gap:5px;font-size:10px;color:var(--text-muted,#607c96);flex:1}
-.nfq-analysis-controls select{box-sizing:border-box;width:100%;font:inherit;font-size:11px;padding:8px;color:var(--text,#223e5c);border:1px solid var(--border,#cedce9);background:var(--surface,#fff);border-radius:5px;min-height:33px}
-.nfq-analysis-stats{display:flex;gap:6px 15px;flex-wrap:wrap;margin:13px 0 8px;font-size:11px;color:var(--text-muted,#647e97)}
-.nfq-analysis-stats strong{color:var(--text,#284963);font-weight:700;font-size:12px}
+.nfq-analysis-controls label{min-width:170px;display:grid;gap:5px;font-size:10px;color:var(--text-muted,var(--nfq-ink-3));flex:1}
+.nfq-analysis-controls select{box-sizing:border-box;width:100%;font:inherit;font-size:11px;padding:8px;color:var(--text,var(--nfq-ink));border:1px solid var(--border,var(--nfq-line-strong));background:var(--surface,var(--nfq-paper));border-radius:5px;min-height:33px}
+.nfq-analysis-stats{display:flex;gap:6px 15px;flex-wrap:wrap;margin:13px 0 8px;font-size:11px;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-analysis-stats strong{color:var(--text,var(--nfq-ink-2));font-weight:700;font-size:12px}
 .nfq-analysis-gate{margin:9px 0 6px;font-size:12px;font-weight:650}
 .nfq-analysis-cohorts{margin:8px 0 14px}
-.nfq-analysis-cohort{border-top:1px solid var(--border,#e1e9f0);padding:8px 0}
+.nfq-analysis-cohort{border-top:1px solid var(--border,var(--nfq-line));padding:8px 0}
 .nfq-analysis-cohort-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px}
-.nfq-analysis-cohort-head>span,.nfq-analysis-cohort p{font-size:11px;color:var(--text-muted,#667e97)}
+.nfq-analysis-cohort-head>span,.nfq-analysis-cohort p{font-size:11px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-analysis-cohort p{margin:4px 0;line-height:1.5}
 .nfq-analysis-cohort p.nfq-analysis-status{font-size:10.5px}
-.nfq-analysis-exclusions{font-size:11px;color:var(--text-muted,#607b94);margin:10px 0}
+.nfq-analysis-exclusions{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));margin:10px 0}
 .nfq-analysis-exclusions summary{cursor:pointer}
 .nfq-analysis-exclusions p{margin:3px 0}
-.app-frame[data-nfq-theme="midnight"] .nfq-analysis-controls select{background:#12243a;color:#e8f0ff;border-color:#466281}
+.app-frame[data-nfq-theme="midnight"] .nfq-analysis-controls select{background:var(--nfq-paper);color:var(--nfq-ink);border-color:#466281}
 @media(max-width:650px){.nfq-analysis-heading{flex-wrap:wrap}.nfq-analysis-controls>button{width:100%}}
 </style>

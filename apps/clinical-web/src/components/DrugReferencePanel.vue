@@ -70,17 +70,17 @@ onUnmounted(()=>active?.abort());
  </section>
 </template>
 <style scoped>
-.drug-register{margin-top:1rem;border:1px solid var(--border,#dce4e5);border-radius:10px;padding:.85rem 1rem;min-width:0}
+.drug-register{margin-top:1rem;border:1px solid var(--border,var(--nfq-line));border-radius:10px;padding:.85rem 1rem;min-width:0}
 .drug-register-head,.drug-register-head-actions{display:flex;gap:.5rem .75rem;align-items:center;justify-content:space-between}
 .drug-register-head h2{font-size:.94rem;margin:0}
-.drug-register-head button,.drug-register-state button,.drug-register-row button{font:inherit;font-size:.73rem;border:1px solid var(--border,#dce4e5);border-radius:6px;background:transparent;color:inherit;padding:.35rem .65rem;cursor:pointer}
+.drug-register-head button,.drug-register-state button,.drug-register-row button{font:inherit;font-size:.73rem;border:1px solid var(--border,var(--nfq-line));border-radius:6px;background:transparent;color:inherit;padding:.35rem .65rem;cursor:pointer}
 .drug-register-head button:focus-visible,.drug-register-state button:focus-visible,.drug-register-row button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.drug-register-caption,.drug-register-foot,.drug-register-state{font-size:.73rem;color:var(--text-muted,#687381);line-height:1.5;margin:.6rem 0}
-.drug-register-list{border-top:1px solid var(--border,#dce4e5)}
-.drug-register-entry{border-bottom:1px solid var(--border,#dce4e5)}
+.drug-register-caption,.drug-register-foot,.drug-register-state{font-size:.73rem;color:var(--text-muted,var(--nfq-ink-3));line-height:1.5;margin:.6rem 0}
+.drug-register-list{border-top:1px solid var(--border,var(--nfq-line))}
+.drug-register-entry{border-bottom:1px solid var(--border,var(--nfq-line))}
 .drug-register-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(170px,1fr) auto;gap:.7rem;align-items:center;min-height:3.1rem}
 .drug-register-row strong{font-size:.79rem}
-.drug-register-muted{color:var(--text-muted,#687381);font-size:.72rem}
+.drug-register-muted{color:var(--text-muted,var(--nfq-ink-3));font-size:.72rem}
 .drug-register-detail{padding:.3rem 0 .8rem;font-size:.74rem;line-height:1.55;overflow-wrap:anywhere}
 .drug-register-detail p{margin:.4rem 0}
 .drug-register-rule span{font-weight:600}

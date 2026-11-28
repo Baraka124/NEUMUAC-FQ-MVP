@@ -101,7 +101,7 @@ onUnmounted(()=>pending?.abort());
  letter-spacing:-.037em;margin:0;font-weight:680;
 }
 .public-geography-page .geo-page-title-main>span{
- font-size:11px;line-height:1.4;color:#4f719c
+ font-size:11px;line-height:1.4;color:var(--nfq-accent-text)
 }
 .geo-page-variant-context{
  display:flex;align-items:center;justify-content:flex-end;gap:10px;
@@ -109,27 +109,27 @@ onUnmounted(()=>pending?.abort());
 }
 .geo-page-variant-identity{display:flex;align-items:baseline;gap:6px 9px;min-width:0;flex-wrap:wrap}
 .geo-page-variant-identity strong{
- color:#285887;font-size:11.5px;line-height:1.4;font-weight:680;
+ color:var(--nfq-accent-deep);font-size:11.5px;line-height:1.4;font-weight:680;
  overflow-wrap:anywhere
 }
-.geo-page-variant-identity span{color:#526d8f;font-size:10.5px;line-height:1.4}
+.geo-page-variant-identity span{color:var(--nfq-ink-3);font-size:10.5px;line-height:1.4}
 .geo-page-variant-context a{
  display:inline-flex;align-items:center;min-height:33px;
- padding:4px 0;color:#2867b3;font-size:11px;font-weight:650;
+ padding:4px 0;color:var(--nfq-accent-text);font-size:11px;font-weight:650;
  text-decoration:underline;text-underline-offset:3px;white-space:nowrap
 }
-.geo-page-variant-context a:focus-visible{outline:2px solid #2979ff;outline-offset:3px}
-.app-frame[data-nfq-theme="midnight"] .geo-page-title-main>span{color:#afc7e7}
-.app-frame[data-nfq-theme="midnight"] .geo-page-variant-identity strong{color:#c5ddff}
-.app-frame[data-nfq-theme="midnight"] .geo-page-variant-identity span{color:#b1c8e8}
-.app-frame[data-nfq-theme="midnight"] .geo-page-variant-context a{color:#a9d0ff}
+.geo-page-variant-context a:focus-visible{outline:2px solid var(--nfq-brand);outline-offset:3px}
+.app-frame[data-nfq-theme="midnight"] .geo-page-title-main>span{color:var(--nfq-ink-2)}
+.app-frame[data-nfq-theme="midnight"] .geo-page-variant-identity strong{color:var(--nfq-accent-deep)}
+.app-frame[data-nfq-theme="midnight"] .geo-page-variant-identity span{color:var(--nfq-ink-2)}
+.app-frame[data-nfq-theme="midnight"] .geo-page-variant-context a{color:var(--nfq-accent-deep)}
 @media(max-width:760px){
  .public-geography-page .geo-page-title{min-height:0;gap:5px 12px;margin-bottom:8px}
  .public-geography-page .geo-page-title h1{font-size:26px}
  .geo-page-variant-context{justify-content:flex-start;gap:4px 11px}
 }
-.geo-scope-switch{border:1px solid #d7e0e9;border-radius:4px;background:transparent;color:inherit;min-height:34px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
-.geo-scope-switch:focus-visible{outline:2px solid #2867b3;outline-offset:2px}
-.geo-evidence-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.geo-evidence-nav button{min-height:40px;padding:6px 12px;background:transparent;border:1px solid #cdd9e5;color:inherit;border-radius:4px;font:inherit;font-size:12px;cursor:pointer}.geo-evidence-nav button[aria-pressed=true]{border-color:#527da5;font-weight:650}.geo-evidence-note{font-size:12px;line-height:1.55}
+.geo-scope-switch{border:1px solid var(--nfq-line);border-radius:4px;background:transparent;color:inherit;min-height:34px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.geo-scope-switch:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
+.geo-evidence-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.geo-evidence-nav button{min-height:40px;padding:6px 12px;background:transparent;border:1px solid var(--nfq-line-strong);color:inherit;border-radius:4px;font:inherit;font-size:12px;cursor:pointer}.geo-evidence-nav button[aria-pressed=true]{border-color:var(--nfq-ink-3);font-weight:650}.geo-evidence-note{font-size:12px;line-height:1.55}
 .geo-integrated-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start;gap:14px;margin-top:12px}.geo-integrated-inspector{min-width:0}.geo-integrated-inspector :deep(.pop-register),.geo-integrated-inspector :deep(.publication-geography){margin:0}.geo-evidence-nav{margin-top:4px}@media(max-width:1000px){.geo-integrated-layout{grid-template-columns:minmax(0,1fr)}}
 </style>

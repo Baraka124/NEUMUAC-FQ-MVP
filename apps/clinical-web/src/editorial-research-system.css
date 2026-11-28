@@ -94,9 +94,9 @@
   border-radius:6px!important;box-shadow:none!important;
  }
  .app-frame .wordmark-icon img{max-width:100%;max-height:100%;object-fit:contain}
- .app-frame .wordmark-text strong{font-size:16px!important;letter-spacing:-.045em!important;font-weight:690!important;color:#fff!important}
+ .app-frame .wordmark-text strong{font-size:16px!important;letter-spacing:-.045em!important;font-weight:690!important;color:var(--nfq-on-accent)!important}
  .app-frame .wordmark-text small{font-size:10px!important;letter-spacing:0!important;color:var(--ed-side-muted)!important}
- .app-frame .sidebar-caption{padding-left:12px!important;margin:6px 0 8px!important;color:#8ea4c0!important}
+ .app-frame .sidebar-caption{padding-left:12px!important;margin:6px 0 8px!important;color:var(--nfq-side-muted)!important}
  .app-frame .workspace-nav{gap:2px!important}
  .app-frame .workspace-nav a,.app-frame .staff-access-link{
   min-height:44px!important;padding:9px 11px!important;
@@ -107,12 +107,12 @@
   transition:background .14s ease,color .14s ease;
  }
  .app-frame .workspace-nav a:hover,.app-frame .staff-access-link:hover{
-  background:#16243a!important;color:#fff!important;
+  background:var(--nfq-side-raised)!important;color:var(--nfq-on-accent)!important;
  }
  .app-frame .workspace-nav a[aria-current="page"],
  .app-frame .workspace-nav a.router-link-exact-active,
  .app-frame .workspace-nav a.variant-route-active{
-  color:#fff!important;background:#1c2d48!important;
+  color:var(--nfq-on-accent)!important;background:var(--nfq-side-raised)!important;
   font-weight:610!important;border-color:#293f5c!important;
   box-shadow:inset 2px 0 #78a9ff!important;
  }
@@ -124,8 +124,8 @@
  .app-frame .workspace-nav a.variant-route-active .nav-glyph{opacity:1;stroke:#a9c7ff!important}
  .app-frame .sidebar-toggle{
   width:26px!important;height:26px!important;top:25px!important;right:-13px!important;
-  border-radius:5px!important;background:#fff!important;
-  color:#35516e!important;border:1px solid #cbd6e5!important;box-shadow:0 2px 8px rgba(9,20,38,.08)!important;
+  border-radius:5px!important;background:var(--nfq-on-accent)!important;
+  color:#35516e!important;border:1px solid var(--nfq-line-strong)!important;box-shadow:0 2px 8px rgba(9,20,38,.08)!important;
  }
  .app-frame .sidebar-base{padding:17px 11px 0!important;color:var(--ed-side-muted)!important;font-size:10.5px!important}
  .app-frame .sidebar-rule{background:#2b3850!important}
@@ -149,7 +149,7 @@
  letter-spacing:.01em;
 }
 .app-frame .nfq-editorial-crumb-divider{
- display:inline-block;flex:none;margin:0 9px;color:#b3bfcc;
+ display:inline-block;flex:none;margin:0 9px;color:var(--nfq-ink-3);
  font-size:12px;font-weight:400;line-height:1;
 }
 .app-frame .nfq-editorial-crumb-current{
@@ -168,7 +168,7 @@
 }
 .app-frame .workspace-launcher-trigger:hover,
 .app-frame .nfq-theme-switch:hover{
- background:var(--ed-hover)!important;border-color:#b7c8de!important;color:var(--ed-accent)!important;
+ background:var(--ed-hover)!important;border-color:var(--nfq-line-strong)!important;color:var(--ed-accent)!important;
 }
 .app-frame .workspace-launcher-trigger kbd{
  border:0!important;background:transparent!important;
@@ -369,7 +369,7 @@
  background:var(--ed-canvas)!important;color:var(--ed-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .institution-header{
- background:#0c1422!important;border-color:var(--ed-line)!important;
+ background:var(--nfq-sunken)!important;border-color:var(--ed-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .page-footer{border-color:var(--ed-line)!important;
 }
@@ -383,7 +383,7 @@
  background:var(--ed-paper)!important;border-color:var(--ed-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .research-home .nfq-home-search-controls input{
- background:#111f33!important;color:#eef5ff!important;border-color:var(--ed-line-strong)!important;
+ background:var(--nfq-paper)!important;color:var(--nfq-ink)!important;border-color:var(--ed-line-strong)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .evidence-page .evidence-row{
  border-color:var(--ed-line)!important;
@@ -432,7 +432,7 @@
  background:transparent!important;
 }
 .app-frame[data-nfq-theme="midnight"] .research-home .nfq-home-search-controls button{
- background:transparent!important;color:#96beff!important;
+ background:transparent!important;color:var(--nfq-accent-text)!important;
 }
 .app-frame .variant-page .nfq-dossier-therapy-anchor .nfq-therapy{
  border-top-width:0!important;border-left-width:0!important;

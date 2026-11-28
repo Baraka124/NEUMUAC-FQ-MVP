@@ -88,14 +88,14 @@ function downloadDraft():void{
  </div>
 </template>
 <style scoped>
-.nfq-proposal-draft{width:100%;padding-top:.45rem;border-top:1px solid var(--border,#dce2e7)}
+.nfq-proposal-draft{width:100%;padding-top:.45rem;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-proposal-toggle{border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:.5rem 0;font:inherit;font-size:.79rem;cursor:pointer}
-.nfq-proposal-content{display:grid;gap:.6rem;max-width:570px;margin:.5rem 0 1.1rem;padding:1rem;border:1px solid var(--border,#dce2e7);border-radius:8px}
+.nfq-proposal-content{display:grid;gap:.6rem;max-width:570px;margin:.5rem 0 1.1rem;padding:1rem;border:1px solid var(--border,var(--nfq-line));border-radius:8px}
 .nfq-proposal-content label{font-size:.75rem;font-weight:600}
-.nfq-proposal-content input,.nfq-proposal-content select,.nfq-proposal-content textarea{width:100%;min-width:0;border:1px solid var(--border,#dce2e7);border-radius:6px;padding:.6rem;font:inherit;background:var(--surface,#fff);color:inherit}
+.nfq-proposal-content input,.nfq-proposal-content select,.nfq-proposal-content textarea{width:100%;min-width:0;border:1px solid var(--border,var(--nfq-line));border-radius:6px;padding:.6rem;font:inherit;background:var(--surface,var(--nfq-paper));color:inherit}
 .nfq-proposal-actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
-.nfq-proposal-content button{justify-self:start;cursor:pointer;background:transparent;border:1px solid var(--border,#dce2e7);padding:.6rem .85rem;border-radius:6px;font:inherit}
+.nfq-proposal-content button{justify-self:start;cursor:pointer;background:transparent;border:1px solid var(--border,var(--nfq-line));padding:.6rem .85rem;border-radius:6px;font:inherit}
 .nfq-proposal-content button:disabled{cursor:default;opacity:.6}
 .nfq-proposal-content :focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.nfq-proposal-note,.nfq-proposal-current{font-size:.78rem;color:var(--text-muted,#687381);margin:0;line-height:1.45}
+.nfq-proposal-note,.nfq-proposal-current{font-size:.78rem;color:var(--text-muted,var(--nfq-ink-3));margin:0;line-height:1.45}
 </style>

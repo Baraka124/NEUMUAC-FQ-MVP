@@ -247,44 +247,44 @@ const therapyLabel=(value:string)=>THERAPIES.find(x=>x.id===value)?.label??value
  </section>
 </template>
 <style scoped>
-.nfq-dataset{margin:10px 0 18px;border-top:1px solid var(--border,#dce6ef);color:var(--text,#223e5c);min-width:0}
+.nfq-dataset{margin:10px 0 18px;border-top:1px solid var(--border,var(--nfq-line));color:var(--text,var(--nfq-ink));min-width:0}
 .nfq-dataset-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0}
 .nfq-dataset-head h2{margin:0;font-size:13px;font-weight:660}
-.nfq-dataset-head p{margin:4px 0 0;color:var(--text-muted,#627c96);font-size:11px;line-height:1.45}
-.nfq-dataset-button{border:1px solid var(--border,#cddae8);border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:600;padding:6px 9px;min-height:32px;cursor:pointer}
+.nfq-dataset-head p{margin:4px 0 0;color:var(--text-muted,var(--nfq-ink-3));font-size:11px;line-height:1.45}
+.nfq-dataset-button{border:1px solid var(--border,var(--nfq-line-strong));border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:11px;font-weight:600;padding:6px 9px;min-height:32px;cursor:pointer}
 .nfq-dataset-button:disabled{opacity:.5;cursor:not-allowed}
-.nfq-dataset button:focus-visible,.nfq-dataset a:focus-visible,.nfq-dataset select:focus-visible{outline:2px solid #3774cc;outline-offset:2px}
+.nfq-dataset button:focus-visible,.nfq-dataset a:focus-visible,.nfq-dataset select:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 .nfq-dataset-body{min-width:0;padding:2px 0 14px}
-.nfq-dataset-stats{display:flex;flex-wrap:wrap;gap:6px 17px;margin:4px 0 13px;color:var(--text-muted,#647e97);font-size:11px}
-.nfq-dataset-stats strong{color:var(--text,#214367);font-size:12px}
-.nfq-dataset-manifest{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border,#e0e8ef)}
+.nfq-dataset-stats{display:flex;flex-wrap:wrap;gap:6px 17px;margin:4px 0 13px;color:var(--text-muted,var(--nfq-ink-3));font-size:11px}
+.nfq-dataset-stats strong{color:var(--text,var(--nfq-accent-deep));font-size:12px}
+.nfq-dataset-manifest{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-dataset-manifest strong{font-size:11px}
-.nfq-dataset-manifest p{font-size:11px;line-height:1.5;margin:4px 0;color:var(--text-muted,#69819a)}
+.nfq-dataset-manifest p{font-size:11px;line-height:1.5;margin:4px 0;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-dataset-hash{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;max-width:630px}
-.nfq-dataset-muted,.nfq-dataset-limits{font-size:11px;line-height:1.55;color:var(--text-muted,#687f96);margin:7px 0}
+.nfq-dataset-muted,.nfq-dataset-limits{font-size:11px;line-height:1.55;color:var(--text-muted,var(--nfq-ink-3));margin:7px 0}
 .nfq-dataset-export{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
 .nfq-dataset-empty{padding:12px 0 16px;max-width:740px}
 .nfq-dataset-empty strong{font-size:12px}
-.nfq-dataset-empty p{font-size:11px;color:var(--text-muted,#687f96);line-height:1.65}
+.nfq-dataset-empty p{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));line-height:1.65}
 .nfq-dataset-controls{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:13px 0 7px}
-.nfq-dataset-controls label{font-size:11px;display:grid;gap:4px;color:var(--text-muted,#667f95)}
-.nfq-dataset-controls select{border:1px solid var(--border,#c9d9e8);background:var(--surface,#fff);padding:7px 9px;min-width:170px;font:inherit;color:var(--text,#284662);border-radius:5px}
-.nfq-dataset-controls>span{font-size:11px;color:var(--text-muted,#687f96)}
-.nfq-dataset-record{padding:10px 0;border-top:1px solid var(--border,#e0e8ef)}
+.nfq-dataset-controls label{font-size:11px;display:grid;gap:4px;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-dataset-controls select{border:1px solid var(--border,var(--nfq-line-strong));background:var(--surface,var(--nfq-paper));padding:7px 9px;min-width:170px;font:inherit;color:var(--text,var(--nfq-ink-2));border-radius:5px}
+.nfq-dataset-controls>span{font-size:11px;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-dataset-record{padding:10px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-dataset-record-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .nfq-dataset-record-head strong{font-size:12px;font-weight:660}
-.nfq-dataset-record-head span,.nfq-dataset-source,.nfq-dataset-links,.nfq-dataset-flag{font-size:11px;color:var(--text-muted,#607f98);line-height:1.55}
+.nfq-dataset-record-head span,.nfq-dataset-source,.nfq-dataset-links,.nfq-dataset-flag{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));line-height:1.55}
 .nfq-dataset-source,.nfq-dataset-value,.nfq-dataset-flag{margin:5px 0;font-size:11px}
 .nfq-dataset-source{overflow-wrap:anywhere}
-.nfq-dataset-value{color:var(--text,#37536e)}
-.nfq-dataset-flag{color:#976c3b}
+.nfq-dataset-value{color:var(--text,var(--nfq-ink-2))}
+.nfq-dataset-flag{color:var(--nfq-warning)}
 .nfq-dataset-links{display:flex;flex-wrap:wrap;gap:8px 14px}
-.nfq-dataset-links a{color:#286aab}
-.nfq-dataset-paging{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:9px 0;font-size:11px;color:var(--text-muted,#647e96)}
-.nfq-dataset-contexts{font-size:11px;margin:13px 0;color:var(--text-muted,#647e96)}
+.nfq-dataset-links a{color:var(--nfq-accent-text)}
+.nfq-dataset-paging{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:9px 0;font-size:11px;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-dataset-contexts{font-size:11px;margin:13px 0;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-dataset-contexts summary{cursor:pointer}
 .nfq-dataset-contexts p{line-height:1.5}
-.nfq-dataset-contexts>div{overflow-wrap:anywhere;padding:5px 0;border-bottom:1px solid var(--border,#e0e8ef)}
-.app-frame[data-nfq-theme="midnight"] .nfq-dataset-controls select{background:#12243a;color:#e8f0ff;border-color:#4a6380}
+.nfq-dataset-contexts>div{overflow-wrap:anywhere;padding:5px 0;border-bottom:1px solid var(--border,var(--nfq-line))}
+.app-frame[data-nfq-theme="midnight"] .nfq-dataset-controls select{background:var(--nfq-paper);color:var(--nfq-ink);border-color:#4a6380}
 @media(max-width:750px){.nfq-dataset-head{flex-wrap:wrap}.nfq-dataset-export{width:100%}.nfq-dataset-record-head{flex-wrap:wrap}}
 </style>

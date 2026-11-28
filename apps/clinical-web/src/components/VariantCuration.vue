@@ -184,26 +184,26 @@ async function decide(proposal:VariantCurationProposal,decision:VariantCurationD
 </template>
 
 <style scoped>
-.nfq-curation{margin:.35rem 0 .7rem;border:1px solid var(--border,#dce2e7);border-radius:10px;background:var(--surface,#fff)}
-.nfq-curation-access{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.55rem .75rem;margin:.4rem 0 .65rem;border:1px solid var(--border,#dce2e7);border-radius:8px;color:var(--text-muted,#637083);font-size:.75rem;line-height:1.35}
+.nfq-curation{margin:.35rem 0 .7rem;border:1px solid var(--border,var(--nfq-line));border-radius:10px;background:var(--surface,var(--nfq-paper))}
+.nfq-curation-access{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.55rem .75rem;margin:.4rem 0 .65rem;border:1px solid var(--border,var(--nfq-line));border-radius:8px;color:var(--text-muted,var(--nfq-ink-3));font-size:.75rem;line-height:1.35}
 .nfq-curation-access a,.nfq-curation-access button{font:inherit;color:inherit;text-decoration:underline;background:transparent;border:0;cursor:pointer;padding:.2rem}
 .nfq-curation-access button:disabled{opacity:.6;cursor:default}
 .nfq-curation-access :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .nfq-curation-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;padding:.7rem .85rem;border:0;background:transparent;color:inherit;font:inherit;font-size:.83rem;font-weight:650;cursor:pointer}
 .nfq-curation-body{padding:0 .85rem .9rem;display:grid;gap:.65rem}
-.nfq-curation-note,.nfq-curation-current{font-size:.76rem;color:var(--text-muted,#637083);line-height:1.45;margin:0}
+.nfq-curation-note,.nfq-curation-current{font-size:.76rem;color:var(--text-muted,var(--nfq-ink-3));line-height:1.45;margin:0}
 .nfq-curation-form{display:grid;gap:.4rem;max-width:580px}
 .nfq-curation-form label,.nfq-curation-review label{font-size:.77rem;font-weight:600}
-.nfq-curation input:not([type="checkbox"]),.nfq-curation select,.nfq-curation textarea{width:100%;max-width:100%;min-width:0;padding:.53rem .65rem;border:1px solid var(--border,#dce2e7);border-radius:7px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:.82rem}
+.nfq-curation input:not([type="checkbox"]),.nfq-curation select,.nfq-curation textarea{width:100%;max-width:100%;min-width:0;padding:.53rem .65rem;border:1px solid var(--border,var(--nfq-line));border-radius:7px;background:var(--surface,var(--nfq-paper));color:inherit;font:inherit;font-size:.82rem}
 .nfq-curation button:focus-visible,.nfq-curation input:focus-visible,.nfq-curation textarea:focus-visible,.nfq-curation select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.nfq-curation-action,.nfq-curation-buttons button,.nfq-curation-review-head button{padding:.53rem .8rem;border:1px solid var(--border,#dce2e7);border-radius:7px;background:var(--surface-secondary,#f4f6f8);color:inherit;font:inherit;font-size:.78rem;cursor:pointer}
+.nfq-curation-action,.nfq-curation-buttons button,.nfq-curation-review-head button{padding:.53rem .8rem;border:1px solid var(--border,var(--nfq-line));border-radius:7px;background:var(--surface-secondary,var(--nfq-canvas));color:inherit;font:inherit;font-size:.78rem;cursor:pointer}
 .nfq-curation-action{justify-self:start;margin-top:.35rem}
 .nfq-curation button:disabled{opacity:.52;cursor:not-allowed}
-.nfq-curation-review{display:grid;gap:.6rem;padding-top:.75rem;border-top:1px solid var(--border,#dce2e7)}
+.nfq-curation-review{display:grid;gap:.6rem;padding-top:.75rem;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-curation-review-head,.nfq-curation-buttons{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .nfq-curation-review-head strong{font-size:.82rem}
 .nfq-curation-items{padding:0;margin:0;list-style:none;display:grid;gap:.65rem}
-.nfq-curation-items li{display:grid;gap:.4rem;padding:.75rem;border:1px solid var(--border,#dce2e7);border-radius:8px;overflow-wrap:anywhere}
+.nfq-curation-items li{display:grid;gap:.4rem;padding:.75rem;border:1px solid var(--border,var(--nfq-line));border-radius:8px;overflow-wrap:anywhere}
 .nfq-curation-items li>p{font-size:.77rem;margin:0}
 .nfq-curation-confirm{display:flex;gap:.5rem;align-items:center}
 .nfq-curation-confirm input{flex:none}

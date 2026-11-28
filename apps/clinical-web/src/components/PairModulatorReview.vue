@@ -145,36 +145,36 @@ onUnmounted(()=>active?.abort());
  </section>
 </template>
 <style scoped>
-.pair-drugs{margin-top:1rem;padding:1rem;border:1px solid var(--border,#dce4e5);border-radius:10px;min-width:0}
+.pair-drugs{margin-top:1rem;padding:1rem;border:1px solid var(--border,var(--nfq-line));border-radius:10px;min-width:0}
 .pair-drugs-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .pair-drugs-head h2{font-size:1rem;margin:0;letter-spacing:-.01em;scroll-margin-top:4rem;outline-offset:4px}
 .pair-drugs-actions{display:flex;align-items:center;gap:.45rem;flex:0 0 auto}
-.pair-drugs-actions button{font:inherit;font-size:.73rem;cursor:pointer;border:1px solid var(--border,#dce4e5);color:inherit;background:transparent;border-radius:6px;padding:.35rem .65rem}
+.pair-drugs-actions button{font:inherit;font-size:.73rem;cursor:pointer;border:1px solid var(--border,var(--nfq-line));color:inherit;background:transparent;border-radius:6px;padding:.35rem .65rem}
 .pair-drugs-actions button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:500px){.pair-drugs-head{align-items:flex-start}.pair-drugs-actions{gap:.25rem}}
-.pair-drugs-status,.pair-drugs-context{font-size:.76rem;color:var(--text-muted,#687381);line-height:1.5;margin:.55rem 0}
-.pair-haplotype-note{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .45rem;font-size:.73rem;color:var(--text-muted,#687381);line-height:1.35;padding:0 0 .6rem}
+.pair-drugs-status,.pair-drugs-context{font-size:.76rem;color:var(--text-muted,var(--nfq-ink-3));line-height:1.5;margin:.55rem 0}
+.pair-haplotype-note{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .45rem;font-size:.73rem;color:var(--text-muted,var(--nfq-ink-3));line-height:1.35;padding:0 0 .6rem}
 .pair-haplotype-note :deep(.nfq-context-help summary){min-width:24px;min-height:24px}
-.pair-drugs-rows{border-top:1px solid var(--border,#dce4e5)}
-.pair-drugs-row{border-bottom:1px solid var(--border,#dce4e5)}
+.pair-drugs-rows{border-top:1px solid var(--border,var(--nfq-line))}
+.pair-drugs-row{border-bottom:1px solid var(--border,var(--nfq-line))}
 .pair-drugs-main{display:grid;grid-template-columns:minmax(140px,1fr) minmax(125px,1fr) auto;gap:.7rem;align-items:center;min-height:3.2rem}
 .pair-drugs-main strong{font-size:.79rem}
 .pair-drugs-result{font-size:.77rem}
-.pair-drugs-main button,.pair-drugs-status button{border:1px solid var(--border,#dce4e5);background:transparent;color:inherit;border-radius:6px;cursor:pointer;font:inherit;font-size:.72rem;padding:.35rem .65rem}
+.pair-drugs-main button,.pair-drugs-status button{border:1px solid var(--border,var(--nfq-line));background:transparent;color:inherit;border-radius:6px;cursor:pointer;font:inherit;font-size:.72rem;padding:.35rem .65rem}
 .pair-drugs-main button:focus-visible,.pair-drugs-status button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.pair-drugs-explain{font-size:.74rem;color:var(--text-muted,#687381);line-height:1.6;margin:0;padding:.25rem 0 .75rem}
+.pair-drugs-explain{font-size:.74rem;color:var(--text-muted,var(--nfq-ink-3));line-height:1.6;margin:0;padding:.25rem 0 .75rem}
 .pair-drugs-explain p{margin:0}
 .pair-drugs-basis{font-size:.69rem;opacity:.82;padding-top:.2rem}
-.pair-eti-original-audit{margin:.4rem 0;border-top:1px solid var(--border,#dce4e5);padding-top:.35rem;font-size:.71rem}
+.pair-eti-original-audit{margin:.4rem 0;border-top:1px solid var(--border,var(--nfq-line));padding-top:.35rem;font-size:.71rem}
 .pair-eti-original-audit summary{cursor:pointer;font-weight:580;max-width:max-content}
 .pair-eti-original-audit summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.pair-eti-original-audit p{margin:.4rem 0;color:var(--text-muted,#687381)}
+.pair-eti-original-audit p{margin:.4rem 0;color:var(--text-muted,var(--nfq-ink-3))}
 .pair-eti-original-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem .7rem;padding:.2rem 0}
 .pair-eti-original-row span:first-child{min-width:3rem;font-weight:600}
-.pair-eti-original-conflict{color:var(--text-warning,#99623b)}
+.pair-eti-original-conflict{color:var(--text-warning,var(--nfq-warning))}
 .pair-regimen-review{margin:.45rem 0 0;padding-left:1.1rem}
 .pair-regimen-review li+li{margin-top:.28rem}
-.pair-verdict-context{font-size:.72rem;color:var(--text-muted,#687381);margin:.3rem 0 .65rem}
+.pair-verdict-context{font-size:.72rem;color:var(--text-muted,var(--nfq-ink-3));margin:.3rem 0 .65rem}
 .pair-verdict-context summary{cursor:pointer;font-weight:580;padding:.25rem 0;max-width:max-content}
 .pair-verdict-context summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .pair-verdict-context>p{line-height:1.5;margin:.25rem 0 .55rem}
@@ -183,7 +183,7 @@ onUnmounted(()=>active?.abort());
 .pair-verdict-facts dt{min-width:0}
 .pair-verdict-facts dd{margin:0;font-weight:600;color:inherit;white-space:nowrap}
 @media(max-width:620px){.pair-verdict-facts{grid-template-columns:1fr}}
-.pair-original-review{font-size:.72rem;color:var(--text-muted,#687381);margin:.35rem 0 .7rem}
+.pair-original-review{font-size:.72rem;color:var(--text-muted,var(--nfq-ink-3));margin:.35rem 0 .7rem}
 .pair-original-review summary{cursor:pointer;font-weight:580;padding:.2rem 0;width:max-content;max-width:100%}
 .pair-original-review ul{margin:.25rem 0 0;padding-left:1.1rem;line-height:1.5}
 .pair-original-review li+li{margin-top:.3rem}
@@ -221,7 +221,7 @@ onUnmounted(()=>active?.abort());
  min-height:40px;
  max-width:100%;
  padding:7px 10px;
- border:1px solid var(--border,#c8d5e8);
+ border:1px solid var(--border,var(--nfq-line-strong));
  border-radius:6px;
  background:transparent;
  box-shadow:none;

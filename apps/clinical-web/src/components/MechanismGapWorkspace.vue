@@ -680,66 +680,66 @@ function removeDraft(index:number):void{
  </section>
 </template>
 <style scoped>
-.nfq-mechanism{margin:12px 0;padding:12px 0;border-top:1px solid var(--border,#dde7ef);font-size:11px}
+.nfq-mechanism{margin:12px 0;padding:12px 0;border-top:1px solid var(--border,var(--nfq-line));font-size:11px}
 .nfq-mechanism-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .nfq-mechanism-head strong{font-size:12px;font-weight:650}
-.nfq-mechanism-head p,.nfq-mechanism-note{font-size:11px;line-height:1.55;color:var(--text-muted,#6b839b);margin:5px 0}
-.nfq-mechanism button{background:transparent;color:inherit;border:1px solid var(--border,#c7d8e7);padding:5px 9px;border-radius:5px;font:inherit;font-size:11px;cursor:pointer}
-.nfq-mechanism button:focus-visible,.nfq-mechanism a:focus-visible,.nfq-mechanism input:focus-visible,.nfq-mechanism select:focus-visible,.nfq-mechanism textarea:focus-visible{outline:2px solid #3876c5;outline-offset:2px}
+.nfq-mechanism-head p,.nfq-mechanism-note{font-size:11px;line-height:1.55;color:var(--text-muted,var(--nfq-ink-3));margin:5px 0}
+.nfq-mechanism button{background:transparent;color:inherit;border:1px solid var(--border,var(--nfq-line-strong));padding:5px 9px;border-radius:5px;font:inherit;font-size:11px;cursor:pointer}
+.nfq-mechanism button:focus-visible,.nfq-mechanism a:focus-visible,.nfq-mechanism input:focus-visible,.nfq-mechanism select:focus-visible,.nfq-mechanism textarea:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 .nfq-mechanism-matrix{margin:12px 0;overflow-wrap:anywhere}
-.nfq-mechanism-matrix-head,.nfq-mechanism-matrix-row{display:grid;grid-template-columns:minmax(105px,.85fr) minmax(0,1fr) minmax(0,1fr);gap:8px;border-bottom:1px solid var(--border,#dde7ef);padding:8px 0}
-.nfq-mechanism-matrix-head{color:var(--text-muted,#6b839b);font-size:10px}
+.nfq-mechanism-matrix-head,.nfq-mechanism-matrix-row{display:grid;grid-template-columns:minmax(105px,.85fr) minmax(0,1fr) minmax(0,1fr);gap:8px;border-bottom:1px solid var(--border,var(--nfq-line));padding:8px 0}
+.nfq-mechanism-matrix-head{color:var(--text-muted,var(--nfq-ink-3));font-size:10px}
 .nfq-mechanism-matrix-row strong{font-size:11px}
 .nfq-mechanism-matrix-row span{display:block;margin:2px 0}
 .nfq-mechanism details{font-size:10px;margin-top:4px}
 .nfq-mechanism summary{cursor:pointer}
 .nfq-mechanism li{margin:5px 0}
-.nfq-study-synthesis-row{padding:7px 0;border-top:1px solid var(--border,#dde7ef);overflow-wrap:anywhere}
+.nfq-study-synthesis-row{padding:7px 0;border-top:1px solid var(--border,var(--nfq-line));overflow-wrap:anywhere}
 .nfq-study-synthesis-row p{margin:4px 0}
 .nfq-evidence-dimensions dl{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,1.4fr);gap:5px 8px;margin:7px 0;font-size:10px;line-height:1.45}
-.nfq-evidence-dimensions dt{color:var(--text-muted,#6b839b)}
+.nfq-evidence-dimensions dt{color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-evidence-dimensions dd{margin:0;overflow-wrap:anywhere}
 .nfq-mechanism-coverage{padding:8px 0}
 .nfq-mechanism-coverage>strong{display:block;margin-bottom:8px}
-.nfq-mechanism-category{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--border,#dde7ef)}
-.nfq-mechanism-category span:last-child{color:var(--text-muted,#6b839b)}
+.nfq-mechanism-category{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--border,var(--nfq-line))}
+.nfq-mechanism-category span:last-child{color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-mechanism-editor-head{margin-top:12px}
 .nfq-mechanism-form{display:grid;gap:10px;max-width:690px;padding:12px 0}
 .nfq-mechanism-form label{display:grid;gap:5px;font-size:11px}
-.nfq-mechanism-form select,.nfq-mechanism-form textarea,.nfq-mechanism-form input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--border,#c7d8e7);border-radius:4px;font:inherit;font-size:11px;padding:7px 9px}
-.nfq-mechanism-form fieldset{border:1px solid var(--border,#dde7ef);padding:9px}
+.nfq-mechanism-form select,.nfq-mechanism-form textarea,.nfq-mechanism-form input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--border,var(--nfq-line-strong));border-radius:4px;font:inherit;font-size:11px;padding:7px 9px}
+.nfq-mechanism-form fieldset{border:1px solid var(--border,var(--nfq-line));padding:9px}
 .nfq-mechanism-form legend{font-size:11px}
 .nfq-mechanism-form .nfq-mechanism-check{display:flex;align-items:center;gap:7px;padding:3px 0}
 .nfq-mechanism-form button{justify-self:start}
-.nfq-published-cases{margin:12px 0;padding:10px 0;border-top:1px solid var(--border,#dde7ef)}
+.nfq-published-cases{margin:12px 0;padding:10px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-published-inspection{display:grid;gap:7px;max-width:720px;padding:8px 0}
 .nfq-published-inspection label{display:grid;gap:4px;font-size:11px}
-.nfq-published-inspection select{font:inherit;font-size:11px;max-width:100%;padding:6px;background:transparent;color:inherit;border:1px solid var(--border,#cbd9e6)}
+.nfq-published-inspection select{font:inherit;font-size:11px;max-width:100%;padding:6px;background:transparent;color:inherit;border:1px solid var(--border,var(--nfq-line-strong))}
 .nfq-published-inspection p{margin:4px 0;line-height:1.5}
-.nfq-molecular-persist{margin:15px 0;padding:12px 0;border-top:1px solid var(--border,#dde7ef)}
+.nfq-molecular-persist{margin:15px 0;padding:12px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-molecular-queue-controls{display:flex;gap:9px 16px;align-items:end;flex-wrap:wrap;margin:10px 0}
 .nfq-molecular-queue-controls label{display:grid;gap:4px;font-size:11px}
-.nfq-molecular-queue-controls select{font:inherit;font-size:11px;max-width:280px;min-width:0;padding:6px;border:1px solid var(--border,#cbd9e6);background:transparent;color:inherit}
-.nfq-molecular-queue-controls span{font-size:11px;color:var(--text-muted,#6b839b)}
-.nfq-provenance-path{padding:8px 0;margin:9px 0;border-top:1px solid var(--border,#dde7ef)}
+.nfq-molecular-queue-controls select{font:inherit;font-size:11px;max-width:280px;min-width:0;padding:6px;border:1px solid var(--border,var(--nfq-line-strong));background:transparent;color:inherit}
+.nfq-molecular-queue-controls span{font-size:11px;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-provenance-path{padding:8px 0;margin:9px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-provenance-path strong,.nfq-provenance-path p,.nfq-provenance-path a,.nfq-provenance-path li{font-size:11px;line-height:1.5}
-.nfq-provenance-path p{margin:5px 0;color:var(--text-muted,#6b839b)}
-.nfq-provenance-path a{color:var(--link,#2869a9)}
+.nfq-provenance-path p{margin:5px 0;color:var(--text-muted,var(--nfq-ink-3))}
+.nfq-provenance-path a{color:var(--link,var(--nfq-accent-text))}
 .nfq-provenance-path ul{padding-left:18px}
 .nfq-molecular-handoffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;padding:10px 0;margin:7px 0}
 .nfq-molecular-handoffs>div{display:grid;justify-items:start;gap:4px}
-.nfq-molecular-handoffs span{color:var(--text-muted,#6b839b);font-size:11px}
+.nfq-molecular-handoffs span{color:var(--text-muted,var(--nfq-ink-3));font-size:11px}
 .nfq-molecular-handoffs button{margin-top:4px}
 @media(max-width:520px){.nfq-molecular-handoffs{grid-template-columns:1fr}}
-.nfq-molecular-record{padding:11px 0;border-top:1px solid var(--border,#dde7ef)}
+.nfq-molecular-record{padding:11px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-molecular-record p{line-height:1.5}
 .nfq-molecular-review-form{display:grid;gap:7px;max-width:640px;margin:8px 0}
 .nfq-molecular-review-form label{display:grid;gap:5px}
-.nfq-molecular-review-form select{font:inherit;padding:7px;min-width:0;max-width:100%;background:transparent;color:inherit;border:1px solid var(--border,#c7d8e7)}
-.nfq-molecular-review-form textarea{font:inherit;padding:8px;min-width:0;max-width:100%;background:transparent;color:inherit;border:1px solid var(--border,#c7d8e7)}
-.nfq-mechanism-drafts article{padding:12px 0;border-top:1px solid var(--border,#dde7ef)}
+.nfq-molecular-review-form select{font:inherit;padding:7px;min-width:0;max-width:100%;background:transparent;color:inherit;border:1px solid var(--border,var(--nfq-line-strong))}
+.nfq-molecular-review-form textarea{font:inherit;padding:8px;min-width:0;max-width:100%;background:transparent;color:inherit;border:1px solid var(--border,var(--nfq-line-strong))}
+.nfq-mechanism-drafts article{padding:12px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-mechanism-drafts p{line-height:1.55}
 .nfq-mechanism-actions{display:flex;gap:7px;margin-top:8px}
-.nfq-mechanism a{color:var(--link,#2869a9);text-underline-offset:3px}
+.nfq-mechanism a{color:var(--link,var(--nfq-accent-text));text-underline-offset:3px}
 @media(max-width:460px){.nfq-mechanism-matrix-head,.nfq-mechanism-matrix-row{grid-template-columns:75px minmax(0,1fr) minmax(0,1fr);gap:6px}}
 </style>

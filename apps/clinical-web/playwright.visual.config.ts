@@ -20,7 +20,8 @@ export default defineConfig({
  projects:[
   {name:'desktop-light',use:{...devices['Desktop Chrome'],viewport:{width:1366,height:900}}},
   {name:'desktop-midnight',use:{...devices['Desktop Chrome'],viewport:{width:1366,height:900},storageState:{cookies:[],origins:[{origin:'http://127.0.0.1:4174',localStorage:[{name:'nfq-research-theme-v1',value:'midnight'}]}]}}},
-  {name:'phone-light',use:{...devices['Desktop Chrome'],viewport:{width:390,height:844},isMobile:true,hasTouch:true}}
+  {name:'phone-light',use:{...devices['Desktop Chrome'],viewport:{width:390,height:844},isMobile:true,hasTouch:true}},
+  {name:'phone-midnight',use:{...devices['Desktop Chrome'],viewport:{width:390,height:844},isMobile:true,hasTouch:true,storageState:{cookies:[],origins:[{origin:'http://127.0.0.1:4174',localStorage:[{name:'nfq-research-theme-v1',value:'midnight'}]}]}}}
  ],
  webServer:{
   command:'npx vite build --outDir .visual-dist --emptyOutDir && npx vite preview --outDir .visual-dist --host 127.0.0.1 --port 4174 --strictPort',

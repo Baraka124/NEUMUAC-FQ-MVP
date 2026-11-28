@@ -174,7 +174,7 @@
  border:1px solid var(--entry-action);
  border-radius:4px;
  background:var(--entry-action);
- color:#fff;
+ color:var(--nfq-on-accent);
  text-decoration:none;
  font-size:12.5px;
  line-height:1.45;
@@ -465,7 +465,7 @@
  box-shadow:none;
 }
 .nfq-entry-surface .nfq-account-fields .nfq-password-toggle svg{width:17px;height:17px}
-.nfq-entry-surface .nfq-account-fields .nfq-password-toggle:hover{background:#f0f5f8;color:var(--entry-accent)}
+.nfq-entry-surface .nfq-account-fields .nfq-password-toggle:hover{background:var(--nfq-hover);color:var(--entry-accent)}
 .nfq-entry-surface .nfq-account-fields button[type="submit"]{
  display:inline-flex;
  justify-content:center;
@@ -481,7 +481,7 @@
  border:1px solid var(--entry-action);
  border-radius:4px;
  background:var(--entry-action);
- color:#fff;
+ color:var(--nfq-on-accent);
  font-family:inherit;
  font-size:12.5px;
  line-height:1.35;
@@ -496,7 +496,7 @@
 .nfq-entry-surface .nfq-account-fields button[type="submit"]:disabled{opacity:.58;cursor:wait}
 .nfq-entry-surface .nfq-account-fields p[role="alert"]{
  margin:3px 0;
- color:#9d4e49;
+ color:var(--nfq-warning);
  font-size:12px;
  line-height:1.5;
 }
@@ -519,7 +519,7 @@
 .nfq-entry-surface .nfq-context-help summary:hover,
 .nfq-entry-surface .nfq-context-help[open] summary{
  border-color:var(--entry-focus);
- background:#f2f7f9;
+ background:var(--nfq-canvas);
  color:var(--entry-focus);
 }
 .nfq-entry-surface .nfq-context-help-panel{

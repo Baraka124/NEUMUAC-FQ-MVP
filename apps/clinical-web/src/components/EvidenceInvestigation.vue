@@ -126,24 +126,24 @@ const finding=(v:string)=>({
 </template>
 
 <style scoped>
-.nfq-investigation{border-left:2px solid var(--border,#c6d7e6);padding:11px 0 8px 13px;margin:11px 0 5px;min-width:0}
+.nfq-investigation{border-left:2px solid var(--border,var(--nfq-line-strong));padding:11px 0 8px 13px;margin:11px 0 5px;min-width:0}
 .nfq-investigation-header,.nfq-investigation-row{display:flex;align-items:baseline;justify-content:space-between;gap:9px;flex-wrap:wrap}
 .nfq-investigation-header strong{font-size:12px;font-weight:660}
-.nfq-investigation-header p,.nfq-investigation-row span,.nfq-investigation-audit{font-size:10px;color:var(--text-muted,#687f95)}
+.nfq-investigation-header p,.nfq-investigation-row span,.nfq-investigation-audit{font-size:10px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-investigation-header p{margin:3px 0}
 .nfq-investigation p{font-size:11px;line-height:1.55}
-.nfq-investigation-boundary{color:var(--text-muted,#687f95);max-width:690px}
-.nfq-investigation-observation{padding:11px 0;border-top:1px solid var(--border,#e1e9f0)}
+.nfq-investigation-boundary{color:var(--text-muted,var(--nfq-ink-3));max-width:690px}
+.nfq-investigation-observation{padding:11px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-investigation-observation strong{font-size:11px}
 .nfq-investigation-observation p{margin:4px 0;overflow-wrap:anywhere}
 .nfq-investigation-observation .nfq-investigation-audit{font-size:10px}
-.nfq-investigation-observation a{font-size:11px;text-underline-offset:3px;color:var(--link,#2869a9)}
-.nfq-investigation-action{background:none;border:0;border-bottom:1px solid currentColor;padding:2px 0;color:var(--link,#2869a9);font:inherit;font-size:11px;cursor:pointer;text-align:left}
-.nfq-reconciliation{border-top:1px solid var(--border,#e1e9f0);padding:12px 0}
+.nfq-investigation-observation a{font-size:11px;text-underline-offset:3px;color:var(--link,var(--nfq-accent-text))}
+.nfq-investigation-action{background:none;border:0;border-bottom:1px solid currentColor;padding:2px 0;color:var(--link,var(--nfq-accent-text));font:inherit;font-size:11px;cursor:pointer;text-align:left}
+.nfq-reconciliation{border-top:1px solid var(--border,var(--nfq-line));padding:12px 0}
 .nfq-reconciliation strong{font-size:11px}
-.nfq-reconciliation-list article{border-top:1px solid var(--border,#e1e9f0);padding:9px 0;overflow-wrap:anywhere}
-.nfq-reconciliation-list article span{font-size:10px;color:var(--text-muted,#687f95)}
+.nfq-reconciliation-list article{border-top:1px solid var(--border,var(--nfq-line));padding:9px 0;overflow-wrap:anywhere}
+.nfq-reconciliation-list article span{font-size:10px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-reconciliation-list article p{margin:3px 0}
-.nfq-investigation-bottom{border-top:1px solid var(--border,#e1e9f0);padding-top:7px}
-.nfq-investigation button:focus-visible,.nfq-investigation a:focus-visible{outline:2px solid #3876c5;outline-offset:2px}
+.nfq-investigation-bottom{border-top:1px solid var(--border,var(--nfq-line));padding-top:7px}
+.nfq-investigation button:focus-visible,.nfq-investigation a:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 </style>

@@ -174,7 +174,7 @@ onUnmounted(()=>abort?.abort());
 
 <style scoped>
 .nfq-documentation-export{display:flex;align-items:center;max-width:100%;margin:0 0 14px}
-.nfq-documentation-export button{min-height:38px;max-width:100%;border:1px solid #c8dbce;border-radius:7px;padding:8px 12px;background:transparent;color:#2b6348;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
-.nfq-documentation-export button:focus-visible{outline:2px solid #218466;outline-offset:3px}
-.nfq-documentation-export-note{font-size:12px;line-height:1.45;color:#547662;margin:0 0 12px}
+.nfq-documentation-export button{min-height:38px;max-width:100%;border:1px solid var(--nfq-line-strong);border-radius:7px;padding:8px 12px;background:transparent;color:var(--nfq-success);font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.nfq-documentation-export button:focus-visible{outline:2px solid var(--nfq-success);outline-offset:3px}
+.nfq-documentation-export-note{font-size:12px;line-height:1.45;color:var(--nfq-ink-3);margin:0 0 12px}
 </style>

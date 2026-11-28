@@ -218,35 +218,35 @@ function typeLabel(kind:string):string{
 </template>
 
 <style scoped>
-.nfq-reconcile{border-top:1px solid var(--border,#dfe6ee);padding:12px 0;color:var(--text,#243d5b);font-size:11px}
+.nfq-reconcile{border-top:1px solid var(--border,var(--nfq-line));padding:12px 0;color:var(--text,var(--nfq-ink));font-size:11px}
 .nfq-reconcile-head{display:flex;justify-content:space-between;align-items:start;gap:10px 16px;flex-wrap:wrap}
 .nfq-reconcile-head strong,.nfq-reconcile-questions strong,.nfq-reconcile-form>strong{font-size:12px;font-weight:650}
-.nfq-reconcile-head p,.nfq-reconcile-note{font-size:11px;color:var(--text-muted,#73859b);line-height:1.55;margin:5px 0}
-.nfq-reconcile button{background:transparent;border:1px solid var(--border,#c5d4e3);border-radius:5px;padding:6px 9px;font:inherit;font-size:11px;color:inherit;cursor:pointer}
+.nfq-reconcile-head p,.nfq-reconcile-note{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));line-height:1.55;margin:5px 0}
+.nfq-reconcile button{background:transparent;border:1px solid var(--border,var(--nfq-line-strong));border-radius:5px;padding:6px 9px;font:inherit;font-size:11px;color:inherit;cursor:pointer}
 .nfq-reconcile button:disabled{opacity:.45;cursor:not-allowed}
 .nfq-reconcile button:focus-visible,.nfq-reconcile a:focus-visible,.nfq-reconcile select:focus-visible,
-.nfq-reconcile textarea:focus-visible{outline:2px solid #3876c5;outline-offset:2px}
+.nfq-reconcile textarea:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 .nfq-reconcile-body{padding-top:8px}
-.nfq-reconcile-summary{display:flex;flex-wrap:wrap;gap:8px 16px;margin:9px 0;font-size:11px;color:var(--text-muted,#73859b)}
+.nfq-reconcile-summary{display:flex;flex-wrap:wrap;gap:8px 16px;margin:9px 0;font-size:11px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-reconcile-filters{display:flex;flex-wrap:wrap;gap:10px 16px;padding:8px 0}
 .nfq-reconcile-filters label,.nfq-reconcile-form label{display:grid;gap:5px;min-width:0}
-.nfq-reconcile-filters select,.nfq-reconcile-form select,.nfq-reconcile-form textarea{font:inherit;font-size:11px;min-width:0;max-width:100%;box-sizing:border-box;padding:7px 8px;border:1px solid var(--border,#c5d4e3);border-radius:5px;background:var(--surface,#fff);color:inherit}
+.nfq-reconcile-filters select,.nfq-reconcile-form select,.nfq-reconcile-form textarea{font:inherit;font-size:11px;min-width:0;max-width:100%;box-sizing:border-box;padding:7px 8px;border:1px solid var(--border,var(--nfq-line-strong));border-radius:5px;background:var(--surface,var(--nfq-paper));color:inherit}
 .nfq-reconcile-filters label:last-child{flex:1 1 340px}
 .nfq-reconcile-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:10px 0 14px}
-.nfq-reconcile-pair section{border-top:1px solid var(--border,#dfe6ee);padding:10px 0;min-width:0}
+.nfq-reconcile-pair section{border-top:1px solid var(--border,var(--nfq-line));padding:10px 0;min-width:0}
 .nfq-reconcile-pair section>strong{font-size:11px}
-.nfq-reconcile-pair a{font-size:11px;color:var(--link,#2869a9)}
+.nfq-reconcile-pair a{font-size:11px;color:var(--link,var(--nfq-accent-text))}
 .nfq-reconcile-pair p,.nfq-reconcile-pair details{line-height:1.5;margin:5px 0}
 .nfq-reconcile-pair dl{display:grid;gap:7px;margin:10px 0}
 .nfq-reconcile-pair dl>div{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:8px}
-.nfq-reconcile-pair dt{color:var(--text-muted,#73859b)}
+.nfq-reconcile-pair dt{color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-reconcile-pair dd{margin:0;overflow-wrap:anywhere}
-.nfq-reconcile-questions{padding:8px 0;border-top:1px solid var(--border,#dfe6ee)}
+.nfq-reconcile-questions{padding:8px 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-reconcile-questions ul{padding-left:18px;line-height:1.6}
-.nfq-reconcile-form{display:grid;gap:10px;max-width:780px;border-top:1px solid var(--border,#dfe6ee);padding:13px 0}
+.nfq-reconcile-form{display:grid;gap:10px;max-width:780px;border-top:1px solid var(--border,var(--nfq-line));padding:13px 0}
 .nfq-reconcile-form button{justify-self:start}
-.nfq-reconcile-notebook{border-top:1px solid var(--border,#dfe6ee);margin-top:8px;padding:12px 0}
-.nfq-reconcile-notebook article{border-top:1px solid var(--border,#dfe6ee);padding:9px 0}
+.nfq-reconcile-notebook{border-top:1px solid var(--border,var(--nfq-line));margin-top:8px;padding:12px 0}
+.nfq-reconcile-notebook article{border-top:1px solid var(--border,var(--nfq-line));padding:9px 0}
 .nfq-reconcile-notebook article p{line-height:1.5}
 @media(max-width:650px){.nfq-reconcile-pair{grid-template-columns:1fr}}
 </style>

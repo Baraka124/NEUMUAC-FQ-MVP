@@ -189,45 +189,45 @@ onUnmounted(()=>active?.abort());
 </template>
 
 <style scoped>
-.nfq-therapy-drug-register :deep(.drug-register){margin-top:.75rem;border:0;border-top:1px solid var(--border,#e1e6e8);border-radius:0;padding:.8rem 0 0}
+.nfq-therapy-drug-register :deep(.drug-register){margin-top:.75rem;border:0;border-top:1px solid var(--border,var(--nfq-line));border-radius:0;padding:.8rem 0 0}
 .nfq-therapy-drug-register :deep(.drug-register-head h2){font-size:.79rem}
-.nfq-therapy{min-width:0;margin-top:1rem;border:1px solid var(--border,#dce4e5);border-radius:10px;background:var(--surface,#fff);padding:.9rem 1rem}
+.nfq-therapy{min-width:0;margin-top:1rem;border:1px solid var(--border,var(--nfq-line));border-radius:10px;background:var(--surface,var(--nfq-paper));padding:.9rem 1rem}
 .nfq-therapy-heading{display:flex;justify-content:space-between;align-items:center;gap:.7rem;margin-bottom:.55rem}
 .nfq-therapy-heading h3{font-size:.94rem;font-weight:690;margin:0;letter-spacing:-.01em}
-.nfq-therapy-state{margin:.55rem 0;color:var(--text-muted,#687381);font-size:.77rem}
+.nfq-therapy-state{margin:.55rem 0;color:var(--text-muted,var(--nfq-ink-3));font-size:.77rem}
 .nfq-therapy-profile{min-width:0}
-.nfq-therapy-context{display:flex;flex-wrap:wrap;gap:.5rem 1rem;color:var(--text-muted,#687381);font-size:.72rem;padding:0 0 .7rem}
+.nfq-therapy-context{display:flex;flex-wrap:wrap;gap:.5rem 1rem;color:var(--text-muted,var(--nfq-ink-3));font-size:.72rem;padding:0 0 .7rem}
 .nfq-therapy-context strong{font-weight:640;color:inherit;margin-left:.3rem}
 .nfq-review-trigger{font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:.1rem .2rem}
 .nfq-review-trigger:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.nfq-therapy-review{border-top:1px solid var(--border,#e1e6e8);padding:.7rem 0;font-size:.76rem;line-height:1.55}
+.nfq-therapy-review{border-top:1px solid var(--border,var(--nfq-line));padding:.7rem 0;font-size:.76rem;line-height:1.55}
 .nfq-therapy-review h4{font-size:.78rem;margin:0 0 .4rem}
 .nfq-therapy-review ul{padding-left:1.2rem;margin:.3rem 0 .65rem}
 .nfq-therapy-review-actions{display:flex;gap:.6rem 1rem;flex-wrap:wrap;align-items:center}
-.nfq-therapy-review-actions button{font:inherit;font-size:.73rem;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--border,#dce4e5);border-radius:6px;padding:.3rem .6rem}
+.nfq-therapy-review-actions button{font:inherit;font-size:.73rem;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--border,var(--nfq-line));border-radius:6px;padding:.3rem .6rem}
 .nfq-therapy-review-actions a{color:inherit;font-size:.73rem}
 .nfq-therapy-review-actions button:focus-visible,.nfq-therapy-review-actions a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.nfq-therapy-rows{border-top:1px solid var(--border,#e1e6e8)}
-.nfq-therapy-row{border-bottom:1px solid var(--border,#e1e6e8);min-width:0}
+.nfq-therapy-rows{border-top:1px solid var(--border,var(--nfq-line))}
+.nfq-therapy-row{border-bottom:1px solid var(--border,var(--nfq-line));min-width:0}
 .nfq-therapy-row-main{display:grid;grid-template-columns:minmax(150px,1fr) minmax(135px,1fr) auto;gap:.75rem;align-items:center;min-height:3.4rem}
 .nfq-therapy-name{min-width:0;display:flex;align-items:baseline;gap:.35rem .65rem;flex-wrap:wrap}
-.nfq-therapy-source-type{flex-basis:100%;font-size:.67rem;line-height:1.3;color:var(--text-muted,#687381)}
+.nfq-therapy-source-type{flex-basis:100%;font-size:.67rem;line-height:1.3;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-therapy-name strong{font-size:.82rem;font-weight:660}
-.nfq-therapy-name small{font-size:.69rem;color:var(--text-muted,#687381)}
+.nfq-therapy-name small{font-size:.69rem;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-therapy-result{font-size:.8rem;font-weight:600;overflow-wrap:anywhere}
-.nfq-therapy-unknown{color:var(--text-muted,#687381);font-weight:500}
-.nfq-therapy-inspect,.nfq-therapy-actions button,.nfq-therapy-error button{font:inherit;border:1px solid var(--border,#dce4e5);border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:.35rem .65rem;font-size:.73rem}
+.nfq-therapy-unknown{color:var(--text-muted,var(--nfq-ink-3));font-weight:500}
+.nfq-therapy-inspect,.nfq-therapy-actions button,.nfq-therapy-error button{font:inherit;border:1px solid var(--border,var(--nfq-line));border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:.35rem .65rem;font-size:.73rem}
 .nfq-therapy-inspect:focus-visible,.nfq-therapy-actions button:focus-visible,.nfq-therapy-error button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .nfq-therapy-selected{background:transparent}
 .nfq-therapy-detail{padding:.45rem 0 .8rem;max-width:100%;min-width:0;outline-offset:2px;scroll-margin-top:3rem}
 .nfq-therapy-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.3rem 0 .7rem}
-.nfq-therapy-meta dt{font-size:.69rem;color:var(--text-muted,#687381)}
+.nfq-therapy-meta dt{font-size:.69rem;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-therapy-meta dd{font-size:.77rem;margin:.18rem 0 0;overflow-wrap:anywhere}
-.nfq-therapy-note{font-size:.75rem;line-height:1.55;color:var(--text-muted,#687381);margin:.3rem 0 .65rem}
-.nfq-therapy-flag-check{margin:.6rem 0;padding:.5rem 0;border-top:1px solid var(--border,#e1e6e8);font-size:.74rem;line-height:1.5}
-.nfq-therapy-flag-check p{margin:.25rem 0 0;max-width:68ch;color:var(--text-muted,#687381)}
+.nfq-therapy-note{font-size:.75rem;line-height:1.55;color:var(--text-muted,var(--nfq-ink-3));margin:.3rem 0 .65rem}
+.nfq-therapy-flag-check{margin:.6rem 0;padding:.5rem 0;border-top:1px solid var(--border,var(--nfq-line));font-size:.74rem;line-height:1.5}
+.nfq-therapy-flag-check p{margin:.25rem 0 0;max-width:68ch;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-therapy-flag-check strong{font-weight:660}
-.nfq-response-section{padding:.4rem 0;margin:.5rem 0;border-top:1px solid var(--border,#e1e6e8)}
+.nfq-response-section{padding:.4rem 0;margin:.5rem 0;border-top:1px solid var(--border,var(--nfq-line))}
 .nfq-therapy-technical summary{font-size:.74rem;cursor:pointer}
 .nfq-therapy-actions{display:flex;gap:.6rem 1rem;align-items:center;flex-wrap:wrap;padding-top:.55rem}
 .nfq-therapy-actions a{color:inherit;font-size:.74rem;font-weight:580}

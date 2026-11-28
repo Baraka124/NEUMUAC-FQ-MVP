@@ -196,28 +196,28 @@ async function loadPeer():Promise<void>{
  </section>
 </template>
 <style scoped>
-.nfq-cross{border-top:1px solid var(--border,#dde7ef);padding:13px 0;margin:8px 0;color:var(--text,#243d5b)}
+.nfq-cross{border-top:1px solid var(--border,var(--nfq-line));padding:13px 0;margin:8px 0;color:var(--text,var(--nfq-ink))}
 .nfq-cross-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .nfq-cross-head strong{font-size:12px;font-weight:680}
-.nfq-cross-head p,.nfq-cross-note{font-size:11px;color:var(--text-muted,#6b839b);line-height:1.55;margin:5px 0}
-.nfq-cross-button{font:inherit;font-size:11px;font-weight:600;background:transparent;border:1px solid var(--border,#c7d8e7);border-radius:5px;padding:6px 9px;min-height:31px;color:inherit;cursor:pointer}
+.nfq-cross-head p,.nfq-cross-note{font-size:11px;color:var(--text-muted,var(--nfq-ink-3));line-height:1.55;margin:5px 0}
+.nfq-cross-button{font:inherit;font-size:11px;font-weight:600;background:transparent;border:1px solid var(--border,var(--nfq-line-strong));border-radius:5px;padding:6px 9px;min-height:31px;color:inherit;cursor:pointer}
 .nfq-cross-button:disabled{opacity:.5;cursor:default}
 .nfq-cross-input{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:12px 0}
 .nfq-cross-input label{font-size:11px}
-.nfq-cross-input input{border:1px solid var(--border,#c7d8e7);border-radius:5px;background:transparent;color:inherit;padding:6px 9px;font:inherit;font-size:11px;width:160px;max-width:100%;min-height:31px}
+.nfq-cross-input input{border:1px solid var(--border,var(--nfq-line-strong));border-radius:5px;background:transparent;color:inherit;padding:6px 9px;font:inherit;font-size:11px;width:160px;max-width:100%;min-height:31px}
 .nfq-cross-context{display:flex;flex-wrap:wrap;gap:8px 25px;font-size:11px;margin:12px 0}
-.nfq-cross-lines article{padding:11px 0;border-top:1px solid var(--border,#e0e9f0);font-size:11px}
+.nfq-cross-lines article{padding:11px 0;border-top:1px solid var(--border,var(--nfq-line));font-size:11px}
 .nfq-cross-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:7px 0}
-.nfq-cross-two span{font-size:10px;color:var(--text-muted,#6b839b)}
+.nfq-cross-two span{font-size:10px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-cross-two p{font-size:11px;margin:4px 0;line-height:1.5}
-.nfq-cross-mechanisms{border-top:1px solid var(--border,#dde7ef);margin:14px 0;padding-top:12px}
-.nfq-cross-source-list article{border-top:1px solid var(--border,#dde7ef);padding:10px 0;overflow-wrap:anywhere}
+.nfq-cross-mechanisms{border-top:1px solid var(--border,var(--nfq-line));margin:14px 0;padding-top:12px}
+.nfq-cross-source-list article{border-top:1px solid var(--border,var(--nfq-line));padding:10px 0;overflow-wrap:anywhere}
 .nfq-cross-source-list article>strong{font-size:11px}
-.nfq-cross-source-list article>span{font-size:10px;color:var(--text-muted,#6b839b)}
+.nfq-cross-source-list article>span{font-size:10px;color:var(--text-muted,var(--nfq-ink-3))}
 .nfq-cross-source-list article>p{font-size:11px;line-height:1.5}
 .nfq-cross-questions{font-size:11px;margin:12px 0}
 .nfq-cross-questions li{line-height:1.5;margin:7px 0}
-.nfq-cross a{font-size:11px;color:var(--link,#2869a9);text-underline-offset:3px}
-.nfq-cross button:focus-visible,.nfq-cross a:focus-visible,.nfq-cross input:focus-visible{outline:2px solid #3876c5;outline-offset:2px}
+.nfq-cross a{font-size:11px;color:var(--link,var(--nfq-accent-text));text-underline-offset:3px}
+.nfq-cross button:focus-visible,.nfq-cross a:focus-visible,.nfq-cross input:focus-visible{outline:2px solid var(--nfq-accent-text);outline-offset:2px}
 @media(max-width:520px){.nfq-cross-two{grid-template-columns:1fr}}
 </style>

@@ -19,33 +19,33 @@
  .app-frame .mobile-menu-button{
   flex:none;display:inline-flex;justify-content:center;align-items:center;
   width:40px;height:40px;min-width:40px;min-height:40px;
-  padding:0;border:1px solid var(--nfq-signature-rule,#dce6f0);
-  border-radius:8px;background:transparent;color:#375b7d;
+  padding:0;border:1px solid var(--nfq-signature-rule,var(--nfq-line));
+  border-radius:8px;background:transparent;color:var(--nfq-ink-2);
  }
  .app-frame .mobile-menu-button .hamburger{display:block;width:20px;height:20px;flex:none}
  .app-frame .mobile-menu-button>span:not(.hamburger){display:none}
  .app-frame .nfq-phone-wordmark{
   display:inline-flex;align-items:center;flex:1 1 auto;
-  min-width:0;margin:0 0 0 2px;text-decoration:none;color:#193657;
+  min-width:0;margin:0 0 0 2px;text-decoration:none;color:var(--nfq-ink);
   letter-spacing:-.045em;line-height:1.1;
  }
  .app-frame .nfq-phone-wordmark strong{
   display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:clamp(14px,4.1vw,17px);font-weight:750;
  }
- .app-frame .nfq-phone-wordmark strong span{color:#1989b6}
+ .app-frame .nfq-phone-wordmark strong span{color:var(--nfq-accent-text)}
  .app-frame .workspace-launcher-trigger{
   flex:0 0 40px!important;display:grid!important;place-items:center!important;
   width:40px!important;max-width:40px!important;min-width:40px!important;
   height:40px;min-height:40px!important;
   padding:0!important;margin:0!important;
-  border:1px solid var(--nfq-signature-rule,#dce6f0);
+  border:1px solid var(--nfq-signature-rule,var(--nfq-line));
   border-radius:8px!important;background:transparent!important;
  }
  .app-frame .workspace-launcher-trigger>span,
  .app-frame .workspace-launcher-trigger>kbd{display:none!important}
  .app-frame .workspace-launcher-trigger .nfq-phone-launcher-icon{
-  display:block!important;width:20px;height:20px;color:#41698b;
+  display:block!important;width:20px;height:20px;color:var(--nfq-accent-text);
  }
  .app-frame .nfq-header-right{display:flex;align-items:center;flex:0 0 auto;min-width:0;max-width:none;gap:0}
  .app-frame .nfq-theme-switch{display:none!important}
@@ -65,7 +65,7 @@
  .app-frame .header-environment>a:not(.nfq-header-profile-link){
   display:inline-flex;align-items:center;justify-content:center;
   min-height:40px;padding:0 6px;text-decoration:none;
-  color:#285e9b;font-size:12px;font-weight:660;
+  color:var(--nfq-accent-deep);font-size:12px;font-weight:660;
  }
  .app-frame .header-environment .nfq-header-profile-link{min-width:40px;min-height:40px}
  .app-frame .nfq-header-profile-copy{display:none}
@@ -74,9 +74,9 @@
   width:40px;min-width:40px;max-width:40px!important;
   height:40px;min-height:40px;
   padding:0!important;margin:0 0 0 4px;
-  border:1px solid var(--nfq-signature-rule,#dce6f0);
+  border:1px solid var(--nfq-signature-rule,var(--nfq-line));
   border-radius:8px;background:transparent!important;
-  color:#41698b;font:inherit;cursor:pointer;
+  color:var(--nfq-accent-text);font:inherit;cursor:pointer;
  }
  .app-frame .nfq-header-signout .nfq-phone-signout-icon{display:block}
  .app-frame .nfq-header-signout .nfq-signout-copy{display:none}
@@ -103,7 +103,7 @@
  .app-frame .mobile-nav a{
   display:flex;align-items:center;min-height:44px;
   padding:9px 12px!important;font-size:13px;
-  border-bottom:1px solid var(--nfq-signature-rule,#e0e7ee);
+  border-bottom:1px solid var(--nfq-signature-rule,var(--nfq-line));
   border-radius:6px!important;
  }
  .app-frame .mobile-nav .mobile-admin-link{margin-top:7px}
@@ -132,7 +132,7 @@
  }
  .app-frame .variant-page .nfq-access-note{
   display:block;max-width:100%;margin:0;text-align:left;
-  font-size:11px;line-height:1.35;color:#718198;
+  font-size:11px;line-height:1.35;color:var(--nfq-ink-3);
  }
  .app-frame .variant-page .record-rail{
   padding:12px!important;margin-bottom:12px;
@@ -159,8 +159,8 @@
   display:flex;align-items:center;justify-content:space-between;
   gap:12px;width:100%;min-height:44px;
   margin:8px 0 2px;padding:8px 10px;
-  border:1px solid var(--nfq-signature-rule,#dce6f0);
-  border-radius:7px;background:transparent;color:#285c9b;
+  border:1px solid var(--nfq-signature-rule,var(--nfq-line));
+  border-radius:7px;background:transparent;color:var(--nfq-accent-deep);
   font:inherit;font-size:12px;font-weight:670;text-align:left;
  }
  .app-frame .variant-page .nfq-mobile-preview-control svg{flex:none}
@@ -210,7 +210,7 @@
  .app-frame .research-admin .nfq-welcome-mark{
   width:40px;height:40px;min-width:40px;
   background:transparent!important;border:1px solid #a9bfd9;
-  border-radius:9px;color:#325f89!important;font-size:12px;
+  border-radius:9px;color:var(--nfq-ink-2)!important;font-size:12px;
  }
  .app-frame .research-admin .nfq-account-welcome{min-height:0!important;gap:11px;padding:14px!important}
  .app-frame .research-admin .nfq-account-welcome h2{font-size:18px}

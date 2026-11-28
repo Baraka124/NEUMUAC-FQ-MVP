@@ -36,7 +36,7 @@
 .app-frame .evidence-page .nfq-science-search-line input[type="search"]:focus-visible,
 .app-frame .genotype-page .genotype-locus input[type="search"]:focus-visible,
 .app-frame .intelligence-page .nfq-coverage-search input[type="search"]:focus-visible{
- outline:2px solid #2979ff;outline-offset:2px;
+ outline:2px solid var(--nfq-brand);outline-offset:2px;
 }
 
 /* Legacy page-scoped pagination, notation, scope controls and coverage
@@ -90,7 +90,7 @@
  .genotype-page .genotype-locus input[type="search"],
  .intelligence-page .nfq-coverage-search input[type="search"]
 ):focus-visible{
- outline:2px solid #9bc4ff!important;
+ outline:2px solid var(--nfq-accent-text)!important;
  outline-offset:2px!important;
 }
 .app-frame[data-nfq-theme="midnight"] .genotype-page .genotype-suggestions :is(strong,span){

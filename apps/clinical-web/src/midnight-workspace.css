@@ -11,8 +11,8 @@
 .nfq-theme-switch{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;
  flex:none;min-height:40px;padding:6px 10px;border-radius:6px;
- border:1px solid #c8d5e8;background:transparent;box-shadow:none;
- color:#285caa;font-family:inherit;font-size:11.5px;font-weight:570;
+ border:1px solid var(--nfq-line-strong);background:transparent;box-shadow:none;
+ color:var(--nfq-accent-text);font-family:inherit;font-size:11.5px;font-weight:570;
  letter-spacing:0;cursor:pointer;white-space:nowrap;
 }
 .nfq-theme-switch:hover{background:rgba(41,121,255,.065);border-color:#92b4ea}
@@ -20,8 +20,8 @@
 .nfq-theme-switch:focus-visible,.nfq-mobile-theme-switch:focus-visible{
  outline:2px solid #83b7ff!important;outline-offset:3px!important;
 }
-.nfq-mobile-theme-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #dce5ef;padding:11px 4px 2px;font-size:12px;color:#536784}
-.nfq-mobile-theme-switch{min-height:40px;border:1px solid #c8d5e8;border-radius:6px;padding:7px 12px;background:transparent;color:#285caa;font:inherit;font-size:12px;cursor:pointer}
+.nfq-mobile-theme-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--nfq-line);padding:11px 4px 2px;font-size:12px;color:var(--nfq-ink-2)}
+.nfq-mobile-theme-switch{min-height:40px;border:1px solid var(--nfq-line-strong);border-radius:6px;padding:7px 12px;background:transparent;color:var(--nfq-accent-text);font:inherit;font-size:12px;cursor:pointer}
 .nfq-mobile-theme-switch:hover{background:rgba(41,121,255,.065)}
 @media(max-width:1050px){.nfq-theme-switch-label{display:none}.nfq-theme-switch{width:40px;padding:0}}
 @media(max-width:760px){.nfq-header-right{max-width:48%;gap:6px}.nfq-header-right .header-environment{max-width:100%!important;overflow:hidden;text-overflow:ellipsis}}
@@ -69,7 +69,7 @@
 .app-frame[data-nfq-theme="midnight"] .institution-header{
  border-bottom:1px solid var(--nfq-night-line)!important;
 }
-.app-frame[data-nfq-theme="midnight"] .header-path{color:#c1d2e9!important}
+.app-frame[data-nfq-theme="midnight"] .header-path{color:var(--nfq-accent-deep)!important}
 .app-frame[data-nfq-theme="midnight"] .header-environment{color:var(--nfq-night-muted)!important}
 .app-frame[data-nfq-theme="midnight"] .header-environment a{color:var(--nfq-night-link)!important}
 .app-frame[data-nfq-theme="midnight"] .workspace-launcher-trigger,
@@ -88,7 +88,7 @@
 .app-frame[data-nfq-theme="midnight"] .nfq-header-profile-copy strong{color:var(--nfq-night-ink)!important}
 .app-frame[data-nfq-theme="midnight"] .nfq-header-profile-copy small{color:var(--nfq-night-muted)!important}
 .app-frame[data-nfq-theme="midnight"] .nfq-header-profile-mark{
- background:rgba(41,121,255,.13)!important;border:1px solid rgba(139,186,255,.4)!important;color:#c9ddff!important;
+ background:rgba(41,121,255,.13)!important;border:1px solid rgba(139,186,255,.4)!important;color:var(--nfq-accent-deep)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .nfq-header-signout{color:var(--nfq-night-muted)!important}
 .app-frame[data-nfq-theme="midnight"] .page-footer{
@@ -185,7 +185,7 @@
 .app-frame[data-nfq-theme="midnight"] .nfq-therapy-row[data-therapy] .nfq-therapy-row-main{
  background:linear-gradient(90deg,rgba(41,121,255,.09),transparent 78%)!important;
 }
-.app-frame[data-nfq-theme="midnight"] .nfq-therapy-result{color:#c4dcff!important}
+.app-frame[data-nfq-theme="midnight"] .nfq-therapy-result{color:var(--nfq-accent-deep)!important}
 .app-frame[data-nfq-theme="midnight"] .nfq-therapy-unknown{color:var(--nfq-night-muted)!important}
 
 /* Source navigation, disclosure details and research links. */
@@ -254,17 +254,17 @@
  background:var(--nfq-night-soft)!important;
  border-color:var(--nfq-night-line)!important;
  color:var(--nfq-night-ink)!important;
- caret-color:#9dc4ff;
+ caret-color:var(--nfq-accent-text);
 }
 .app-frame[data-nfq-theme="midnight"] :is(input,textarea)::placeholder{
- color:#96abc8!important;opacity:1!important;
+ color:var(--nfq-ink-3)!important;opacity:1!important;
 }
 .app-frame[data-nfq-theme="midnight"] :is(
  label,.genotype-locus label,.nfq-form-field label,
  .nfq-role-management-form label,.nfq-evidence-contribution label
 ){color:var(--nfq-night-muted)!important}
 .app-frame[data-nfq-theme="midnight"] :is(button,a,input,select,textarea):focus-visible{
- outline:2px solid #9bc4ff!important;outline-offset:3px!important;
+ outline:2px solid var(--nfq-accent-text)!important;outline-offset:3px!important;
 }
 
 /* Genotype: paired-allele sources and scientific review context. */
@@ -367,7 +367,7 @@
  color:var(--nfq-night-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .mobile-nav a.router-link-exact-active{
- background:rgba(41,121,255,.17)!important;color:#d6e6ff!important;
+ background:rgba(41,121,255,.17)!important;color:var(--nfq-accent-deep)!important;
  box-shadow:inset 2px 0 #6aa7ff!important;
 }
 .app-frame[data-nfq-theme="midnight"] .mobile-nav-heading,
@@ -415,7 +415,7 @@
  border-color:var(--nfq-night-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .nfq-home-search-controls input::placeholder{
- color:#a5b8d3!important;opacity:1!important;
+ color:var(--nfq-ink-2)!important;opacity:1!important;
 }
 .app-frame[data-nfq-theme="midnight"] .nfq-home-search-controls button{
  background:transparent!important;
@@ -579,7 +579,7 @@
 .app-frame[data-nfq-theme="midnight"] .nfq-roster-search input::placeholder,
 .app-frame[data-nfq-theme="midnight"] .nfq-invite-field input::placeholder,
 .app-frame[data-nfq-theme="midnight"] .nfq-guest-form textarea::placeholder{
- color:#9db1cf!important;opacity:1!important;
+ color:var(--nfq-ink-3)!important;opacity:1!important;
 }
 .app-frame[data-nfq-theme="midnight"] .nfq-person-select{
  background:transparent!important;
@@ -596,9 +596,9 @@
 .app-frame[data-nfq-theme="midnight"] :is(
  .nfq-invite-alert,.nfq-invite-notice-warning,
  .nfq-guest-info,.nfq-guest-message
-){color:#efc19a!important}
+){color:var(--nfq-warning)!important}
 .app-frame[data-nfq-theme="midnight"] .nfq-invite-notice:not(.nfq-invite-notice-warning){
- color:#b3d2ff!important;
+ color:var(--nfq-accent-deep)!important;
 }
 /* Contextual (i) notes are first-class content on midnight, not floating
    bright panels; dropdown behavior is unchanged throughout the app. */
@@ -644,7 +644,7 @@
  color:var(--nfq-night-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .research-admin .nfq-review-uncertain{
- color:#efc19a!important;
+ color:var(--nfq-warning)!important;
 }
 
 
@@ -761,4 +761,4 @@
 /* Midnight: the page behind the workspace takes the workspace canvas, so no light background
    shows below the sidebar on long pages or during overscroll. */
 html:has(.app-frame[data-nfq-theme="midnight"]),
-html:has(.app-frame[data-nfq-theme="midnight"]) body{background:#05091a}
+html:has(.app-frame[data-nfq-theme="midnight"]) body{background:var(--nfq-canvas)}

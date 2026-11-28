@@ -153,8 +153,8 @@
 
 /* E01 regression correction: these explicit original visual contracts are
  * protected by desktop/mobile Playwright checks. */
-.app-frame[data-nfq-theme="light"] .sidebar{background:#0c1422!important}
-.app-frame[data-nfq-theme="light"] .workspace-frame{background:#f4f5f7!important}
+.app-frame[data-nfq-theme="light"] .sidebar{background:var(--nfq-side)!important}
+.app-frame[data-nfq-theme="light"] .workspace-frame{background:var(--nfq-canvas)!important}
 .app-frame[data-nfq-theme="light"] .variant-page .record-rail :is(.variant-filter-trigger,.nfq-saved-trigger){
  background:transparent!important;transition:none!important;
 }
