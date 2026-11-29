@@ -67,7 +67,7 @@ async function exportLive():Promise<void>{
 .nfq-snapshot-actions>button{
  display:inline-flex;align-items:center;justify-content:center;
  min-height:40px;width:auto;max-width:100%;padding:7px 11px;
- border:1px solid var(--nfq-line-strong);border-radius:6px;background:transparent;
+ border:1px solid #c8d5e8;border-radius:6px;background:transparent;
  color:var(--nfq-accent-text);box-shadow:none;font-family:inherit;font-size:11.5px;
  font-weight:600;line-height:1.3;cursor:pointer
 }

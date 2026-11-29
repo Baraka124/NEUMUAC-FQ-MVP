@@ -94,7 +94,7 @@
  text-decoration:none;
  background:transparent!important;
  color:var(--nfq-accent-text)!important;
- border:1px solid var(--nfq-line-strong)!important;
+ border:1px solid #c8d5e8!important;
  box-shadow:none!important;
  transform:none!important;
  transition:background-color .12s ease,border-color .12s ease,color .12s ease!important;
