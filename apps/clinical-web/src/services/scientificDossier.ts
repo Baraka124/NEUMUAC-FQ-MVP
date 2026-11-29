@@ -8,8 +8,10 @@ export interface ScientificDossier{
   /** ClinVar germline classification, review stars (0–4) and its provenance. */
   clinvarSignificance?:string|null; clinvarStars?:number|null;
   clinvarVariationId?:number|null; clinvarReviewStatus?:string|null; clinvarLastEvaluated?:string|null; clinvarFetchedAt?:string|null;
+  /** Check against the official CFTR2 variant list: matches it, or the variant is not listed in CFTR2. */
+  cftr2Status?:'matches_official'|'differs_from_official'|'not_in_cftr2'|null; cftr2VerifiedAt?:string|null;
 }
-const columns='id,cftr_class,class_subtype,class_confidence,final_determination,source_summary,data_status,validation_count,last_validated_at,last_evidence_update,clinvar_id,cftr2_release,clinvar_significance,clinvar_stars,clinvar_provenance:field_provenance->clinvar';
+const columns='id,cftr_class,class_subtype,class_confidence,final_determination,source_summary,data_status,validation_count,last_validated_at,last_evidence_update,clinvar_id,cftr2_release,clinvar_significance,clinvar_stars,clinvar_provenance:field_provenance->clinvar,cftr2_provenance:field_provenance->cftr2';
 export function decodeScientificDossier(input:unknown):ScientificDossier{
  if(!input||typeof input!=='object'||Array.isArray(input))throw new VariantConnectionError('schema-mismatch','Invalid scientific profile');
  const x=input as Record<string,unknown>;
@@ -25,7 +27,13 @@ export function decodeScientificDossier(input:unknown):ScientificDossier{
  cftr2Release:typeof x.cftr2_release==='string'&&/^\d{4}-\d{2}-\d{2}/.test(x.cftr2_release)?x.cftr2_release.slice(0,10):null,
  clinvarSignificance:field('clinvar_significance'),
  clinvarStars:typeof x.clinvar_stars==='number'&&Number.isInteger(x.clinvar_stars)&&x.clinvar_stars>=0&&x.clinvar_stars<=4?x.clinvar_stars:null,
- ...clinvarProvenance(x.clinvar_provenance)};
+ ...clinvarProvenance(x.clinvar_provenance),...cftr2Provenance(x.cftr2_provenance)};
+}
+function cftr2Provenance(p:unknown){
+ const o=p&&typeof p==='object'&&!Array.isArray(p)?p as Record<string,unknown>:{};
+ const st=o.status;
+ return {cftr2Status:st==='matches_official'||st==='differs_from_official'||st==='not_in_cftr2'?st:null,
+  cftr2VerifiedAt:typeof o.verified_at==='string'&&o.verified_at.length<=40?o.verified_at:null} as const;
 }
 function clinvarProvenance(p:unknown){
  if(!p||typeof p!=='object'||Array.isArray(p))return {clinvarVariationId:null,clinvarReviewStatus:null,clinvarLastEvaluated:null,clinvarFetchedAt:null};

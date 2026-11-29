@@ -7,9 +7,17 @@ import {CONCORDANCE_TEXT,cftr2Tone,clinvarTone,shortDate,sourceConcordance,stars
 
 const props=defineProps<{dossier:ScientificDossier|null;loading:boolean;recordedClass:string|null}>();
 const d=computed(()=>props.dossier);
-const determination=computed(()=>d.value?.recordedDetermination??null);
-const cftr2Label=computed(()=>!determination.value||determination.value==='No interpretation available'?'Not interpreted':determination.value);
-const concordance=computed(()=>d.value?CONCORDANCE_TEXT[sourceConcordance(determination.value,d.value.clinvarSignificance)]:null);
+const notInCftr2=computed(()=>d.value?.cftr2Status==='not_in_cftr2');
+// The CFTR2 tile only carries a CFTR2 value when the official list is its source.
+const determination=computed(()=>notInCftr2.value?null:d.value?.recordedDetermination??null);
+const cftr2Label=computed(()=>notInCftr2.value?'Not in CFTR2':!determination.value||determination.value==='No interpretation available'?'Not interpreted':determination.value);
+const concordance=computed(()=>{
+ if(!d.value)return null;
+ if(notInCftr2.value)return d.value.clinvarSignificance&&!/^not provided/i.test(d.value.clinvarSignificance)
+  ?{tone:'neutral' as const,text:'Not in CFTR2; ClinVar is the only official classification.'}
+  :{tone:'attention' as const,text:'No official classification found in CFTR2 or ClinVar.'};
+ return CONCORDANCE_TEXT[sourceConcordance(determination.value,d.value.clinvarSignificance)];
+});
 const clinvarUrl=computed(()=>d.value?.clinvarVariationId?'https://www.ncbi.nlm.nih.gov/clinvar/variation/'+d.value.clinvarVariationId+'/':null);
 const classLabel=computed(()=>d.value?.functionalClass||props.recordedClass||null);
 </script>
@@ -22,7 +30,10 @@ const classLabel=computed(()=>d.value?.functionalClass||props.recordedClass||nul
     <p class="nfq-verdict-value" :data-tone="cftr2Tone(determination)" data-testid="verdict-cftr2">
      <span class="nfq-verdict-dot" aria-hidden="true"></span>{{loading&&!d?'Loading…':cftr2Label}}
     </p>
-    <p class="nfq-verdict-sub"><span>Disease liability</span><span v-if="d?.cftr2Release">Release {{shortDate(d.cftr2Release)}}</span></p>
+    <p v-if="notInCftr2" class="nfq-verdict-sub" data-testid="verdict-cftr2-note"><span>Not listed in the CFTR2 variant list</span>
+     <span v-if="d?.recordedDetermination&&d.recordedDetermination!=='No interpretation available'">Catalogue value "{{d.recordedDetermination}}" has no recorded source</span></p>
+    <p v-else class="nfq-verdict-sub"><span>Disease liability</span><span v-if="d?.cftr2Release">Release {{shortDate(d.cftr2Release)}}</span>
+     <span v-if="d?.cftr2Status==='matches_official'" class="nfq-verdict-ok">✓ Matches official CFTR2 list</span></p>
    </div>
    <div class="nfq-verdict-tile" data-source="clinvar">
     <p class="nfq-verdict-source">ClinVar</p>
@@ -72,6 +83,7 @@ const classLabel=computed(()=>d.value?.functionalClass||props.recordedClass||nul
 .nfq-verdict-value[data-tone="none"] .nfq-verdict-dot{display:none}
 .nfq-verdict-sub{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font-size:12px;color:var(--nfq-ink-3)}
 .nfq-verdict-sub a{align-self:flex-start;color:var(--nfq-accent-text);font-weight:600}
+.nfq-verdict-ok{color:var(--nfq-success)}
 .nfq-verdict-stars{color:var(--nfq-warning);letter-spacing:1px}
 .nfq-verdict-modulators :slotted(.nfq-dossier-classification-strip){display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:0;border:0;background:none}
 .nfq-verdict-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:10px}
