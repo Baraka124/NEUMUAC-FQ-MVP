@@ -184,7 +184,7 @@
  color:var(--nfq-night-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .launcher-options button strong{
- color:var(--nfq-ink)!important
+ color:#e6f0ff!important
 }
 .app-frame[data-nfq-theme="midnight"] .launcher-options button span,
 .app-frame[data-nfq-theme="midnight"] :is(.launcher-heading,.launcher-footnote){

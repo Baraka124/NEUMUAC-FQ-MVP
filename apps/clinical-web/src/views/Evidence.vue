@@ -439,7 +439,7 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
  max-width:100%;
  flex:0 1 auto;
  padding:7px 11px;
- border:1px solid var(--nfq-line-strong);
+ border:1px solid #c8d5e8;
  border-radius:6px;
  background:transparent;
  color:var(--nfq-accent-text);

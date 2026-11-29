@@ -397,7 +397,7 @@ main{background:var(--nfq-paper)}
 .discovery-help{font-size:12px;line-height:1.65;color:var(--nfq-ink-2);background:var(--nfq-canvas);border:1px solid var(--nfq-line);border-radius:7px;padding:12px;margin:9px 0}
 .discovery-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .discovery-loading{font-size:11px;color:var(--nfq-ink-3);margin:5px 0 8px}
-.discovery-exact-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #b7d6c1;background:var(--nfq-success-soft);color:var(--nfq-success);border-radius:5px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.discovery-exact-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #b7d6c1;background:#e9f6eb;color:#1f714c;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap}
 @media(max-width:420px){.discovery-utility-row{gap:7px}.discovery-filters summary{font-size:12px}}
 
 /* Phase 3I: one attached disclosure and visually integrated pagination */

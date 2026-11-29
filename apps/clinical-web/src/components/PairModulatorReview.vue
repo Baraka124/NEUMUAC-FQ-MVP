@@ -221,7 +221,7 @@ onUnmounted(()=>active?.abort());
  min-height:40px;
  max-width:100%;
  padding:7px 10px;
- border:1px solid var(--border,var(--nfq-line-strong));
+ border:1px solid var(--border,#c8d5e8);
  border-radius:6px;
  background:transparent;
  box-shadow:none;
