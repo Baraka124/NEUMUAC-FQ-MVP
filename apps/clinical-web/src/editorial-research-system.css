@@ -369,7 +369,7 @@
  background:var(--ed-canvas)!important;color:var(--ed-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .institution-header{
- background:var(--nfq-sunken)!important;border-color:var(--ed-line)!important;
+ background:#0c1422!important;border-color:var(--ed-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .page-footer{border-color:var(--ed-line)!important;
 }
@@ -383,7 +383,7 @@
  background:var(--ed-paper)!important;border-color:var(--ed-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .research-home .nfq-home-search-controls input{
- background:var(--nfq-paper)!important;color:var(--nfq-ink)!important;border-color:var(--ed-line-strong)!important;
+ background:#111f33!important;color:#eef5ff!important;border-color:var(--ed-line-strong)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .evidence-page .evidence-row{
  border-color:var(--ed-line)!important;

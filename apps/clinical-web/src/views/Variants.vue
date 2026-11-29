@@ -1006,7 +1006,7 @@ function select(id:string):void{
  height:40px;
  min-height:40px!important;
  padding:7px 10px!important;
- border:1px solid var(--nfq-line-strong)!important;
+ border:1px solid #c8d5e8!important;
  border-radius:6px!important;
  background:transparent!important;
  color:var(--nfq-accent-text)!important;
