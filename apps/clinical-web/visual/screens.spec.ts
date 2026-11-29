@@ -1,6 +1,7 @@
 import {test,expect,type Route} from '@playwright/test';
 import snapshot from '../src/data/cftr-public-snapshot.json' with {type:'json'};
 import genotype1819 from './fixtures/genotype-18-19.json' with {type:'json'};
+import {routeNcbi} from '../e2e/fixtures/ncbi-source-check';
 
 type Row=Record<string,unknown>;
 const rows:Row[]=(snapshot.records as unknown[][]).map(r=>({id:r[0],legacy_name:r[1],protein_name:r[2],cdna_name:r[3],alt_names:r[4],
@@ -49,3 +50,17 @@ for(const [name,path] of screens){
   await expect(page).toHaveScreenshot(name+'.png',{fullPage:true});
  });
 }
+
+test('dossier-verify',async({page})=>{
+ await routeNcbi(page);
+ await page.goto('/#/variants/18');
+ await page.getByTestId('verify-sources').click();
+ const panel=page.locator('#nfq-sc-panel');
+ await expect(panel.getByTestId('sc-identity')).toContainText('Confirmed');
+ const clinical=panel.getByTestId('sc-clinical').locator('li');
+ await expect(clinical).toHaveCount(4);
+ await expect(clinical.first()).toContainText('Vanzacaftor');          // newest RCT first
+ await expect(clinical.last()).toContainText('worldwide analysis');    // review last
+ await expect(panel.getByTestId('sc-functional').locator('li').first()).toContainText('Theratyping');
+ await expect(panel).toHaveScreenshot('dossier-verify.png');
+});

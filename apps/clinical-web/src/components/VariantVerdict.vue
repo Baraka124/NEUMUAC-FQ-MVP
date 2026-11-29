@@ -37,20 +37,23 @@ const classLabel=computed(()=>d.value?.functionalClass||props.recordedClass||nul
     </p>
    </div>
    <div class="nfq-verdict-tile" data-source="class">
-    <p class="nfq-verdict-source">Functional class</p>
+    <p class="nfq-verdict-source">CFTR class</p>
     <p class="nfq-verdict-value" data-tone="none" data-testid="verdict-class">{{classLabel??'Not recorded'}}</p>
-    <p class="nfq-verdict-sub"><slot name="class-note">Catalogue value · not independently validated</slot></p>
+    <p class="nfq-verdict-sub"><slot name="class-note">Mechanism class (I–VI)</slot></p>
    </div>
    <div class="nfq-verdict-tile nfq-verdict-modulators" data-source="modulators">
     <p class="nfq-verdict-source">Modulators</p>
     <slot name="modulators"><p class="nfq-verdict-sub">No recorded response</p></slot>
    </div>
   </div>
+  <div class="nfq-verdict-foot">
   <p v-if="concordance" class="nfq-verdict-concordance" :data-tone="concordance.tone" data-testid="verdict-concordance">
    <svg v-if="concordance.tone==='ok'" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
    <svg v-else-if="concordance.tone==='attention'" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5l6 11H2z M8 6.5v3.5 M8 12v.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
    {{concordance.text}}
   </p>
+  <slot name="actions"/>
+  </div>
  </section>
 </template>
 
@@ -71,7 +74,8 @@ const classLabel=computed(()=>d.value?.functionalClass||props.recordedClass||nul
 .nfq-verdict-sub a{align-self:flex-start;color:var(--nfq-accent-text);font-weight:600}
 .nfq-verdict-stars{color:var(--nfq-warning);letter-spacing:1px}
 .nfq-verdict-modulators :slotted(.nfq-dossier-classification-strip){display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:0;border:0;background:none}
-.nfq-verdict-concordance{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:12.5px;color:var(--nfq-ink-3)}
+.nfq-verdict-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:10px}
+.nfq-verdict-concordance{display:flex;align-items:center;gap:6px;margin:0 2px;font-size:12.5px;color:var(--nfq-ink-3)}
 .nfq-verdict-concordance[data-tone="ok"]{color:var(--nfq-success)}
 .nfq-verdict-concordance[data-tone="attention"]{color:var(--nfq-warning)}
 @media (max-width:900px){
