@@ -1,0 +1,85 @@
+{
+ "label": "✓ Trikafta candidate",
+ "notice": "Rule matching from the original NeumuacFQ rules for clinician and MDT review; not a prescription.",
+ "allele1": {
+  "id": 18,
+  "aly": "responsive",
+  "cls": "II",
+  "eti": "responsive",
+  "iva": false,
+  "sub": "standard",
+  "f508": true,
+  "alyTier": "clinical_trial",
+  "etiTier": "",
+  "f508raw": true,
+  "onLabel": true,
+  "cdnaName": "c.1521_1523delCTT",
+  "legacyName": "F508del",
+  "proteinName": "p.Phe508del"
+ },
+ "allele2": {
+  "id": 19,
+  "aly": "unknown",
+  "cls": "I",
+  "eti": "non_responsive",
+  "iva": false,
+  "sub": "true",
+  "f508": false,
+  "alyTier": "class_rule",
+  "etiTier": "literature",
+  "f508raw": false,
+  "onLabel": false,
+  "cdnaName": "c.1624G>T",
+  "legacyName": "G542X",
+  "proteinName": "p.Gly542X"
+ },
+ "category": "eti_candidate",
+ "eligible": [
+  "Trikafta (ETI)",
+  "Alyftrek (VNZ/TEZ/D-IVA)"
+ ],
+ "regimens": [
+  {
+   "name": "Trikafta (ETI)",
+   "eligible": true,
+   "requiresMdtConfirmation": false
+  },
+  {
+   "name": "Kalydeco (IVA)",
+   "eligible": false,
+   "requiresMdtConfirmation": false
+  },
+  {
+   "name": "Symdeko (TEZ/IVA)",
+   "eligible": false,
+   "requiresMdtConfirmation": false
+  },
+  {
+   "name": "Orkambi (LUM/IVA)",
+   "eligible": false,
+   "requiresMdtConfirmation": false
+  },
+  {
+   "name": "Alyftrek (VNZ/TEZ/D-IVA)",
+   "eligible": true,
+   "requiresMdtConfirmation": true
+  }
+ ],
+ "computedAt": "2026-11-29T01:09:17.262809+00:00",
+ "anyEligible": true,
+ "eti1Unknown": false,
+ "eti2Unknown": false,
+ "etiMismatch": true,
+ "ruleVersion": "original-ef2d371",
+ "phaseAssumed": "trans",
+ "bothSameClass": false,
+ "hasUnknownEti": false,
+ "dominantAllele": 2,
+ "alyftrekEligible": true,
+ "responsiveAllele": 1,
+ "trikaftaEligible": true,
+ "alyftrekOnlyEligible": false,
+ "eligibilityUncertain": false,
+ "hasExceptionalClassI": false,
+ "alyftrekExpansionMutation": true
+}
