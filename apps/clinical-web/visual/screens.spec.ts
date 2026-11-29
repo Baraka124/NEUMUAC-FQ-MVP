@@ -1,5 +1,6 @@
 import {test,expect,type Route} from '@playwright/test';
 import snapshot from '../src/data/cftr-public-snapshot.json' with {type:'json'};
+import genotype1819 from './fixtures/genotype-18-19.json' with {type:'json'};
 
 type Row=Record<string,unknown>;
 const rows:Row[]=(snapshot.records as unknown[][]).map(r=>({id:r[0],legacy_name:r[1],protein_name:r[2],cdna_name:r[3],alt_names:r[4],
@@ -8,6 +9,8 @@ const rows:Row[]=(snapshot.records as unknown[][]).map(r=>({id:r[0],legacy_name:
 /** Deterministic stand-in for PostgREST: the variants table is served from the snapshot, everything else is empty. */
 async function api(route:Route){
  const url=new URL(route.request().url());
+ if(route.request().method()==='POST'&&url.pathname.endsWith('/rpc/nfq_genotype_interpret'))
+  return route.fulfill({status:200,json:genotype1819});
  if(route.request().method()!=='GET'||!/\/rest\/v1\/(variants|nfq_public_variant_catalog)$/.test(url.pathname))
   return route.fulfill({status:200,json:[],headers:{'Content-Range':'*/0'}});
  let data=rows;const q=url.searchParams;
@@ -22,7 +25,7 @@ async function api(route:Route){
 }
 
 const screens:[string,string][]=[
- ['entry','/'],['overview','/workspace'],['variants','/variants'],['dossier','/variants/9'],['genotype','/genotype'],
+ ['entry','/'],['overview','/workspace'],['variants','/variants'],['dossier','/variants/9'],['genotype','/genotype'],['genotype-pair','/genotype?a=18&b=19'],
  ['helios','/helios'],['evidence','/evidence'],['coverage','/intelligence'],['reports','/reports'],
  ['governance','/governance'],['geography','/geography'],['sign-in','/sign-in']
 ];

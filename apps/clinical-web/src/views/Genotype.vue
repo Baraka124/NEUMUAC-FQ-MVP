@@ -10,6 +10,7 @@ import {pairRecordId,pairSelectionQuery} from '../domain/pairSelection';
 import {safeResearchReturnPath,workspaceJourneyPath} from '../domain/researchJourney';
 import ContextHelp from '../components/ContextHelp.vue';
 import PairModulatorReview from '../components/PairModulatorReview.vue';
+import GenotypeInterpretation from '../components/GenotypeInterpretation.vue';
 import ResearchEvidenceIntelligence from '../components/ResearchEvidenceIntelligence.vue';
 import DrugReferencePanel from '../components/DrugReferencePanel.vue';
 import {portableComparisonLink} from '../domain/portableComparisonLink';
@@ -196,7 +197,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
    <div class="nfq-pair-heading-actions"><button type="button" data-testid="comparison-copy-link" :disabled="!canShare" @click="copyComparisonLink">Copy comparison link</button><button type="button" data-testid="comparison-download" :disabled="!canExport" @click="downloadResearchComparison">Download .md</button>
    <ContextHelp label="About variant comparison" title="About this research comparison">
     <p>Compare the nomenclature and recorded reference links associated with two accessible CFTR variants. Selected variants are research records, not a patient genotype.</p>
-    <p>Pair selection does not establish allelic phase, homozygosity, pathogenicity, clinical severity, modulator responsiveness or treatment eligibility.</p>
+    <p>The genotype interpretation applies the original NeumuacFQ modulator rules (verified against the original on every variant pair) and assumes the two alleles are in trans. It supports clinician and MDT review; it is not a prescription and does not establish phase, homozygosity or pathogenicity.</p>
     <p>Reference counts describe catalog associations, not independent study quality or clinical certainty.</p>
     <p>The optional Markdown export requires both complete reference reads and contains recorded source metadata only. It is not a clinical report.</p>
    </ContextHelp></div>
@@ -252,6 +253,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
    <span role="status" aria-live="polite" data-testid="pair-data-readiness">Both variants selected <span class="nfq-pair-ready-sep" aria-hidden="true">·</span> {{pairReadinessText(pairReadiness)}}</span>
    <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">View therapy comparison</button>
   </div>
+  <GenotypeInterpretation v-if="chosen[0].value&&chosen[1].value" :first-id="chosen[0].value.id" :second-id="chosen[1].value.id"/>
   <PairModulatorReview v-if="chosen[0].value&&chosen[1].value" :key="chosen[0].value.id+'-'+chosen[1].value.id" :first="chosen[0].value" :second="chosen[1].value" @phase-change="pairReadiness=$event"/>
   <details v-if="chosen[0].value&&chosen[1].value" class="nfq-pair-evidence-intelligence"
     data-testid="pair-research-evidence">

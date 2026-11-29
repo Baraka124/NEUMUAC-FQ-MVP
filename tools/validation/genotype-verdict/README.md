@@ -1,0 +1,12 @@
+# Genotype verdict equivalence (NFQ-025)
+
+Proves `public.nfq_genotype_verdict` / `nfq_genotype_interpret` (rule version `original-ef2d371`) gives the same answer as the original `computeCompoundHetVerdict` + `MODULATOR_MAP` (Big-B-LAB/NeumuacFQ `index.html`, ef2d371) for every pair of the 2,172 variants (29 Nov 2026).
+
+Files `verdict.js`, `modmap.js`, `eti_authority.js`, `iva.js` are extracted verbatim from the original.
+
+1. **Name rules** — `node pred.cjs near.json`: the 76 variants whose names contain any label-list name, `F508` or `1521`, with the server's computed `onLabel/iva/f508/f508raw` bits. Result: 76 checked, 0 mismatches.
+2. **Pair logic** — the verdict depends only on per-allele features; the live data has 68 distinct feature vectors. `node harness.cjs reps.json` runs the original on all 68×68 = 4,624 representative pairs and prints an md5 over a fixed per-pair code. The SQL in the PR description computes the same code server-side.
+
+Result: both sides `0d2840833d955689a4a3669c303066fe` over 4,624 pairs → identical on all 2,172×2,172 pairs.
+
+Re-run after any change to variant class, ETI/Alyftrek fields, the label lists or the function.
