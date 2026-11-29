@@ -1,4 +1,5 @@
 import {validateReadOnlyConfig, type ReadOnlyConfig, VariantConnectionError} from './liveVariants';
+import {decodeStoredClassification,type EvidenceClassification} from '../domain/evidenceGrade';
 
 export interface LiveEvidenceReference {
   readonly id: number;
@@ -15,6 +16,9 @@ export interface LiveEvidenceReference {
   readonly recordedQualityScore:number|null;
   readonly recordedSourceWeight:number|null;
   readonly recordedCitationCount:number|null;
+  /** Server-computed study-design grade (rubric evidence-design-v1); null if not yet graded. */
+  readonly classification?:EvidenceClassification|null;
+  readonly publicationTypes?:readonly string[]|null;
 }
 export interface EvidencePage {
   readonly records: readonly LiveEvidenceReference[];
@@ -26,7 +30,7 @@ export interface LiveEvidenceSource {
   forVariantPage(variantId: string, page: number, signal?: AbortSignal): Promise<EvidencePage>;
 }
 export const EVIDENCE_PAGE_SIZE = 10;
-const LINK_COLUMNS='id,variant_id,title,url,source,type,category,journal,year,pmid,doi,quality_score,source_weight,citation_count';
+const LINK_COLUMNS='id,variant_id,title,url,source,type,category,journal,year,pmid,doi,quality_score,source_weight,citation_count,study_design,evidence_grade,grade_basis,grade_rule_version,pub_types';
 const trustedHosts = new Set([
   'pubmed.ncbi.nlm.nih.gov','www.ncbi.nlm.nih.gov','scholar.google.com','cftr2.org','www.cftr2.org','doi.org'
 ]);
@@ -60,7 +64,10 @@ export function decodeLiveEvidence(row: unknown): LiveEvidenceReference {
     doi:typeof data.doi==='string'?data.doi:null,
     recordedQualityScore:typeof data.quality_score==='number'&&Number.isFinite(data.quality_score)?data.quality_score:null,
     recordedSourceWeight:typeof data.source_weight==='number'&&Number.isFinite(data.source_weight)?data.source_weight:null,
-    recordedCitationCount:typeof data.citation_count==='number'&&Number.isSafeInteger(data.citation_count)?data.citation_count:null
+    recordedCitationCount:typeof data.citation_count==='number'&&Number.isSafeInteger(data.citation_count)?data.citation_count:null,
+    classification:decodeStoredClassification(data),
+    publicationTypes:Array.isArray(data.pub_types)&&data.pub_types.length<=32&&data.pub_types.every(t=>typeof t==='string'&&t.length<=160)
+      ?Object.freeze([...data.pub_types as string[]]):null
   });
 }
 

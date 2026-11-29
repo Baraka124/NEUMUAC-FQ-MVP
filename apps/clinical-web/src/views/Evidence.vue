@@ -15,6 +15,8 @@ import EvidenceProposalDraft from '../components/EvidenceProposalDraft.vue';
 import SourceAcquisitionWorklist from '../components/SourceAcquisitionWorklist.vue';
 import ApprovedResearchDataset from '../components/ApprovedResearchDataset.vue';
 import {portableEvidenceLink} from '../domain/portableEvidenceLink';
+import EvidenceGradePanel from '../components/EvidenceGradePanel.vue';
+import {GRADE_LABEL,DESIGN_LABEL} from '../domain/evidenceGrade';
 const route=useRoute();
 const focusId=computed(()=>typeof route.query.variant==='string'&&/^[1-9]\d{0,17}$/.test(route.query.variant)?route.query.variant:null);
 // Explicit but invalid variant scopes must never silently broaden to all evidence.
@@ -228,7 +230,7 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
   </details>
   <section v-if="rows.length" class="evidence-register" aria-label="Recorded citations">
    <article v-for="item in rows" :key="item.id" class="evidence-row" :aria-labelledby="'nfq-evidence-title-'+item.id">
-    <div class="evidence-row-meta"><span class="nfq-evidence-recorded-meta">{{referenceMetadata(item).join(" · ")}}</span></div>
+    <div class="evidence-row-meta"><span class="nfq-evidence-recorded-meta">{{referenceMetadata(item).join(" · ")}}</span><span v-if="item.classification" class="nfq-evidence-grade" :data-grade="item.classification.grade" :title="DESIGN_LABEL[item.classification.design]" data-testid="evidence-grade-chip">{{GRADE_LABEL[item.classification.grade]}}</span></div>
     <h2 :id="'nfq-evidence-title-'+item.id"><button type="button" class="evidence-row-disclosure" :aria-expanded="expandedRows.includes(item.id)" :aria-controls="'evidence-details-'+item.id" @click="toggleRow(item.id)"><span>{{item.title}}</span><span aria-hidden="true">{{expandedRows.includes(item.id)?'−':'+'}}</span></button></h2>
     <div v-if="expandedRows.includes(item.id)" :id="'evidence-details-'+item.id" class="evidence-row-foot">
      <section v-if="curationFor(item.id).length" class="nfq-reference-curation" aria-label="Recorded source curation observations">
@@ -296,6 +298,7 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
        <a :href="pubmedCheck.metadata.sourceUrl" target="_blank" rel="noopener noreferrer">Open PubMed record ↗</a>
       </div>
      </section>
+     <EvidenceGradePanel :item="item" :pubmed-types="pubmedCheck?.refId===item.id&&pubmedCheck.phase==='ready'?pubmedCheck.metadata.publicationTypes:null"/>
      <section class="nfq-evidence-contribution" aria-label="Research contribution">
       <h3>Research contribution</h3>
       <EvidenceProposalDraft :reference="item" />
@@ -363,6 +366,11 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
 .evidence-register{display:grid;gap:12px;border:0}
 .evidence-register .evidence-row{background:var(--nfq-paper);border:1px solid var(--nfq-line);border-radius:5px;padding:16px 18px 15px;min-width:0}
 .evidence-register .evidence-row-meta{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.nfq-evidence-grade{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.02em;border:1px solid var(--nfq-line);background:var(--nfq-sunken);color:var(--nfq-ink-2)}
+.nfq-evidence-grade[data-grade="high"]{background:var(--nfq-success-soft);color:var(--nfq-success);border-color:transparent}
+.nfq-evidence-grade[data-grade="moderate"]{background:var(--nfq-accent-soft);color:var(--nfq-accent-text);border-color:transparent}
+.nfq-evidence-grade[data-grade="low"]{background:var(--nfq-warning-soft);color:var(--nfq-warning);border-color:transparent}
+.nfq-evidence-grade[data-grade="very_low"]{background:var(--nfq-danger-soft);color:var(--nfq-danger);border-color:transparent}
 .nfq-evidence-recorded-meta{font-size:11px;color:var(--nfq-ink-3);font-weight:520!important;line-height:1.5;overflow-wrap:anywhere}
 .evidence-register .evidence-row h2{font-size:clamp(16px,1.45vw,20px);line-height:1.35;letter-spacing:-.017em;margin:7px 0 0;color:var(--nfq-ink)}
 .evidence-register .evidence-row-disclosure{color:var(--nfq-ink);font-weight:710;text-align:left;min-width:0;line-height:1.35}

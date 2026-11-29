@@ -536,3 +536,40 @@ for(const persona of ['public','unassigned'] as const){
   expect(r.methods.some(x=>x.includes('/rpc/nfq_reviewed_source_claims'))).toBe(false);
  });
 }
+
+test('NFQ-010 stored study-design grade, NCBI preview and member recording',async({page})=>{
+ await setup(page,'verified');
+ const graded=bib.map(r=>({...r,study_design:'unclassified',evidence_grade:'ungraded',grade_basis:'none',grade_rule_version:'evidence-design-v1',pub_types:null}));
+ let recordBody:unknown=null;
+ await page.route(/\/rest\/v1\/(evidence_links|rpc\/nfq_evidence_record_pubtypes)/,async route=>{
+  const u=new URL(route.request().url());
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  if(u.pathname.endsWith('/rpc/nfq_evidence_record_pubtypes')){
+   recordBody=route.request().postDataJSON();
+   await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(
+    {id:71,design:'clinical_trial',grade:'moderate',basis:'pubmed_pubtype',rule_version:'evidence-design-v1'})});
+   return;
+  }
+  expect(u.searchParams.get('select')).toContain('evidence_grade');
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(graded)});
+ });
+ await page.route('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi**',async route=>{
+  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   result:{uids:['12345678'],12345678:{uid:'12345678',title:'Documented research source',pubtype:['Journal Article','Clinical Trial']}}})});
+ });
+ await page.goto('/#/evidence');
+ const chip=page.getByTestId('evidence-grade-chip').first();
+ await expect(chip).toHaveText('Design not established');
+ await expect(chip).toHaveAttribute('data-grade','ungraded');
+ await page.locator('.evidence-row-disclosure').first().click();
+ const panel=page.getByTestId('evidence-grade-panel');
+ await expect(panel).toContainText('From no usable design information · evidence-design-v1');
+ await page.getByRole('button',{name:'Check PubMed publication types'}).click();
+ await expect(panel).toContainText('NCBI types indicate Clinical trial (non-randomised or early phase)');
+ await expect(panel.locator('.nfq-evidence-grade-preview .nfq-evidence-grade')).toHaveText('Moderate');
+ expect(recordBody).toBeNull();
+ await panel.getByTestId('evidence-grade-record').click();
+ await expect(panel).toContainText('Recorded. The stored grade now uses NCBI publication types.');
+ await expect(panel.locator('.nfq-evidence-grade-line')).toContainText('From NCBI PubMed publication types');
+ expect(recordBody).toEqual({p_link_id:71,p_pub_types:['Journal Article','Clinical Trial']});
+});
