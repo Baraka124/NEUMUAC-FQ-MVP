@@ -23,7 +23,8 @@ export default defineConfig({
    VITE_NFQ_SUPABASE_URL:'https://cftr-contract.invalid',
    VITE_NFQ_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test_contract_public_key',
    VITE_NFQ_VARIANT_SOURCE:'variants',
-   VITE_NFQ_READ_ACCESS_MODE:'anonymous'
+   VITE_NFQ_READ_ACCESS_MODE:'anonymous',
+   VITE_NFQ_HELIOS_FINDINGS_ENABLED:'true'
   }
  }
 });

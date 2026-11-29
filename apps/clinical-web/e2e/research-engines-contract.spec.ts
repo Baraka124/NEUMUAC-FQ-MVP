@@ -539,7 +539,8 @@ for(const persona of ['public','unassigned'] as const){
 
 test('NFQ-010 stored study-design grade, NCBI preview and member recording',async({page})=>{
  await setup(page,'verified');
- const graded=bib.map(r=>({...r,study_design:'unclassified',evidence_grade:'ungraded',grade_basis:'none',grade_rule_version:'evidence-design-v1',pub_types:null}));
+ const graded=bib.map(r=>({...r,study_design:'unclassified',evidence_grade:'ungraded',grade_basis:'none',grade_rule_version:'evidence-design-v1',pub_types:null,
+  verification_status:'not_in_abstract',review_status:'pending',matched_name:null,indexed_title:'Documented research source',indexed_year:2024,indexed_journal:'Test Journal'}));
  let recordBody:unknown=null;
  await page.route(/\/rest\/v1\/(evidence_links|rpc\/nfq_evidence_record_pubtypes)/,async route=>{
   const u=new URL(route.request().url());
@@ -561,9 +562,12 @@ test('NFQ-010 stored study-design grade, NCBI preview and member recording',asyn
  const chip=page.getByTestId('evidence-grade-chip').first();
  await expect(chip).toHaveText('Design not established');
  await expect(chip).toHaveAttribute('data-grade','ungraded');
+ await expect(page.getByTestId('evidence-review-chip').first()).toHaveText('Awaiting review');
  await page.locator('.evidence-row-disclosure').first().click();
  const panel=page.getByTestId('evidence-grade-panel');
  await expect(panel).toContainText('From no usable design information · evidence-design-v1');
+ await expect(page.getByTestId('evidence-verification')).toContainText('Variant not named in PubMed title or abstract');
+ await expect(page.getByTestId('evidence-verification')).toContainText('does not count as evidence until a reviewer accepts it');
  await page.getByRole('button',{name:'Check PubMed publication types'}).click();
  await expect(panel).toContainText('NCBI types indicate Clinical trial (non-randomised or early phase)');
  await expect(panel.locator('.nfq-evidence-grade-preview .nfq-evidence-grade')).toHaveText('Moderate');
@@ -572,4 +576,36 @@ test('NFQ-010 stored study-design grade, NCBI preview and member recording',asyn
  await expect(panel).toContainText('Recorded. The stored grade now uses NCBI publication types.');
  await expect(panel.locator('.nfq-evidence-grade-line')).toContainText('From NCBI PubMed publication types');
  expect(recordBody).toEqual({p_link_id:71,p_pub_types:['Journal Article','Clinical Trial']});
+});
+
+test('Evidence review gate: reviewer sees PubMed verification facts and accepts a reference',async({page})=>{
+ await setup(page,'verified');
+ const queue=[
+  {id:31,variant_id:14,legacy_name:'I507del',title:'PubMed article 39979195',indexed_title:'Response of rare CFTR variants in organoid monolayers',indexed_year:2025,
+   indexed_journal:'Journal of cystic fibrosis',pmid:'39979195',url:'https://pubmed.ncbi.nlm.nih.gov/39979195/',type:'pubmed',added_by:'HelixBot',
+   verification_status:'variant_in_abstract',matched_name:'I507del',study_design:'unclassified',evidence_grade:'ungraded',duplicate_of:null,variants_sharing_pmid:1,priority:1},
+  {id:52,variant_id:618,legacy_name:'3143del9',title:'Liposomes for M. abscessus',indexed_title:'Liposomes for M. abscessus',indexed_year:2026,
+   indexed_journal:'Front Immunol',pmid:'41685327',url:'https://pubmed.ncbi.nlm.nih.gov/41685327/',type:'pubmed',added_by:'HelixBot',
+   verification_status:'not_in_abstract',matched_name:null,study_design:'unclassified',evidence_grade:'ungraded',duplicate_of:null,variants_sharing_pmid:4,priority:3}];
+ let decision:unknown=null;
+ await page.route(/\/rest\/v1\/rpc\/nfq_evidence_review_(worklist|decide)/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  if(route.request().url().endsWith('decide')){decision=route.request().postDataJSON();
+   await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({id:31,decision:'accepted'})});return;}
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(queue)});
+ });
+ await page.goto('/#/helios');
+ const q=page.getByTestId('evidence-review-queue');
+ await expect(q).toContainText('including those added by bots');
+ await expect(q.getByRole('listitem')).toHaveCount(2);
+ await expect(q.locator('[data-verification="not_in_abstract"]').first()).toContainText('This PMID is attached to 4 variants');
+ await q.getByRole('button',{name:'Not named'}).click();
+ await expect(q.getByRole('listitem')).toHaveCount(1);
+ await q.getByRole('button',{name:'All pending'}).click();
+ await q.getByRole('listitem').first().getByRole('button',{name:'Decide'}).click();
+ await expect(q.locator('textarea')).toHaveValue('Paper names I507del in its title or abstract.');
+ await q.getByTestId('evidence-review-accept').click();
+ await expect(q).toContainText('Accepted: reference 31.');
+ await expect(q.getByRole('listitem')).toHaveCount(1);
+ expect(decision).toEqual({p_link_id:31,p_decision:'accepted',p_note:'Paper names I507del in its title or abstract.'});
 });
