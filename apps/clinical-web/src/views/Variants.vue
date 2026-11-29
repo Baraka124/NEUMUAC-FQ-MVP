@@ -7,6 +7,7 @@ import ResearchSessionPanel from '../components/ResearchSessionPanel.vue';
 import SavedRecordSnapshotExport from '../components/SavedRecordSnapshotExport.vue';
 import VariantGeographyShortcut from '../components/VariantGeographyShortcut.vue';
 import {researchVisitSession} from '../domain/researchVisitSession';
+import {configuredSearchLogger} from '../services/searchLog';
 import {cftr2LinkedReferences} from '../domain/externalReferenceTypes';
 import {referenceMetadata,dossierReferencePreview} from '../domain/referencePresentation';
 import {safeResearchReturnPath,variantJourneyPath,variantWorklistJourneyPath} from '../domain/researchJourney';
@@ -322,6 +323,9 @@ const subtypeFilter=ref(typeof route.query.subtype==='string'&&['exceptional','t
 const responseFilter=ref(typeof route.query.response==='string'&&['eti-responsive','eti-non-responsive','alyftrek-responsive','alyftrek-non-responsive'].includes(route.query.response)?route.query.response:'all');
 const sort=ref(typeof route.query.sort==='string'&&['name-desc','recent-record','fewest-validations','most-validations'].includes(route.query.sort)?route.query.sort:'name-asc');
 const searchMode=ref(typeof route.query.mode==='string'&&route.query.mode==='exact-name'?'exact-name':'contains');
+const searchLogger=configuredSearchLogger();
+let missTimer:ReturnType<typeof setTimeout>|undefined;
+const unfilteredSearch=()=>classFilter.value==='all'&&subtypeFilter.value==='all'&&responseFilter.value==='all'&&searchMode.value==='contains';
 const showAdvanced=ref(false);
 // The worklist becomes single-column at 1000px. Exactly one filter panel is
 // mounted: beside the worklist on wide screens, in normal document flow on phones.
@@ -421,6 +425,11 @@ async function load():Promise<void>{
   busy.value=true;
   try {const data=await source.list({query:search.value,page:page.value,classFilter:classFilter.value as 'all'|'I'|'II'|'III'|'IV'|'V'|'VI'|'unclassified',subtypeFilter:subtypeFilter.value as 'all'|'exceptional'|'true'|'presumed'|'atypical'|'standard'|'unclassified',responseFilter:responseFilter.value as 'all'|'eti-responsive'|'eti-non-responsive'|'alyftrek-responsive'|'alyftrek-non-responsive',sort:sort.value as 'name-asc'|'name-desc'|'recent-record'|'fewest-validations'|'most-validations',searchMode:searchMode.value as 'contains'|'exact-name',signal:abort.signal});if(run===listSequence){
     rows.value=data.records;hasMore.value=data.hasMore;completed.value=true;
+    if(!data.records.length&&page.value===0&&unfilteredSearch()&&!scientificInputAssessment.value.blocked){
+     // A miss is logged only once the query has settled, so partial typing never reaches the queue.
+     const settled=search.value;clearTimeout(missTimer);
+     missTimer=setTimeout(()=>{if(search.value===settled&&!rows.value.length&&unfilteredSearch())searchLogger?.record(settled,null);},2500);
+    }
 
   }}
   catch(e){if(!abort.signal.aborted&&run===listSequence){rows.value=[];error.value=formatReadStatus(e);}}
@@ -436,6 +445,7 @@ async function resolveSearch():Promise<void>{
  try{
    const hit=await source.resolveExact(text,classFilter.value as 'all'|'I'|'II'|'III'|'IV'|'V'|'VI'|'unclassified',abort.signal,{subtypeFilter:subtypeFilter.value as 'all'|'exceptional'|'true'|'presumed'|'atypical'|'standard'|'unclassified',responseFilter:responseFilter.value as 'all'|'eti-responsive'|'eti-non-responsive'|'alyftrek-responsive'|'alyftrek-non-responsive'});
    if(run!==exactSequence||abort.signal.aborted||scientificInputAssessment.value.blocked||search.value.trim()!==text)return;
+   if(hit&&unfilteredSearch())searchLogger?.record(text,hit.id);
    if(hit && (route.params.id!==hit.id || selected.value?.id!==hit.id)){
      revealNextId=hit.id;
      exactMatchedId.value=hit.id;
@@ -476,7 +486,7 @@ watch(()=>authController?.state.phase,()=>{
 watch([search,page,classFilter,subtypeFilter,responseFilter,sort,searchMode],()=>{mobilePreviewExpanded.value=false;clearTimeout(timer);current?.abort();exactRequest?.abort();++listSequence;++exactSequence;rows.value=[];hasMore.value=false;busy.value=false;completed.value=false;pending.value=!scientificInputAssessment.value.blocked;timer=setTimeout(()=>{void load();void resolveSearch();},search.value?250:0)},{immediate:true});
 watch([search,classFilter,subtypeFilter,responseFilter,sort,searchMode],()=>{page.value=0;});
 watch(()=>route.params.id,id=>{void loadDetail(id);},{immediate:true});
-onUnmounted(()=>{current?.abort();detailRequest?.abort();exactRequest?.abort();evidenceAbort?.abort();dossierAbort?.abort();legacyEtiAbort?.abort();clinVarAbort?.abort();briefAbort?.abort();historyAbort?.abort();clearTimeout(timer);});
+onUnmounted(()=>{clearTimeout(missTimer);current?.abort();detailRequest?.abort();exactRequest?.abort();evidenceAbort?.abort();dossierAbort?.abort();legacyEtiAbort?.abort();clinVarAbort?.abort();briefAbort?.abort();historyAbort?.abort();clearTimeout(timer);});
 function updateWorklistRoute():void {
  const query:Record<string,string>={};
  if(search.value.trim())query.q=search.value.trim();
