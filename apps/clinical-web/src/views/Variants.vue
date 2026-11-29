@@ -38,6 +38,7 @@ import {recordedResearchChronology} from '../domain/recordedResearchChronology';
 import {compareRecordedClassSnapshots} from '../domain/recordedClassSnapshotComparison';
 import {recordedConflictFocus} from '../domain/recordedConflictFocus';
 import VariantVerdict from '../components/VariantVerdict.vue';
+import VariantSourceCheck from '../components/VariantSourceCheck.vue';
 import {prepareConflictReviewPacket} from '../domain/conflictReviewPacket';
 import { createReadOnlyRepository, readConfigFromEnvironment, variantDisplayName, formatReadStatus, type RealVariant, type RealVariantSource } from '../services/liveVariants';
 const route=useRoute(),router=useRouter();
@@ -680,6 +681,11 @@ function select(id:string):void{
             <p>Kalydeco, Symkevi and Orkambi have separate genotype-level research rules but no individual variant-response category in the archived register. Inspect all five regimens and their source references below.</p>
            </ContextHelp>
           </div>
+        </template>
+        <template #actions>
+         <VariantSourceCheck v-if="!selectedFromSearch" :key="'verify-'+selected.id" :variant-name="variantDisplayName(selected)"
+          :variant="{legacyName:selected.legacyName??null,proteinName:selected.proteinName??null,cdnaName:selected.cdnaName??null,aliases:selected.aliases,clinvarVariationId:dossier?.clinvarVariationId??null}"
+          :cftr2-determination="dossier?.recordedDetermination??null" :cftr2-release="dossier?.cftr2Release??null"/>
         </template>
        </VariantVerdict>
         <div id="nfq-variant-curation" tabindex="-1">

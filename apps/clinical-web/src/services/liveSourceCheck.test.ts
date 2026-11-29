@@ -1,0 +1,63 @@
+import {describe,expect,it} from 'vitest';
+import {checkVariantSources,cdnaKey,decodeClinVarSummary,reportNames,studyQueries} from './liveSourceCheck';
+
+const i507={legacyName:'I507del',proteinName:'p.Ile507del',cdnaName:'c.1519_1521del',aliases:['I506del','c.1516_1518delATC','[delta]I507'],clinvarVariationId:null};
+const clinvar={result:{uids:['7106','999'],
+ '7106':{uid:'7106',accession:'VCV000007106',title:'NM_000492.4(CFTR):c.1519_1521del (p.Ile507del)',germline_classification:{description:'Pathogenic',review_status:'practice guideline',last_evaluated:'2004/03/03 00:00'}},
+ '999':{uid:'999',accession:'VCV000000999',title:'NM_000492.4(CFTR):c.[1519_1521del;3080T>C]',germline_classification:{description:'Pathogenic'}}}};
+
+describe('live source check',()=>{
+ it('builds report names without complex or unknown notations',()=>{
+  expect(reportNames(i507)).toEqual(['I507del','p.Ile507del','Ile507del','c.1519_1521del','I506del','c.1516_1518delATC']);
+  expect(reportNames({...i507,legacyName:'R74W;D1270N',proteinName:'p.?',cdnaName:null,aliases:[]})).toEqual([]);
+ });
+ it('restricts studies to title/abstract mentions and excludes errata and retractions',()=>{
+  const q=studyQueries(['S945L']);
+  expect(q.clinical).toContain('"S945L"[tiab]');expect(q.clinical).toContain('"case reports"[pt]');
+  expect(q.functional).toContain('organoid*[tiab]');
+  for(const t of [q.clinical,q.functional]){expect(t).toContain('NOT ("published erratum"[pt] OR "retracted publication"[pt])');expect(t).toContain('NOT (animals[mh] NOT humans[mh])');}
+ });
+ it('confirms the single-variant ClinVar record and ignores complex alleles',()=>{
+  expect(cdnaKey('NM_000492.4(CFTR):c.1521_1523delCTT')).toBe('c.1521_1523del');
+  const c=decodeClinVarSummary(clinvar,'c.1519_1521del');
+  expect(c).toMatchObject({variationId:7106,matchesCatalogue:true,classification:'Pathogenic',stars:4,lastEvaluated:'2004-03-03',
+   url:'https://www.ncbi.nlm.nih.gov/clinvar/variation/7106/'});
+ });
+ it('runs the four NCBI calls in order and grades the studies',async()=>{
+  const calls:string[]=[];
+  const transport=(async(url:string)=>{
+   const u=new URL(url);calls.push(u.searchParams.get('db')+':'+u.pathname.split('/').pop());
+   const body=u.pathname.endsWith('esearch.fcgi')&&u.searchParams.get('db')==='clinvar'?{esearchresult:{idlist:['7106','999']}}
+    :u.pathname.endsWith('esummary.fcgi')&&u.searchParams.get('db')==='clinvar'?clinvar
+    :u.pathname.endsWith('esearch.fcgi')?{esearchresult:{count:u.searchParams.get('term')!.includes('organoid')?'2':'1',
+      idlist:u.searchParams.get('term')!.includes('organoid')?['39979195','111']:['111']}}
+    :{result:{uids:['111','39979195'],'111':{uid:'111',title:'ETI in people with I507del',fulljournalname:'J Cyst Fibros',pubdate:'2024 May',pubtype:['Journal Article','Observational Study']},
+      '39979195':{uid:'39979195',title:'Organoid response of rare variants',fulljournalname:'J Cyst Fibros',pubdate:'2025',pubtype:['Journal Article']}}};
+   return new Response(JSON.stringify(body),{status:200});
+  }) as unknown as typeof fetch;
+  const r=await checkVariantSources(i507,{transport,spacingMs:0,pool:20});
+  expect(calls).toEqual(['clinvar:esearch.fcgi','clinvar:esummary.fcgi','pubmed:esearch.fcgi','pubmed:esearch.fcgi','pubmed:esummary.fcgi']);
+  expect(r.clinvar?.matchesCatalogue).toBe(true);
+  expect(r.clinical.items.map(s=>[s.pmid,s.grade.design])).toEqual([['111','observational']]);
+  expect(r.functional.items.map(s=>s.pmid)).toEqual(['39979195']);   // de-duplicated against clinical
+  expect(r.functional.total).toBe(2);
+ });
+ it('reports rate limiting as a clear message',async()=>{
+  const t=(async()=>new Response('',{status:429})) as unknown as typeof fetch;
+  await expect(checkVariantSources({...i507,clinvarVariationId:7106},{transport:t,spacingMs:0})).rejects.toThrow('rate-limiting');
+ });
+});
+
+import {rankClinical,rankFunctional,type VerifiedStudy} from './liveSourceCheck';
+import {classifyEvidence} from '../domain/evidenceGrade';
+const st=(pmid:string,title:string,year:number,types:string[]):VerifiedStudy=>({pmid,title,journal:null,year,publicationTypes:types,url:'',grade:classifyEvidence({publicationTypes:types,type:'pubmed',title})});
+describe('clinical usefulness ranking',()=>{
+ it('puts randomised trials before cohorts and case reports, newest first within a level',()=>{
+  const r=rankClinical([st('1','Case',2024,['Case Reports']),st('2','Cohort',2020,['Observational Study']),st('3','RCT old',2019,['Randomized Controlled Trial']),st('4','RCT new',2025,['Randomized Controlled Trial'])]);
+  expect(r.map(x=>x.pmid)).toEqual(['4','3','2','1']);
+ });
+ it('puts patient-derived functional models first',()=>{
+  const r=rankFunctional([st('1','Chemistry of chimeras',2025,['Journal Article']),st('2','Rectal organoid response',2019,['Journal Article']),st('3','Nasal epithelial theratyping',2023,['Journal Article'])]);
+  expect(r.map(x=>x.pmid)).toEqual(['3','2','1']);
+ });
+});

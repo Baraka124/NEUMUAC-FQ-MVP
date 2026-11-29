@@ -1,3 +1,4 @@
+import {routeNcbi} from './fixtures/ncbi-source-check';
 import {expect,test,type Page} from '@playwright/test';
 
 const ID='11111111-1111-4111-8111-111111111111';
@@ -608,4 +609,27 @@ test('Evidence review gate: reviewer sees PubMed verification facts and accepts 
  await expect(q).toContainText('Accepted: reference 31.');
  await expect(q.getByRole('listitem')).toHaveCount(1);
  expect(decision).toEqual({p_link_id:31,p_decision:'accepted',p_note:'Paper names I507del in its title or abstract.'});
+});
+
+
+test('Verify with official sources opens a live panel, ranks studies and stores nothing',async({page})=>{
+ const record=await setup(page,'public');
+ await routeNcbi(page);
+ await page.goto('/#/variants/18');
+ await expect(page.locator('#selected-title')).toHaveText('R117H');
+ const trigger=page.getByTestId('verify-sources');
+ await expect(trigger).toHaveAttribute('aria-expanded','false');
+ await trigger.click();
+ await expect(trigger).toHaveAttribute('aria-expanded','true');
+ const panel=page.locator('#nfq-sc-panel');
+ await expect(panel).toContainText('Nothing is stored');
+ await expect(panel.getByTestId('sc-identity')).toContainText('VCV000007105');
+ const clinical=panel.getByTestId('sc-clinical');
+ await expect(clinical).toContainText('543 naming R117H');
+ await expect(clinical.locator('li').first()).toContainText('Vanzacaftor');
+ await expect(clinical.locator('li').first()).toContainText('Randomised controlled trial');
+ await expect(panel.getByTestId('sc-functional').locator('li').first()).toContainText('Theratyping');
+ await expect(panel.getByTestId('sc-cftr2').getByRole('link',{name:'Open in CFTR2'})).toHaveAttribute('href','https://cftr2.org/mutation/general/R117H/');
+ expect(record.methods.filter(m=>!m.startsWith('GET')&&!m.startsWith('OPTIONS'))).toEqual([]);
+ await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });
