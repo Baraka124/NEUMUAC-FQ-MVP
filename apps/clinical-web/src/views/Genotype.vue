@@ -197,7 +197,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
    <div class="nfq-pair-heading-actions"><button type="button" data-testid="comparison-copy-link" :disabled="!canShare" @click="copyComparisonLink">Copy comparison link</button><button type="button" data-testid="comparison-download" :disabled="!canExport" @click="downloadResearchComparison">Download .md</button>
    <ContextHelp label="About variant comparison" title="About this research comparison">
     <p>Compare the nomenclature and recorded reference links associated with two accessible CFTR variants. Selected variants are research records, not a patient genotype.</p>
-    <p>The genotype interpretation applies the original NeumuacFQ modulator rules (verified against the original on every variant pair) and assumes the two alleles are in trans. It supports clinician and MDT review; it is not a prescription and does not establish phase, homozygosity or pathogenicity.</p>
+    <p>The genotype interpretation applies the original NeumuacFQ modulator rules (verified against the original on every variant pair) and assumes the two alleles are in trans. It supports clinician and MDT review; it is not a prescription and does not establish allelic phase, homozygosity or pathogenicity.</p>
     <p>Reference counts describe catalog associations, not independent study quality or clinical certainty.</p>
     <p>The optional Markdown export requires both complete reference reads and contains recorded source metadata only. It is not a clinical report.</p>
    </ContextHelp></div>

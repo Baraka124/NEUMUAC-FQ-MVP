@@ -108,7 +108,7 @@ test('evidence module never substitutes static records when live source is uncon
 });
 
 
-test('genotype is a real-record two-variant research workflow with no clinical inference',async({page})=>{
+test('genotype is a real-record two-variant workflow whose interpretation is labelled and never claims allelic phase',async({page})=>{
  await page.goto('/#/genotype');
  await expect(page.getByRole('heading',{name:'Variant comparison'})).toBeVisible();
  await expect(page.getByRole('region',{name:'Variant 1'})).toBeVisible();
