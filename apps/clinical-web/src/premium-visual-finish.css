@@ -30,7 +30,7 @@
 /* Original Midnight hues. Important status text stays legible but calm,
  * as colored text only — no status pills, false link underlines or faux buttons. */
 .app-frame[data-nfq-theme="midnight"] .variant-page .discovery-exact-chip{
- background:transparent!important;color:var(--nfq-ink-2)!important;
+ background:transparent!important;color:#9fd4b6!important;
  border-color:rgba(117,191,148,.42)!important;box-shadow:none!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .nfq-dossier-classification-strip .nfq-recorded-fact>strong{
@@ -40,15 +40,15 @@
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .nfq-dossier-classification-strip .nfq-recorded-fact[data-response="responsive"]>strong{
  background:transparent!important;
- color:var(--nfq-accent-deep)!important;
+ color:#aff0ca!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .nfq-dossier-classification-strip .nfq-recorded-fact[data-response="non_responsive"]>strong{
  background:transparent!important;
- color:var(--nfq-ink-2)!important;
+ color:#f1c5bd!important;
 }
 .app-frame[data-nfq-theme="midnight"] .variant-page .nfq-dossier-classification-strip .nfq-recorded-fact[data-response="unknown"]>strong{
  background:transparent!important;
- color:var(--nfq-accent-deep)!important;
+ color:#c1d3eb!important;
 }
 @media(max-width:420px){
  .app-frame .variant-page .nfq-dossier-classification-strip{gap:8px 13px}
