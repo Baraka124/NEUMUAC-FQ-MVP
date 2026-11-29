@@ -48,7 +48,8 @@
   display:block!important;width:20px;height:20px;color:var(--nfq-accent-text);
  }
  .app-frame .nfq-header-right{display:flex;align-items:center;flex:0 0 auto;min-width:0;max-width:none;gap:0}
- .app-frame .nfq-theme-switch{display:none!important}
+ .app-frame .nfq-theme-switch,
+ .app-frame .nfq-lang-switch{display:none!important}
  .app-frame .header-environment{
   display:flex;align-items:center;justify-content:flex-end;
   min-width:0;max-width:none!important;overflow:visible!important;
