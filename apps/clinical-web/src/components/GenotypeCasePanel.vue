@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // NFQ-040 — save the current pair as a case and reopen saved cases (signed-in research members).
 import {computed,onMounted,ref,watch} from 'vue';
+import {dateTime,locale,t} from '../i18n';
 import {authController} from '../services/authSession';
 import {researcherRole} from '../services/researchRole';
 import {caseInputProblem,configuredGenotypeCaseClient,GenotypeCaseError,type SavedCaseSummary} from '../services/genotypeCases';
@@ -11,7 +12,7 @@ const member=computed(()=>!!client&&authController?.state.phase==='signed-in'&&r
 const code=ref('');const note=ref('');
 const saving=ref(false);const status=ref('');const error=ref('');
 const cases=ref<SavedCaseSummary[]>([]);const listState=ref<'idle'|'loading'|'ready'|'error'>('idle');
-const problem=computed(()=>caseInputProblem(code.value,note.value));
+const problem=computed(()=>{const p=caseInputProblem(code.value,note.value);if(!p)return null;return p.startsWith('Case code')?t('gc.codeProblem'):t('gc.noteProblem');});
 
 async function load(){
  if(!client||!member.value)return;
@@ -26,41 +27,41 @@ async function save(){
  saving.value=true;error.value='';status.value='';
  try{
   await client.save(props.firstId,props.secondId,code.value,note.value);
-  status.value='Case saved.';code.value='';note.value='';await load();
- }catch(e){error.value=e instanceof GenotypeCaseError?e.message:'The case could not be saved.';}
+  status.value=t('gc.saved');code.value='';note.value='';await load();
+ }catch(e){error.value=e instanceof GenotypeCaseError&&locale.value==='en'?e.message:t('gc.saveFailed');}
  finally{saving.value=false;}
 }
 async function archive(c:SavedCaseSummary){
  if(!client)return;
- if(!window.confirm('Archive case '+(c.caseCode||'#'+c.id)+'? It will no longer appear in your list.'))return;
- try{await client.archive(c.id);await load();}catch(e){error.value=e instanceof GenotypeCaseError?e.message:'The case could not be archived.';}
+ if(!window.confirm(t('gc.archiveConfirm',{name:c.caseCode||'#'+c.id})))return;
+ try{await client.archive(c.id);await load();}catch(e){error.value=e instanceof GenotypeCaseError&&locale.value==='en'?e.message:t('gc.archiveFailed');}
 }
-const fmt=(d:string)=>new Date(d).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+const fmt=(d:string)=>dateTime(d);
 </script>
 
 <template>
  <section v-if="member" class="nfq-gc" aria-labelledby="nfq-gc-title" data-testid="genotype-cases">
-  <h2 id="nfq-gc-title">Saved cases</h2>
+  <h2 id="nfq-gc-title">{{t('gc.title')}}</h2>
   <form v-if="firstId&&secondId" class="nfq-gc-form" @submit.prevent="save">
-   <label>Case code <span>optional · never a name, NHC or ID number</span>
+   <label>{{t('gc.code')}} <span>{{t('gc.codeHint')}}</span>
     <input v-model="code" maxlength="24" pattern="[A-Za-z0-9_-]{1,24}" placeholder="e.g. MDT-2026-014" autocomplete="off"></label>
-   <label class="nfq-gc-note">Note <span>optional · {{note.length}}/500</span>
+   <label class="nfq-gc-note">{{t('gc.note')}} <span>{{t('gc.noteHint',{n:note.length})}}</span>
     <textarea v-model="note" maxlength="500" rows="2"></textarea></label>
-   <button type="submit" :disabled="saving||!!problem">{{saving?'Saving…':'Save this pair as a case'}}</button>
+   <button type="submit" :disabled="saving||!!problem">{{saving?t('gc.saving'):t('gc.save')}}</button>
    <p v-if="problem" class="nfq-gc-error" role="alert">{{problem}}</p>
   </form>
   <p v-if="status" role="status" class="nfq-gc-ok">{{status}}</p>
   <p v-if="error" role="alert" class="nfq-gc-error">{{error}}</p>
-  <p v-if="listState==='loading'" class="nfq-gc-muted" role="status">Loading your cases…</p>
-  <p v-else-if="listState==='error'" class="nfq-gc-muted" role="alert">Your saved cases could not be loaded. <button type="button" @click="load">Retry</button></p>
-  <p v-else-if="listState==='ready'&&!cases.length" class="nfq-gc-muted">No saved cases yet.</p>
+  <p v-if="listState==='loading'" class="nfq-gc-muted" role="status">{{t('gc.loading')}}</p>
+  <p v-else-if="listState==='error'" class="nfq-gc-muted" role="alert">{{t('gc.loadFailed')}} <button type="button" @click="load">{{t('gi.retry')}}</button></p>
+  <p v-else-if="listState==='ready'&&!cases.length" class="nfq-gc-muted">{{t('gc.empty')}}</p>
   <ul v-else-if="cases.length" class="nfq-gc-list">
    <li v-for="c in cases" :key="c.id">
-    <div><strong>{{c.caseCode||'Case #'+c.id}}</strong> · {{c.allele1Name}} / {{c.allele2Name}}<br><small>{{c.label}} · saved {{fmt(c.savedAt)}}</small></div>
+    <div><strong>{{c.caseCode||t('gc.case',{id:c.id})}}</strong> · {{c.allele1Name}} / {{c.allele2Name}}<br><small>{{t(('cat.'+c.category) as never)}} · {{t('gc.savedOn',{when:fmt(c.savedAt)})}}</small></div>
     <div class="nfq-gc-actions">
-     <router-link :to="{path:'/genotype',query:{a:c.allele1Id,b:c.allele2Id}}">Open</router-link>
-     <router-link :to="{path:'/genotype/report',query:{case:c.id}}">MDT report</router-link>
-     <button type="button" @click="archive(c)">Archive</button>
+     <router-link :to="{path:'/genotype',query:{a:c.allele1Id,b:c.allele2Id}}">{{t('gc.open')}}</router-link>
+     <router-link :to="{path:'/genotype/report',query:{case:c.id}}">{{t('gc.report')}}</router-link>
+     <button type="button" @click="archive(c)">{{t('gc.archive')}}</button>
     </div>
    </li>
   </ul>

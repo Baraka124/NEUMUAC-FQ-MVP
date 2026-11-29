@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed,ref,watch,onUnmounted,nextTick} from 'vue';
+import {t} from '../i18n';
 import {useRoute,useRouter,RouterLink} from 'vue-router';
 import {createReadOnlyRepository,readConfigFromEnvironment,variantDisplayName,type RealVariant} from '../services/liveVariants';
 import {authController,authSessionProvider} from '../services/authSession';
@@ -110,7 +111,7 @@ async function restoreSlot(slot:Slot,id:string|null):Promise<void>{
  try{
   const record=await variants.get(id,controller.signal);
   if(controller.signal.aborted||run!==restoreSequence[slot])return;
-  if(!record){error[slot].value='This recorded variant is not accessible.';return;}
+  if(!record){error[slot].value=t('geno.notAccessible');return;}
   chosen[slot].value=record;input[slot].value=variantDisplayName(record);
   void loadCitations(slot,record.id);
  }catch{
@@ -194,28 +195,28 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
 <template>
  <div class="page genotype-page nfq-science-ui">
   <header class="nfq-pair-heading">
-   <h1>Variant comparison</h1>
-   <div class="nfq-pair-heading-actions"><button type="button" data-testid="comparison-copy-link" :disabled="!canShare" @click="copyComparisonLink">Copy comparison link</button><button type="button" data-testid="comparison-download" :disabled="!canExport" @click="downloadResearchComparison">Download .md</button>
-   <ContextHelp label="About variant comparison" title="About this research comparison">
-    <p>Compare the nomenclature and recorded reference links associated with two accessible CFTR variants. Selected variants are research records, not a patient genotype.</p>
-    <p>The genotype interpretation applies the original NeumuacFQ modulator rules (verified against the original on every variant pair) and assumes the two alleles are in trans. It supports clinician and MDT review; it is not a prescription and does not establish allelic phase, homozygosity or pathogenicity.</p>
-    <p>Reference counts describe catalog associations, not independent study quality or clinical certainty.</p>
-    <p>The optional Markdown export requires both complete reference reads and contains recorded source metadata only. It is not a clinical report.</p>
+   <h1>{{t('geno.title')}}</h1>
+   <div class="nfq-pair-heading-actions"><button type="button" data-testid="comparison-copy-link" :disabled="!canShare" @click="copyComparisonLink">{{t('geno.copy')}}</button><button type="button" data-testid="comparison-download" :disabled="!canExport" @click="downloadResearchComparison">{{t('geno.download')}}</button>
+   <ContextHelp :label="t('geno.about')" :title="t('geno.aboutTitle')">
+    <p>{{t('geno.intro')}}</p>
+    <p>{{t('geno.help')}}</p>
+    <p>{{t('geno.refCounts')}}</p>
+    <p>{{t('geno.mdExport')}}</p>
    </ContextHelp></div>
   </header>
-  <nav v-if="returnToVariant" class="nfq-research-trail" aria-label="Research return path"><RouterLink :to="returnToVariant" data-testid="comparison-context-return">← Return to variant dossier</RouterLink><span class="nfq-research-trail-current" aria-current="page">Variant comparison</span></nav>
+  <nav v-if="returnToVariant" class="nfq-research-trail" :aria-label="t('geno.returnPath')"><RouterLink :to="returnToVariant" data-testid="comparison-context-return">{{t('geno.returnDossier')}}</RouterLink><span class="nfq-research-trail-current" aria-current="page">Variant comparison</span></nav>
   <p v-if="shareNotice" role="status" class="nfq-pair-copy-status">{{shareNotice}}</p>
   <p v-if="exportNotice" role="status" class="nfq-pair-copy-status">{{exportNotice}}</p>
   <div class="genotype-comparison">
-   <section v-for="slot in [0,1] as const" :key="slot" class="genotype-locus" :aria-label="'Variant '+(slot+1)">
+   <section v-for="slot in [0,1] as const" :key="slot" class="genotype-locus" :aria-label="t('geno.slot',{n:slot+1})">
     <div class="genotype-topline">
      <span class="section-label">VARIANT {{slot+1}}</span>
-     <button v-if="chosen[slot].value" type="button" @click="clear(slot)">Clear</button>
+     <button v-if="chosen[slot].value" type="button" @click="clear(slot)">{{t('geno.clear')}}</button>
     </div>
-    <label :for="'genotype-search-'+slot">Search variant {{slot+1}}</label>
-    <input :id="'genotype-search-'+slot" v-model="input[slot].value" type="search" autocomplete="off" placeholder="Name, HGVS or alias" @input="changed(slot)"/>
-    <p v-if="pending[slot].value" role="status" class="nfq-pair-status">Retrieving recorded variants…</p>
-    <div v-if="error[slot].value" role="alert" class="nfq-pair-recovery"><span>{{error[slot].value}}</span><button type="button" @click="retrySlot(slot)">Retry</button></div>
+    <label :for="'genotype-search-'+slot">{{t('geno.search',{n:slot+1})}}</label>
+    <input :id="'genotype-search-'+slot" v-model="input[slot].value" type="search" autocomplete="off" :placeholder="t('geno.searchPh')" @input="changed(slot)"/>
+    <p v-if="pending[slot].value" role="status" class="nfq-pair-status">{{t('geno.retrieving')}}</p>
+    <div v-if="error[slot].value" role="alert" class="nfq-pair-recovery"><span>{{error[slot].value}}</span><button type="button" @click="retrySlot(slot)">{{t('gi.retry')}}</button></div>
     <div v-if="results[slot].value.length&&!chosen[slot].value" class="genotype-suggestions">
      <button v-for="item in results[slot].value" :key="item.id" type="button" @click="select(slot,item)">
       <strong>{{variantDisplayName(item)}}</strong><span>{{item.proteinName||item.cdnaName||'Additional notation not recorded'}}</span>
@@ -224,43 +225,43 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
     <template v-if="chosen[slot].value">
      <h2>{{variantDisplayName(chosen[slot].value!)}}</h2>
      <dl class="genotype-fields">
-      <div><dt>Protein</dt><dd>{{chosen[slot].value!.proteinName||'Not recorded'}}</dd></div>
-      <div><dt>cDNA</dt><dd>{{chosen[slot].value!.cdnaName||'Not recorded'}}</dd></div>
-      <div><dt>Aliases</dt><dd>{{chosen[slot].value!.aliases.join(', ')||'Not recorded'}}</dd></div>
+      <div><dt>{{t('geno.protein')}}</dt><dd>{{chosen[slot].value!.proteinName||t('geno.notRecorded')}}</dd></div>
+      <div><dt>cDNA</dt><dd>{{chosen[slot].value!.cdnaName||t('geno.notRecorded')}}</dd></div>
+      <div><dt>{{t('geno.aliases')}}</dt><dd>{{chosen[slot].value!.aliases.join(', ')||t('geno.notRecorded')}}</dd></div>
      </dl>
-     <RouterLink :to="{path:'/variants/'+chosen[slot].value!.id,query:comparisonReturn?{from:comparisonReturn}:{}}">Open variant record →</RouterLink>
+     <RouterLink :to="{path:'/variants/'+chosen[slot].value!.id,query:comparisonReturn?{from:comparisonReturn}:{}}">{{t('geno.openRecord')}}</RouterLink>
      <section class="genotype-references">
       <button type="button" class="disclosure-button" :aria-expanded="showCitations[slot].value" @click="showCitations[slot].value=!showCitations[slot].value">
        <span>Recorded references{{referenceState[slot].value==='loaded'?' · '+citations[slot].value.length:''}}</span>
        <span aria-hidden="true">{{showCitations[slot].value?'−':'+'}}</span>
       </button>
       <div v-if="showCitations[slot].value">
-       <p v-if="referenceState[slot].value==='loading'" role="status">Retrieving references…</p>
-       <p v-else-if="referenceState[slot].value==='error'" role="alert">References could not be retrieved. <button type="button" class="nfq-pair-retry" @click="loadCitations(slot,chosen[slot].value!.id)">Retry</button></p>
-       <p v-else-if="referenceState[slot].value==='unavailable'" role="status">The reference register is not configured.</p>
-       <p v-else-if="referenceState[slot].value==='loaded'&&!citations[slot].value.length">No links are recorded for this variant in the accessible register.</p>
+       <p v-if="referenceState[slot].value==='loading'" role="status">{{t('geno.refLoading')}}</p>
+       <p v-else-if="referenceState[slot].value==='error'" role="alert">{{t('geno.refError')}} <button type="button" class="nfq-pair-retry" @click="loadCitations(slot,chosen[slot].value!.id)">{{t('gi.retry')}}</button></p>
+       <p v-else-if="referenceState[slot].value==='unavailable'" role="status">{{t('geno.refUnconfigured')}}</p>
+       <p v-else-if="referenceState[slot].value==='loaded'&&!citations[slot].value.length">{{t('geno.refNone')}}</p>
        <ul v-else-if="referenceState[slot].value==='loaded'">
         <li v-for="item in citations[slot].value.slice(0,8)" :key="item.id"><a :href="item.url" target="_blank" rel="noopener noreferrer">{{item.title}} ↗</a></li>
        </ul>
        <RouterLink v-if="referenceState[slot].value==='loaded'&&citations[slot].value.length>8" :to="{path:'/evidence',query:{variant:chosen[slot].value!.id,...(comparisonReturn?{from:comparisonReturn}:{})}}">View all {{citations[slot].value.length}} recorded references →</RouterLink>
       </div>
      </section>
-     <RouterLink class="nfq-pair-source-link" :to="{path:'/evidence',query:{variant:chosen[slot].value!.id,...(comparisonReturn?{from:comparisonReturn}:{})}}">Browse recorded evidence ↗</RouterLink>
+     <RouterLink class="nfq-pair-source-link" :to="{path:'/evidence',query:{variant:chosen[slot].value!.id,...(comparisonReturn?{from:comparisonReturn}:{})}}">{{t('geno.browse')}}</RouterLink>
     </template>
    </section>
   </div>
-  <p v-if="sameVariant" role="status" class="nfq-pair-duplicate">Same record selected twice. This does not establish homozygosity.</p>
+  <p v-if="sameVariant" role="status" class="nfq-pair-duplicate">{{t('geno.same')}}</p>
   <div v-if="hasPair" class="nfq-pair-ready" data-testid="pair-results-navigation">
-   <span role="status" aria-live="polite" data-testid="pair-data-readiness">Both variants selected <span class="nfq-pair-ready-sep" aria-hidden="true">·</span> {{pairReadinessText(pairReadiness)}}</span>
-   <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">View therapy comparison</button>
+   <span role="status" aria-live="polite" data-testid="pair-data-readiness">{{t('geno.both')}} <span class="nfq-pair-ready-sep" aria-hidden="true">·</span> {{pairReadinessText(pairReadiness)}}</span>
+   <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">{{t('geno.viewTherapy')}}</button>
   </div>
   <GenotypeInterpretation v-if="chosen[0].value&&chosen[1].value" :first-id="chosen[0].value.id" :second-id="chosen[1].value.id"/>
   <GenotypeCasePanel :first-id="chosen[0].value?.id??null" :second-id="chosen[1].value?.id??null"/>
   <PairModulatorReview v-if="chosen[0].value&&chosen[1].value" :key="chosen[0].value.id+'-'+chosen[1].value.id" :first="chosen[0].value" :second="chosen[1].value" @phase-change="pairReadiness=$event"/>
   <details v-if="chosen[0].value&&chosen[1].value" class="nfq-pair-evidence-intelligence"
     data-testid="pair-research-evidence">
-    <summary>Examine source-level evidence for both selected variants</summary>
-    <p>Two variant records do not establish allelic phase or predict a patient's treatment response.</p>
+    <summary>{{t('geno.examine')}}</summary>
+    <p>{{t('geno.noPhase')}}</p>
     <div class="nfq-pair-evidence-intelligence-content">
      <ResearchEvidenceIntelligence :key="'first-'+chosen[0].value.id"
       :variant-id="chosen[0].value.id" :variant-name="variantDisplayName(chosen[0].value)"/>

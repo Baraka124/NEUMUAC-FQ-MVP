@@ -9,6 +9,7 @@ import {researcherRole} from './services/researchRole';
 import {guestDesignation} from './services/guestDesignation';
 import {resolveWorkspacePersona,workspaceTitle} from './domain/workspacePersona';
 import {readConfigFromEnvironment} from './services/liveVariants';
+import {locale,setLocale,t} from './i18n';
 import {nextResearchTheme,parseResearchTheme,RESEARCH_THEME_STORAGE_KEY,type ResearchTheme} from './domain/researchTheme';
 
 // The visit ledger is owned by this browser tab and the current authenticated identity.
@@ -25,20 +26,16 @@ const router=useRouter();
 const persona=computed(()=>resolveWorkspacePersona(
  authController?.state.phase??'signed-out',researcherRole.phase,researcherRole.role,guestDesignation.phase
 ));
-const accountWorkspaceTitle=computed(()=>workspaceTitle(persona.value));
-const sidebarAccessSummary=computed(()=>({
- administrator:'Administrator workspace',reviewer:'Scientific review access',
- researcher:'Research contributor',guest:'Guest · Public research',
- pending:'Access not assigned',account:'Checking research access',public:'Public research · Read only'
-})[persona.value]);
+const accountWorkspaceTitle=computed(()=>{locale.value;const p=persona.value;return t(('title.'+(p==='pending'?'account':['administrator','reviewer','researcher','guest','account'].includes(p)?p:'public')) as never)||workspaceTitle(p);});
+const sidebarAccessSummary=computed(()=>{locale.value;return t(('persona.'+persona.value) as never);});
 
 function workspaceTarget(path:string){return connectedResearchDestination(path,{path:route.path,fullPath:route.fullPath,query:route.query});}
 function goToShortcut(path:string){closeLauncher();void router.push(workspaceTarget(path));}
 const isHome = computed(() => route.path==='/workspace');
 const activeWorkspaceLabel=computed(()=>{
  if(route.path==='/admin')return accountWorkspaceTitle.value;
- if(route.path.startsWith('/variants/'))return 'Variant dossier';
- return availableSections.find(item=>item.path===route.path)?.name??'Research workspace';
+ if(route.path.startsWith('/variants/'))return t('shell.variantDossier');
+ return availableSections.value.find(item=>item.path===route.path)?.name??t('shell.researchWorkspace');
 });
 const isOuterEntry = computed(() => route.path==='/' || route.path==='/sign-in' || route.path==='/activate' || route.path==='/recover');
 const researchTheme=ref<ResearchTheme>('light');
@@ -53,7 +50,12 @@ const launcherQuery=ref('');
 const launcherInput=ref<HTMLInputElement|null>(null);
 const launcherTrigger=ref<HTMLButtonElement|null>(null);
 const launcherDialog=ref<HTMLElement|null>(null);
-const launcherResults=computed(()=>[...researchWorkspaces,...researchShortcuts.map(item=>item.id==='staff'?{...item,name:accountWorkspaceTitle.value,description:'Account, verified profile and permitted research operations'}:item)].filter(item=>{
+const launcherResults=computed(()=>[
+ ...availableSections.value,
+ ...researchShortcuts.map(item=>item.id==='staff'
+  ?{...item,name:accountWorkspaceTitle.value,description:t('ws.staff.desc')}
+  :{...item,name:t(('ws.'+item.id+'.name') as never),description:t(('ws.'+item.id+'.desc') as never),keywords:[...item.keywords,item.name.toLowerCase()]})
+].filter(item=>{
  const q=launcherQuery.value.trim().toLocaleLowerCase();
  return !q||[item.name,item.description,...item.keywords].some(v=>v.toLocaleLowerCase().includes(q));
 }));
@@ -146,7 +148,8 @@ function toggleSidebar(): void {
   try { window.localStorage.setItem(NAV_STORAGE_KEY, String(manualPreference)); }
   catch { /* Optional UI preference only; private storage may be unavailable. */ }
 }
-const availableSections = researchWorkspaces;
+const availableSections = computed(()=>{locale.value;return researchWorkspaces.map(w=>({...w,name:t(('ws.'+w.id+'.name') as never),description:t(('ws.'+w.id+'.desc') as never),keywords:[...w.keywords,w.name.toLowerCase()]}));});
+function switchLanguage(){setLocale(locale.value==='es'?'en':'es');}
 // A configured endpoint does not mean a successful authenticated connection.
 const sourceConfigured = Boolean(readConfigFromEnvironment());
 watch(() => route.fullPath, () => { mobileMenuOpen.value = false;launcherOpen.value=false; });
@@ -155,21 +158,21 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
 </script>
 
 <template>
-  <div v-if="isOuterEntry" class="nfq-outer-shell"><a class="skip-link" href="#main">Skip to main content</a><RouterView /></div>
+  <div v-if="isOuterEntry" class="nfq-outer-shell"><a class="skip-link" href="#main">{{t('shell.skip')}}</a><RouterView /></div>
   <div v-else class="app-frame" :data-nfq-theme="researchTheme" :class="{ 'sidebar-collapsed': sidebarCollapsed }" @keydown.esc="closeNavigation">
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="skip-link" href="#main">{{t('shell.skip')}}</a>
 
     <aside class="sidebar" aria-label="Application navigation">
       <div class="sidebar-scroll">
       <div class="nfq-sidebar-brand-row">
       <RouterLink class="wordmark" to="/workspace" aria-label="NeumuacFQ overview" title="NeumuacFQ overview">
         <span class="wordmark-icon" aria-hidden="true"><img src="/brand/neumuacfq-icon.png" alt="" @error="($event.target as HTMLImageElement).style.display='none'"/></span>
-        <span v-if="!sidebarCollapsed" class="wordmark-text"><strong>neumuacFQ</strong><small>CFTR variant research</small></span>
+        <span v-if="!sidebarCollapsed" class="wordmark-text"><strong>neumuacFQ</strong><small>{{t('shell.brandTag')}}</small></span>
       </RouterLink>
       <button class="sidebar-toggle" type="button" aria-controls="primary-workspace-nav"
         :aria-expanded="!sidebarCollapsed"
-        :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-        :title="sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'"
+        :aria-label="sidebarCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')"
+        :title="sidebarCollapsed ? t('shell.expandNav') : t('shell.collapseNav')"
         @click="toggleSidebar">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -179,7 +182,7 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
       </button>
       </div>
 
-      <div v-if="!sidebarCollapsed" class="sidebar-caption">RESEARCH WORKSPACES</div>
+      <div v-if="!sidebarCollapsed" class="sidebar-caption">{{t('shell.workspaces')}}</div>
       <nav id="primary-workspace-nav" class="workspace-nav" aria-label="Workspaces">
         <RouterLink v-for="section in availableSections" :key="section.path" :to="workspaceTarget(section.path)"
           :aria-current="(route.path===section.path || (section.path==='/variants' && route.path.startsWith('/variants/')))?'page':undefined"
@@ -232,20 +235,20 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
       <header class="institution-header">
         <div class="header-location">
           <button class="mobile-menu-button" type="button" aria-controls="mobile-workspace-nav"
-            aria-label="Workspaces"
+            :aria-label="t('shell.menu')"
             :aria-expanded="mobileMenuOpen" @click="mobileMenuOpen = !mobileMenuOpen">
             <svg class="hamburger" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path v-if="mobileMenuOpen" d="m5 5 14 14M19 5 5 19"/><path v-else d="M4 7h16M4 12h16M4 17h16"/></svg>
-            <span>{{ mobileMenuOpen ? 'Close menu' : 'Workspaces' }}</span>
+            <span>{{ mobileMenuOpen ? t('shell.closeMenu') : t('shell.menu') }}</span>
           </button>
-          <RouterLink class="header-path header-overview-link" to="/workspace" aria-label="Research overview">Research</RouterLink>
+          <RouterLink class="header-path header-overview-link" to="/workspace" :aria-label="t('shell.researchOverview')">{{t('shell.research')}}</RouterLink>
           <span class="nfq-editorial-crumb-divider" aria-hidden="true">/</span>
           <span class="nfq-editorial-crumb-current" aria-current="page">{{activeWorkspaceLabel}}</span>
         </div>
         <RouterLink class="nfq-phone-wordmark" to="/workspace" aria-label="neumuacFQ research overview"><strong>neumuac<span>FQ</span></strong></RouterLink>
-        <button type="button" class="workspace-launcher-trigger" ref="launcherTrigger" :aria-expanded="launcherOpen" aria-haspopup="dialog" @click="openLauncher" aria-label="Open workspace switcher"><svg class="nfq-phone-launcher-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Switch workspace</span><kbd>Ctrl K</kbd></button>
+        <button type="button" class="workspace-launcher-trigger" ref="launcherTrigger" :aria-expanded="launcherOpen" aria-haspopup="dialog" @click="openLauncher" :aria-label="t('shell.openSwitcher')"><svg class="nfq-phone-launcher-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>{{t('shell.switchWs')}}</span><kbd>Ctrl K</kbd></button>
         <div class="nfq-header-right">
           <button type="button" class="nfq-theme-switch" data-testid="nfq-research-theme-switch"
-            :aria-label="researchTheme==='light'?'Switch to midnight theme':'Switch to light theme'"
+            :aria-label="researchTheme==='light'?t('shell.toMidnight'):t('shell.toLight')"
             :title="researchTheme==='light'?'Switch to midnight scientific workspace':'Switch to light scientific workspace'"
             :aria-pressed="researchTheme==='midnight'" @click="switchResearchTheme">
             <svg v-if="researchTheme==='light'" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -254,47 +257,49 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
             <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>
             </svg>
-            <span class="nfq-theme-switch-label">{{researchTheme==='light'?'Midnight':'Daylight'}}</span>
+            <span class="nfq-theme-switch-label">{{researchTheme==='light'?t('shell.midnight'):t('shell.daylight')}}</span>
           </button>
+        <button type="button" class="nfq-lang-switch" data-testid="nfq-language-switch" :lang="locale==='es'?'en':'es'" :aria-label="t('lang.switchLabel')" :title="t('lang.switchLabel')" @click="switchLanguage"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="nfq-theme-switch-label">{{t('lang.switch')}}</span></button>
         <div class="header-environment" :class="{ 'preview-environment': !sourceConfigured }" role="status">
           <span class="environment-dot" aria-hidden="true"></span>
-          <template v-if="!sourceConfigured"><span>Live variant source · configuration pending</span></template>
+          <template v-if="!sourceConfigured"><span>{{t('shell.sourcePending')}}</span></template>
           <template v-else-if="authController?.state.phase==='signed-in'">
-           <RouterLink class="nfq-header-profile-link" :to="workspaceTarget('/admin')" aria-label="Open my research profile">
+           <RouterLink class="nfq-header-profile-link" :to="workspaceTarget('/admin')" :aria-label="t('shell.openProfile')">
             <span class="nfq-header-profile-mark" aria-hidden="true">FQ</span>
-            <span class="nfq-header-profile-copy"><strong>My profile</strong><small>{{sidebarAccessSummary}}</small></span>
+            <span class="nfq-header-profile-copy"><strong>{{t('shell.myProfile')}}</strong><small>{{sidebarAccessSummary}}</small></span>
            </RouterLink>
-           <button type="button" class="nfq-header-signout" aria-label="Sign out" @click="authController.signOut()"><svg class="nfq-phone-signout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M13 8l4 4-4 4M8 12h9"/></svg><span class="nfq-signout-copy">Sign out</span></button>
+           <button type="button" class="nfq-header-signout" :aria-label="t('shell.signOut')" @click="authController.signOut()"><svg class="nfq-phone-signout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M13 8l4 4-4 4M8 12h9"/></svg><span class="nfq-signout-copy">Sign out</span></button>
           </template>
-          <RouterLink v-else-if="authController" to="/sign-in">Sign in</RouterLink>
-          <span v-else>Public research access</span>
+          <RouterLink v-else-if="authController" to="/sign-in">{{t('shell.signIn')}}</RouterLink>
+          <span v-else>{{t('shell.publicAccess')}}</span>
         </div>
         </div>
       </header>
 
-      <button v-if="mobileMenuOpen" type="button" class="mobile-nav-backdrop" tabindex="-1" aria-label="Close workspace navigation" @click="closeNavigation"></button>
-      <nav v-if="mobileMenuOpen" id="mobile-workspace-nav" class="mobile-nav" aria-label="Mobile workspaces">
-        <div class="mobile-nav-heading">Research workspaces <button type="button" aria-label="Close menu" @click="closeNavigation">×</button></div>
+      <button v-if="mobileMenuOpen" type="button" class="mobile-nav-backdrop" tabindex="-1" :aria-label="t('shell.closeNav')" @click="closeNavigation"></button>
+      <nav v-if="mobileMenuOpen" id="mobile-workspace-nav" class="mobile-nav" :aria-label="t('shell.mobileWorkspaces')">
+        <div class="mobile-nav-heading">{{t('shell.researchWorkspaces')}} <button type="button" :aria-label="t('shell.closeMenu')" @click="closeNavigation">×</button></div>
         <RouterLink v-for="section in availableSections" :key="section.path" :to="workspaceTarget(section.path)" @click="closeNavigation">
           {{ section.name }}
         </RouterLink>
         <RouterLink class="mobile-admin-link" :to="workspaceTarget('/admin')" @click="closeNavigation">{{accountWorkspaceTitle}}</RouterLink>
         <div class="nfq-mobile-theme-row">
-          <span>Research appearance</span>
+          <span>{{t('shell.appearance')}}</span>
           <button type="button" class="nfq-mobile-theme-switch"
-            :aria-label="researchTheme==='light'?'Switch to midnight theme':'Switch to light theme'"
+            :aria-label="researchTheme==='light'?t('shell.toMidnight'):t('shell.toLight')"
             :aria-pressed="researchTheme==='midnight'" @click="switchResearchTheme">
-            {{researchTheme==='light'?'Midnight':'Daylight'}}
+            {{researchTheme==='light'?t('shell.midnight'):t('shell.daylight')}}
           </button>
         </div>
+        <div class="nfq-mobile-theme-row"><span>{{t('shell.language')}}</span><button type="button" class="nfq-mobile-theme-switch" @click="switchLanguage">{{t('lang.switch')}}</button></div>
       </nav>
 
       <div v-if="launcherOpen" class="launcher-backdrop" @click.self="closeLauncher">
-        <section role="dialog" aria-modal="true" aria-label="Research workspace switcher" class="workspace-launcher" ref="launcherDialog" @keydown="launcherKeyboard" @keydown.esc.stop="closeLauncher">
-          <div class="launcher-search"><input ref="launcherInput" v-model="launcherQuery" type="search" aria-label="Find a research workspace" aria-description="Type a workspace name or a CFTR identifier to search the recorded variant source" placeholder="Find a workspace or CFTR identifier" @keydown.enter.prevent="activateLauncherPrimary"/><button type="button" aria-label="Close workspace switcher" @click="closeLauncher">×</button></div>
-          <p class="launcher-heading">WORKSPACES & RESEARCH SHORTCUTS</p>
+        <section role="dialog" aria-modal="true" :aria-label="t('shell.switcher')" class="workspace-launcher" ref="launcherDialog" @keydown="launcherKeyboard" @keydown.esc.stop="closeLauncher">
+          <div class="launcher-search"><input ref="launcherInput" v-model="launcherQuery" type="search" :aria-label="t('shell.findWorkspace')" aria-description="Type a workspace name or a CFTR identifier to search the recorded variant source" :placeholder="t('shell.findPh')" @keydown.enter.prevent="activateLauncherPrimary"/><button type="button" aria-label="Close workspace switcher" @click="closeLauncher">×</button></div>
+          <p class="launcher-heading">{{t('shell.shortcuts')}}</p>
           <div class="launcher-options"><button v-for="item in launcherResults" :key="item.id" type="button" @click="goToShortcut(item.path)"><strong>{{item.name}}</strong><span>{{item.description}}</span></button><button v-if="!launcherResults.length&&launcherVariantQuery" type="button" class="nfq-launcher-variant-query" :aria-label="'Search recorded CFTR variants for '+launcherVariantQuery" @click="searchLauncherVariants"><strong>Search recorded variants</strong><span>Search the recorded source for “{{launcherVariantQuery}}”</span></button><p v-if="!launcherResults.length&&!launcherVariantQuery" role="status">No matching research workspace.</p></div>
-          <p class="launcher-footnote">Only currently available workspaces are listed. Editing and review tools remain subject to separate authorization.</p>
+          <p class="launcher-footnote">{{t('shell.launcherFoot')}}</p>
         </section>
       </div>
       <main id="main" tabindex="-1" :class="{'home-main':isHome}">
@@ -308,8 +313,8 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
         <RouterView />
       </main>
       <footer class="page-footer">
-        <span>neumuacFQ · CFTR research</span>
-        <span>{{ sourceConfigured ? 'Research information · not clinically validated' : 'Research access · source configuration pending' }}</span>
+        <span>{{t('shell.footerBrand')}}</span>
+        <span>{{ sourceConfigured ? t('shell.footerLive') : t('shell.footerPending') }}</span>
       </footer>
     </div>
   </div>

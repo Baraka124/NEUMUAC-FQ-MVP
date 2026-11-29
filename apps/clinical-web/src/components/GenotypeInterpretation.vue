@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {computed,onUnmounted,ref,watch} from 'vue';
+import {dateTime,locale,t} from '../i18n';
+import type {MessageKey} from '../i18n/messages';
 import {authSessionProvider} from '../services/authSession';
 import {configuredGenotypeInterpretationClient,GenotypeInterpretationError,type GenotypeVerdict,type InterpretedAllele} from '../services/genotypeInterpretation';
 
@@ -22,7 +24,7 @@ async function load(){
   verdict.value=v;state.value='ready';emit('verdict',v);
  }catch(error){
   if(signal.aborted)return;
-  message.value=error instanceof GenotypeInterpretationError?error.message:'The interpretation could not be computed.';
+  message.value=error instanceof GenotypeInterpretationError&&locale.value==='en'?error.message:t('gi.failed');
   state.value='error';
  }
 }
@@ -33,64 +35,65 @@ const CLASS_TOKEN:Record<string,string>={I:'i',II:'ii',III:'iii',IV:'iv',V:'v',V
 const classKey=(a:InterpretedAllele)=>CLASS_TOKEN[a.functionalClass]??'';
 const name=(a:InterpretedAllele)=>a.legacyName||a.proteinName||'Variant '+a.id;
 const tone=computed(()=>({eti_candidate:'success',eti_confirm:'warning',alyftrek_only:'accent',alternative:'accent',none:'danger'} as const)[verdict.value?.category??'none']);
-const words=(s:string)=>s?s.replace(/_/g,' '):'not recorded';
+const words=(s:string,kind:'pred'|'tier')=>{if(!s)return t('gi.notRecorded');const k=(kind+'.'+s) as MessageKey;const v=t(k);return v===k?s.replace(/_/g,' '):v;};
+const verdictLabel=computed(()=>verdict.value?t(('cat.'+verdict.value.category) as MessageKey):'');
 const dominant=computed(()=>verdict.value?verdict.value.alleles[verdict.value.dominantAllele-1]:null);
 const responsive=computed(()=>verdict.value&&verdict.value.responsiveAllele?verdict.value.alleles[verdict.value.responsiveAllele-1]:null);
 const cautions=computed(()=>{
  const v=verdict.value;if(!v)return [] as string[];
  const out:string[]=[];
- if(v.flags.eligibilityUncertain)out.push('ETI response is unknown for '+(v.flags.eti1Unknown&&v.flags.eti2Unknown?'both alleles':v.flags.eti1Unknown?name(v.alleles[0]):name(v.alleles[1]))+'. Confirm ETI status before relying on this result.');
- if(v.flags.hasExceptionalClassI)out.push('An exceptional Class I variant is present: it may respond despite the usual Class I exclusion. Clinician review required.');
- if(v.flags.alyftrekExpansionMutation)out.push('Alyftrek matches while one allele is recorded as ETI non-responsive (label-expansion case; less real-world data).');
- if(v.flags.etiMismatch)out.push('The two alleles have different recorded ETI predictions; the responsive allele drives the treatment message.');
- if(v.regimens.some(r=>r.eligible&&r.requiresMdtConfirmation))out.push('MDT confirmation is required for: '+v.regimens.filter(r=>r.eligible&&r.requiresMdtConfirmation).map(r=>r.name).join(', ')+'.');
+ if(v.flags.eligibilityUncertain)out.push(t('gi.cUncertain',{who:v.flags.eti1Unknown&&v.flags.eti2Unknown?t('gi.both'):v.flags.eti1Unknown?name(v.alleles[0]):name(v.alleles[1])}));
+ if(v.flags.hasExceptionalClassI)out.push(t('gi.cExceptional'));
+ if(v.flags.alyftrekExpansionMutation)out.push(t('gi.cExpansion'));
+ if(v.flags.etiMismatch)out.push(t('gi.cMismatch'));
+ if(v.regimens.some(r=>r.eligible&&r.requiresMdtConfirmation))out.push(t('gi.cMdt',{list:v.regimens.filter(r=>r.eligible&&r.requiresMdtConfirmation).map(r=>r.name).join(', ')}));
  return out;
 });
-const computedAt=computed(()=>verdict.value?new Date(verdict.value.computedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'');
+const computedAt=computed(()=>verdict.value?dateTime(verdict.value.computedAt):'');
 </script>
 
 <template>
  <section class="nfq-gi" aria-labelledby="nfq-gi-title" data-testid="genotype-interpretation">
   <header class="nfq-gi-head">
-   <h2 id="nfq-gi-title">Genotype interpretation</h2>
-   <span v-if="verdict" class="nfq-gi-version" title="Rules of the original NeumuacFQ, verified against it on every variant pair">Original rules · {{verdict.ruleVersion}}</span>
+   <h2 id="nfq-gi-title">{{t('gi.title')}}</h2>
+   <span v-if="verdict" class="nfq-gi-version" :title="t('gi.versionTitle')">{{t('gi.version',{v:verdict.ruleVersion})}}</span>
   </header>
-  <p v-if="state==='loading'" role="status" class="nfq-gi-muted">Computing interpretation…</p>
-  <p v-else-if="state==='unavailable'" role="status" class="nfq-gi-muted">The interpretation service is not configured in this build.</p>
-  <div v-else-if="state==='error'" role="alert" class="nfq-gi-muted">{{message}} <button type="button" class="nfq-gi-retry" @click="load">Retry</button></div>
+  <p v-if="state==='loading'" role="status" class="nfq-gi-muted">{{t('gi.loading')}}</p>
+  <p v-else-if="state==='unavailable'" role="status" class="nfq-gi-muted">{{t('gi.unconfigured')}}</p>
+  <div v-else-if="state==='error'" role="alert" class="nfq-gi-muted">{{message}} <button type="button" class="nfq-gi-retry" @click="load">{{t('gi.retry')}}</button></div>
   <template v-else-if="verdict">
-   <p class="nfq-gi-verdict" :data-tone="tone" data-testid="genotype-verdict-label">{{verdict.label}}</p>
+   <p class="nfq-gi-verdict" :data-tone="tone" data-testid="genotype-verdict-label">{{verdictLabel}}</p>
    <div class="nfq-gi-alleles">
     <div v-for="(a,i) in verdict.alleles" :key="i" class="nfq-gi-allele">
-     <span class="nfq-gi-slot">Allele {{i+1}}</span>
+     <span class="nfq-gi-slot">{{t('gi.allele',{n:i+1})}}</span>
      <strong>{{name(a)}}</strong>
-     <span class="nfq-gi-class" :data-class="classKey(a)">{{a.functionalClass?'Class '+a.functionalClass:'Class not recorded'}}<template v-if="a.classSubtype&&a.classSubtype!=='standard'&&a.classSubtype!=='true'"> · {{a.classSubtype}}</template></span>
+     <span class="nfq-gi-class" :data-class="classKey(a)">{{a.functionalClass?t('gi.class',{c:a.functionalClass}):t('gi.classMissing')}}<template v-if="a.classSubtype&&a.classSubtype!=='standard'&&a.classSubtype!=='true'"> · {{a.classSubtype}}</template></span>
      <dl>
-      <div><dt>ETI</dt><dd>{{words(a.etiPrediction)}}<span v-if="a.etiEvidenceTier"> · {{words(a.etiEvidenceTier)}}</span><span v-if="a.onOriginalEtiLabelList"> · on original label list</span></dd></div>
-      <div><dt>Alyftrek</dt><dd>{{words(a.alyftrekPrediction)}}<span v-if="a.alyftrekEvidenceTier"> · {{words(a.alyftrekEvidenceTier)}}</span></dd></div>
+      <div><dt>ETI</dt><dd>{{words(a.etiPrediction,'pred')}}<span v-if="a.etiEvidenceTier"> · {{words(a.etiEvidenceTier,'tier')}}</span><span v-if="a.onOriginalEtiLabelList"> · {{t('gi.onLabel')}}</span></dd></div>
+      <div><dt>Alyftrek</dt><dd>{{words(a.alyftrekPrediction,'pred')}}<span v-if="a.alyftrekEvidenceTier"> · {{words(a.alyftrekEvidenceTier,'tier')}}</span></dd></div>
      </dl>
     </div>
    </div>
    <table class="nfq-gi-table">
-    <caption>Modulator rule matches for this pair</caption>
-    <thead><tr><th scope="col">Regimen</th><th scope="col">Rule match</th><th scope="col">MDT confirmation</th></tr></thead>
+    <caption>{{t('gi.matches')}}</caption>
+    <thead><tr><th scope="col">{{t('gi.regimen')}}</th><th scope="col">{{t('gi.ruleMatch')}}</th><th scope="col">{{t('gi.mdt')}}</th></tr></thead>
     <tbody>
      <tr v-for="r in verdict.regimens" :key="r.name" :data-eligible="r.eligible">
       <th scope="row">{{r.name}}</th>
-      <td>{{r.eligible?'Matches':'No match'}}</td>
-      <td>{{r.eligible?(r.requiresMdtConfirmation?'Required':'Not required'):'—'}}</td>
+      <td>{{r.eligible?t('gi.match'):t('gi.noMatch')}}</td>
+      <td>{{r.eligible?(r.requiresMdtConfirmation?t('gi.required'):t('gi.notRequired')):'—'}}</td>
      </tr>
     </tbody>
    </table>
    <dl class="nfq-gi-facts">
-    <div><dt>Phenotype-dominant allele</dt><dd>{{dominant?name(dominant)+(dominant.functionalClass?' (Class '+dominant.functionalClass+')':''):'—'}}</dd></div>
-    <div><dt>Treatment-relevant allele</dt><dd>{{responsive?name(responsive)+' (ETI responsive)':'Neither allele is recorded as ETI responsive'}}</dd></div>
+    <div><dt>{{t('gi.dominant')}}</dt><dd>{{dominant?name(dominant)+(dominant.functionalClass?' ('+t('gi.class',{c:dominant.functionalClass})+')':''):'—'}}</dd></div>
+    <div><dt>{{t('gi.responsive')}}</dt><dd>{{responsive?name(responsive)+' ('+t('gi.etiResponsive')+')':t('gi.noneResponsive')}}</dd></div>
    </dl>
    <ul v-if="cautions.length" class="nfq-gi-cautions">
     <li v-for="c in cautions" :key="c">{{c}}</li>
    </ul>
-   <p class="nfq-gi-report"><router-link :to="{path:'/genotype/report',query:{a:firstId,b:secondId}}" data-testid="genotype-report-link">Open printable MDT report</router-link></p>
-   <p class="nfq-gi-notice">{{verdict.notice}} Alleles are assumed to be in trans (on different chromosomes). Computed {{computedAt}}.</p>
+   <p class="nfq-gi-report"><router-link :to="{path:'/genotype/report',query:{a:firstId,b:secondId}}" data-testid="genotype-report-link">{{t('gi.report')}}</router-link></p>
+   <p class="nfq-gi-notice">{{t('gi.notice')}} {{t('gi.trans')}} {{t('gi.computed',{when:computedAt})}}</p>
   </template>
  </section>
 </template>

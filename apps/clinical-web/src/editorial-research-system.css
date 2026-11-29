@@ -159,7 +159,8 @@
  color:var(--ed-ink);letter-spacing:-.01em;
 }
 .app-frame .workspace-launcher-trigger,
-.app-frame .nfq-theme-switch{
+.app-frame .nfq-theme-switch,
+.app-frame .nfq-lang-switch{
  border:1px solid var(--ed-line-strong)!important;
  border-radius:5px!important;min-height:34px!important;height:34px!important;
  padding:5px 10px!important;
@@ -167,7 +168,8 @@
  color:var(--ed-secondary)!important;font-size:11px!important;font-weight:540!important;
 }
 .app-frame .workspace-launcher-trigger:hover,
-.app-frame .nfq-theme-switch:hover{
+.app-frame .nfq-theme-switch:hover,
+.app-frame .nfq-lang-switch:hover{
  background:var(--ed-hover)!important;border-color:var(--nfq-line-strong)!important;color:var(--ed-accent)!important;
 }
 .app-frame .workspace-launcher-trigger kbd{
