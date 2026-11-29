@@ -9,7 +9,9 @@ const rows:Row[]=(snapshot.records as unknown[][]).map(r=>({id:r[0],legacy_name:
 // F508del carries the values the live database holds (CFTR2 Jan 2026 release, ClinVar VCV000007105).
 Object.assign(rows.find(r=>r.id===18)??{},{cftr_class:'II',eti_prediction:'responsive',alyftrek_prediction:'responsive',
  final_determination:'CF-causing',cftr2_release:'2026-01-30',clinvar_id:'VCV000007105',clinvar_significance:'Pathogenic',clinvar_stars:4,
- clinvar_provenance:{variation_id:7105,review_status:'practice guideline',last_evaluated:'2004-03-03',source:'NCBI ClinVar E-utilities'}});
+ clinvar_provenance:{variation_id:7105,review_status:'practice guideline',last_evaluated:'2004-03-03',source:'NCBI ClinVar E-utilities'},
+ cftr2_provenance:{status:'matches_official',release:'2026-01-30'}});
+Object.assign(rows.find(r=>r.id===9)??{},{final_determination:'CF-causing',cftr2_provenance:{status:'not_in_cftr2'}});
 
 /** Deterministic stand-in for PostgREST: the variants table is served from the snapshot, everything else is empty. */
 async function api(route:Route){

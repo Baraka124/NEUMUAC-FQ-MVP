@@ -67,7 +67,7 @@ const sets=computed(()=>result.value?[
      </article>
      <article class="nfq-sc-check" data-testid="sc-cftr2">
       <h4>Disease liability · CFTR2</h4>
-      <p class="nfq-sc-verdict">{{cftr2Determination&&cftr2Determination!=='No interpretation available'?cftr2Determination:'Not interpreted by CFTR2'}}
+      <p class="nfq-sc-verdict">{{cftr2Determination&&cftr2Determination!=='No interpretation available'?cftr2Determination:cftr2Release?'Not interpreted by CFTR2':'Not listed in CFTR2'}}
        <span v-if="cftr2Release" class="nfq-sc-muted">· release {{shortDate(cftr2Release)}}</span></p>
       <p class="nfq-sc-detail">CFTR2 asks each visitor to accept its usage agreement, so its record opens on the CFTR2 site.</p>
       <a :href="cftr2Url" target="_blank" rel="noopener noreferrer">Open in CFTR2</a>

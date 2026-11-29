@@ -33,3 +33,12 @@ describe('dossier decodes CFTR2 and ClinVar provenance',()=>{
   expect(bad).toMatchObject({cftr2Release:null,clinvarStars:null,clinvarVariationId:null});
  });
 });
+
+describe('CFTR2 provenance',()=>{
+ it('decodes the official-list check',()=>{
+  expect(decodeScientificDossier({id:18,cftr2_provenance:{status:'matches_official',verified_at:'2026-11-29T22:00:00Z'}}))
+   .toMatchObject({cftr2Status:'matches_official',cftr2VerifiedAt:'2026-11-29T22:00:00Z'});
+  expect(decodeScientificDossier({id:2449,cftr2_provenance:{status:'not_in_cftr2'}}).cftr2Status).toBe('not_in_cftr2');
+  expect(decodeScientificDossier({id:1,cftr2_provenance:{status:'trusted'}}).cftr2Status).toBeNull();
+ });
+});

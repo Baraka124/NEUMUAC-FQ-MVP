@@ -685,7 +685,7 @@ function select(id:string):void{
         <template #actions>
          <VariantSourceCheck v-if="!selectedFromSearch" :key="'verify-'+selected.id" :variant-name="variantDisplayName(selected)"
           :variant="{legacyName:selected.legacyName??null,proteinName:selected.proteinName??null,cdnaName:selected.cdnaName??null,aliases:selected.aliases,clinvarVariationId:dossier?.clinvarVariationId??null}"
-          :cftr2-determination="dossier?.recordedDetermination??null" :cftr2-release="dossier?.cftr2Release??null"/>
+          :cftr2-determination="dossier?.cftr2Status==='not_in_cftr2'?null:dossier?.recordedDetermination??null" :cftr2-release="dossier?.cftr2Release??null"/>
         </template>
        </VariantVerdict>
         <div id="nfq-variant-curation" tabindex="-1">
