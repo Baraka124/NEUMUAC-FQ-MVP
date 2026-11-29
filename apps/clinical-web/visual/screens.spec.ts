@@ -25,7 +25,7 @@ async function api(route:Route){
 }
 
 const screens:[string,string][]=[
- ['entry','/'],['overview','/workspace'],['variants','/variants'],['dossier','/variants/9'],['genotype','/genotype'],['genotype-pair','/genotype?a=18&b=19'],
+ ['entry','/'],['overview','/workspace'],['variants','/variants'],['dossier','/variants/9'],['genotype','/genotype'],['genotype-pair','/genotype?a=18&b=19'],['genotype-report','/genotype/report?a=18&b=19'],
  ['helios','/helios'],['evidence','/evidence'],['coverage','/intelligence'],['reports','/reports'],
  ['governance','/governance'],['geography','/geography'],['sign-in','/sign-in']
 ];

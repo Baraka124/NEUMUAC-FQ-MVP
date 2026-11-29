@@ -89,6 +89,7 @@ const computedAt=computed(()=>verdict.value?new Date(verdict.value.computedAt).t
    <ul v-if="cautions.length" class="nfq-gi-cautions">
     <li v-for="c in cautions" :key="c">{{c}}</li>
    </ul>
+   <p class="nfq-gi-report"><router-link :to="{path:'/genotype/report',query:{a:firstId,b:secondId}}" data-testid="genotype-report-link">Open printable MDT report</router-link></p>
    <p class="nfq-gi-notice">{{verdict.notice}} Alleles are assumed to be in trans (on different chromosomes). Computed {{computedAt}}.</p>
   </template>
  </section>
@@ -131,6 +132,7 @@ const computedAt=computed(()=>verdict.value?new Date(verdict.value.computedAt).t
 .nfq-gi-table tr[data-eligible="false"]{color:var(--nfq-ink-3)}
 .nfq-gi-cautions{margin:8px 0;padding-left:18px;font-size:13px;color:var(--nfq-warning)}
 .nfq-gi-cautions li{margin:3px 0}
+.nfq-gi-report{margin:12px 0 0;font-size:14px}.nfq-gi-report a{color:var(--nfq-accent-text);font-weight:600}
 .nfq-gi-notice{font-size:12px;color:var(--nfq-ink-3);margin:10px 0 0}
 @media(max-width:560px){.nfq-gi{padding:14px}.nfq-gi-facts div{flex-direction:column;gap:0}.nfq-gi-facts dt{min-width:0}}
 </style>
