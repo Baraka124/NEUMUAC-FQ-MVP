@@ -10,3 +10,9 @@ Files `verdict.js`, `modmap.js`, `eti_authority.js`, `iva.js` are extracted verb
 Result: both sides `0d2840833d955689a4a3669c303066fe` over 4,624 pairs → identical on all 2,172×2,172 pairs.
 
 Re-run after any change to variant class, ETI/Alyftrek fields, the label lists or the function.
+
+## Re-run after the FDA Table 6 ETI verification (29 Nov 2026, later)
+
+Data changed (464 ETI updates, 7 class corrections), giving 74 distinct feature vectors.
+`reps-20261129b.json` (array form) → 74×74 = 5,476 pairs; server and original JavaScript both
+`85b952fb010f9469ad26947d292db919`. Name-rule predicates unchanged (names were not edited).
