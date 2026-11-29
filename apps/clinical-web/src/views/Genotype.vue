@@ -11,6 +11,7 @@ import {safeResearchReturnPath,workspaceJourneyPath} from '../domain/researchJou
 import ContextHelp from '../components/ContextHelp.vue';
 import PairModulatorReview from '../components/PairModulatorReview.vue';
 import GenotypeInterpretation from '../components/GenotypeInterpretation.vue';
+import GenotypeCasePanel from '../components/GenotypeCasePanel.vue';
 import ResearchEvidenceIntelligence from '../components/ResearchEvidenceIntelligence.vue';
 import DrugReferencePanel from '../components/DrugReferencePanel.vue';
 import {portableComparisonLink} from '../domain/portableComparisonLink';
@@ -254,6 +255,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
    <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">View therapy comparison</button>
   </div>
   <GenotypeInterpretation v-if="chosen[0].value&&chosen[1].value" :first-id="chosen[0].value.id" :second-id="chosen[1].value.id"/>
+  <GenotypeCasePanel :first-id="chosen[0].value?.id??null" :second-id="chosen[1].value?.id??null"/>
   <PairModulatorReview v-if="chosen[0].value&&chosen[1].value" :key="chosen[0].value.id+'-'+chosen[1].value.id" :first="chosen[0].value" :second="chosen[1].value" @phase-change="pairReadiness=$event"/>
   <details v-if="chosen[0].value&&chosen[1].value" class="nfq-pair-evidence-intelligence"
     data-testid="pair-research-evidence">
