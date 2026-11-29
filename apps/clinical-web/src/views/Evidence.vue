@@ -17,6 +17,7 @@ import ApprovedResearchDataset from '../components/ApprovedResearchDataset.vue';
 import {portableEvidenceLink} from '../domain/portableEvidenceLink';
 import EvidenceGradePanel from '../components/EvidenceGradePanel.vue';
 import {GRADE_LABEL,DESIGN_LABEL} from '../domain/evidenceGrade';
+import {REVIEW_LABEL,VERIFICATION_LABEL} from '../domain/evidenceReview';
 const route=useRoute();
 const focusId=computed(()=>typeof route.query.variant==='string'&&/^[1-9]\d{0,17}$/.test(route.query.variant)?route.query.variant:null);
 // Explicit but invalid variant scopes must never silently broaden to all evidence.
@@ -230,8 +231,8 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
   </details>
   <section v-if="rows.length" class="evidence-register" aria-label="Recorded citations">
    <article v-for="item in rows" :key="item.id" class="evidence-row" :aria-labelledby="'nfq-evidence-title-'+item.id">
-    <div class="evidence-row-meta"><span class="nfq-evidence-recorded-meta">{{referenceMetadata(item).join(" · ")}}</span><span v-if="item.classification" class="nfq-evidence-grade" :data-grade="item.classification.grade" :title="DESIGN_LABEL[item.classification.design]" data-testid="evidence-grade-chip">{{GRADE_LABEL[item.classification.grade]}}</span></div>
-    <h2 :id="'nfq-evidence-title-'+item.id"><button type="button" class="evidence-row-disclosure" :aria-expanded="expandedRows.includes(item.id)" :aria-controls="'evidence-details-'+item.id" @click="toggleRow(item.id)"><span>{{item.title}}</span><span aria-hidden="true">{{expandedRows.includes(item.id)?'−':'+'}}</span></button></h2>
+    <div class="evidence-row-meta"><span class="nfq-evidence-recorded-meta">{{referenceMetadata(item).join(" · ")}}</span><span v-if="item.classification" class="nfq-evidence-grade" :data-grade="item.classification.grade" :title="DESIGN_LABEL[item.classification.design]" data-testid="evidence-grade-chip">{{GRADE_LABEL[item.classification.grade]}}</span><span v-if="item.reviewState" class="nfq-evidence-review" :data-review="item.reviewState.review" :title="VERIFICATION_LABEL[item.reviewState.verification]" data-testid="evidence-review-chip">{{REVIEW_LABEL[item.reviewState.review]}}</span></div>
+    <h2 :id="'nfq-evidence-title-'+item.id"><button type="button" class="evidence-row-disclosure" :aria-expanded="expandedRows.includes(item.id)" :aria-controls="'evidence-details-'+item.id" @click="toggleRow(item.id)"><span>{{/^PubMed article \d+$/.test(item.title)&&item.reviewState?.indexedTitle?item.reviewState.indexedTitle:item.title}}</span><span aria-hidden="true">{{expandedRows.includes(item.id)?'−':'+'}}</span></button></h2>
     <div v-if="expandedRows.includes(item.id)" :id="'evidence-details-'+item.id" class="evidence-row-foot">
      <section v-if="curationFor(item.id).length" class="nfq-reference-curation" aria-label="Recorded source curation observations">
       <h3>Source review observations</h3>
@@ -298,6 +299,11 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
        <a :href="pubmedCheck.metadata.sourceUrl" target="_blank" rel="noopener noreferrer">Open PubMed record ↗</a>
       </div>
      </section>
+     <p v-if="item.reviewState" class="nfq-evidence-verification" data-testid="evidence-verification">
+      <strong>{{REVIEW_LABEL[item.reviewState.review]}}.</strong>
+      {{VERIFICATION_LABEL[item.reviewState.verification]}}<template v-if="item.reviewState.matchedName"> ({{item.reviewState.matchedName}})</template>.
+      <template v-if="item.reviewState.review==='pending'">It does not count as evidence until a reviewer accepts it.</template>
+     </p>
      <EvidenceGradePanel :item="item" :pubmed-types="pubmedCheck?.refId===item.id&&pubmedCheck.phase==='ready'?pubmedCheck.metadata.publicationTypes:null"/>
      <section class="nfq-evidence-contribution" aria-label="Research contribution">
       <h3>Research contribution</h3>
@@ -371,6 +377,10 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
 .nfq-evidence-grade[data-grade="moderate"]{background:var(--nfq-accent-soft);color:var(--nfq-accent-text);border-color:transparent}
 .nfq-evidence-grade[data-grade="low"]{background:var(--nfq-warning-soft);color:var(--nfq-warning);border-color:transparent}
 .nfq-evidence-grade[data-grade="very_low"]{background:var(--nfq-danger-soft);color:var(--nfq-danger);border-color:transparent}
+.nfq-evidence-review{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:650;border:1px dashed var(--nfq-line-strong);color:var(--nfq-ink-3)}
+.nfq-evidence-review[data-review="accepted"]{border:1px solid transparent;background:var(--nfq-success-soft);color:var(--nfq-success)}
+.nfq-evidence-review[data-review="rejected"]{border:1px solid transparent;background:var(--nfq-danger-soft);color:var(--nfq-danger)}
+.nfq-evidence-verification{font-size:13px;color:var(--nfq-ink-2);margin:12px 0 0}
 .nfq-evidence-recorded-meta{font-size:11px;color:var(--nfq-ink-3);font-weight:520!important;line-height:1.5;overflow-wrap:anywhere}
 .evidence-register .evidence-row h2{font-size:clamp(16px,1.45vw,20px);line-height:1.35;letter-spacing:-.017em;margin:7px 0 0;color:var(--nfq-ink)}
 .evidence-register .evidence-row-disclosure{color:var(--nfq-ink);font-weight:710;text-align:left;min-width:0;line-height:1.35}
