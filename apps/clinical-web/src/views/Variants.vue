@@ -37,6 +37,7 @@ import {createLiveResearchHistorySource,type ResearchHistory} from '../services/
 import {recordedResearchChronology} from '../domain/recordedResearchChronology';
 import {compareRecordedClassSnapshots} from '../domain/recordedClassSnapshotComparison';
 import {recordedConflictFocus} from '../domain/recordedConflictFocus';
+import VariantVerdict from '../components/VariantVerdict.vue';
 import {prepareConflictReviewPacket} from '../domain/conflictReviewPacket';
 import { createReadOnlyRepository, readConfigFromEnvironment, variantDisplayName, formatReadStatus, type RealVariant, type RealVariantSource } from '../services/liveVariants';
 const route=useRoute(),router=useRouter();
@@ -650,7 +651,6 @@ function select(id:string):void{
         <div>
          <div class="nfq-identity-title">
           <h2 id="selected-title">{{variantDisplayName(selected)}}</h2>
-          <span v-if="dossier?.functionalClass||selected.recordedClass" class="nfq-class-annotation"><span class="nfq-class-caption">Recorded class</span><strong>{{dossier?.functionalClass||selected.recordedClass}}</strong></span>
            <span v-if="selected.classSubtype==='exceptional'||dossier?.subtype==='exceptional'" class="nfq-exceptional-tag nfq-dossier-exceptional" data-testid="variant-exceptional-tag">Exceptional subtype</span>
           <ContextHelp label="About variant nomenclature" title="Recorded variant identity">
            <p>Names, aliases, notations and functional class are values stored in the research catalog. A recorded classification is not an independent clinical validation.</p>
@@ -659,23 +659,29 @@ function select(id:string):void{
          </div>
         </div>
         <span v-if="selected.id===exactMatchedId" class="discovery-exact-chip">Exact match</span>
+        <div class="nfq-record-actions" role="group" aria-label="Record actions">
          <VariantGeographyShortcut v-if="!selectedFromSearch" :variant-id="selected.id" :variant-name="variantDisplayName(selected)" />
          <button v-if="!selectedFromSearch" type="button" class="nfq-save-record" data-testid="save-current-variant" :aria-pressed="selectedIsSaved" @click="changeSavedVariant(selected.id)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>
           {{selectedIsSaved?'Saved':'Save'}}
          </button>
          <button v-if="!selectedFromSearch" type="button" class="nfq-save-record" data-testid="copy-variant-record-link" @click="copyVariantLink">Copy link</button>
+        </div>
        </div>
        <p v-if="shareNotice" role="status" class="nfq-saved-feedback">{{shareNotice}}</p>
+       <VariantVerdict :dossier="dossier" :loading="!dossier&&!dossierError" :recorded-class="selected.recordedClass??null">
+        <template #modulators>
        <div v-if="selected.classSubtype||selected.etiPrediction||selected.alyftrekPrediction" class="nfq-dossier-classification-strip" aria-label="Recorded class subtype and modulator results" data-testid="variant-response-summary">
-         <span v-if="selected.classSubtype" class="nfq-recorded-fact"><span>Subtype</span> <strong>{{selected.classSubtype}}</strong></span>
-         <span v-if="selected.etiPrediction" class="nfq-recorded-fact" :data-response="selected.etiPrediction"><span>ETI</span> <strong>{{selected.etiPrediction==='non_responsive'?'Non-responsive':selected.etiPrediction==='responsive'?'Responsive':'Unknown'}}</strong></span>
-         <span v-if="selected.alyftrekPrediction" class="nfq-recorded-fact" :data-response="selected.alyftrekPrediction"><span>Alyftrek</span> <strong>{{selected.alyftrekPrediction==='non_responsive'?'Non-responsive':selected.alyftrekPrediction==='responsive'?'Responsive':'Unknown'}}</strong></span>
-         <ContextHelp label="About recorded class and treatment response" title="Independent scientific fields">
-          <p>Class subtype is recorded independently of ETI and Alyftrek predictions. Exceptional does not by itself prove responsiveness, efficacy or prescribing eligibility.</p>
-          <p>Kalydeco, Symkevi and Orkambi have separate genotype-level research rules but no individual variant-response category in the archived register. Inspect all five regimens and their source references below.</p>
-         </ContextHelp>
-        </div>
+           <span v-if="selected.classSubtype" class="nfq-recorded-fact"><span>Subtype</span> <strong>{{selected.classSubtype}}</strong></span>
+           <span v-if="selected.etiPrediction" class="nfq-recorded-fact" :data-response="selected.etiPrediction"><span>ETI</span> <strong>{{selected.etiPrediction==='non_responsive'?'Non-responsive':selected.etiPrediction==='responsive'?'Responsive':'Unknown'}}</strong></span>
+           <span v-if="selected.alyftrekPrediction" class="nfq-recorded-fact" :data-response="selected.alyftrekPrediction"><span>Alyftrek</span> <strong>{{selected.alyftrekPrediction==='non_responsive'?'Non-responsive':selected.alyftrekPrediction==='responsive'?'Responsive':'Unknown'}}</strong></span>
+           <ContextHelp label="About recorded class and treatment response" title="Independent scientific fields">
+            <p>Class subtype is recorded independently of ETI and Alyftrek predictions. Exceptional does not by itself prove responsiveness, efficacy or prescribing eligibility.</p>
+            <p>Kalydeco, Symkevi and Orkambi have separate genotype-level research rules but no individual variant-response category in the archived register. Inspect all five regimens and their source references below.</p>
+           </ContextHelp>
+          </div>
+        </template>
+       </VariantVerdict>
         <div id="nfq-variant-curation" tabindex="-1">
         <VariantCuration v-if="!selectedFromSearch" :key="selected.id" :variant="selected" @published="loadDetail(selected.id)" />
        </div>
@@ -1087,6 +1093,13 @@ function select(id:string):void{
  font-weight:590!important;
  line-height:1.35;
 }
+.variant-page .nfq-record-actions{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none}
+.variant-page .nfq-record-actions .nfq-save-record{border-color:transparent!important;min-height:40px!important;padding:6px 10px!important;color:var(--nfq-ink-2)!important}
+.variant-page .nfq-record-actions .nfq-save-record:hover{background:var(--nfq-sunken)!important;color:var(--nfq-ink)!important}
+.variant-page .nfq-record-actions .nfq-save-record[aria-pressed="true"]{color:var(--nfq-accent-text)!important}
+.variant-page .nfq-record-actions :deep(.nfq-geo-shortcut-trigger){width:40px;min-width:40px;height:40px;min-height:40px;border-color:transparent;color:var(--nfq-ink-2)}
+.variant-page .nfq-record-actions :deep(.nfq-geo-shortcut-trigger:hover){background:var(--nfq-sunken);border-color:transparent}
+@media(max-width:1150px){.variant-page .nfq-record-actions{margin:4px 0 0 -10px}}
 .variant-page .nfq-save-record:hover{
  background:rgba(41,121,255,.055)!important;
  border-color:#98b9e6!important;

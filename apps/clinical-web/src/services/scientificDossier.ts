@@ -3,8 +3,13 @@ export interface ScientificDossier{
   id:string; functionalClass:string|null; subtype:string|null; confidence:string|null;
   recordedDetermination:string|null; sourceSummary:string|null; dataStatus:string|null;
   validationCount:number|null; lastValidatedAt:string|null; lastEvidenceUpdate:string|null; clinvarId:string|null;
+  /** CFTR2 release date the determination was taken from (ISO date). */
+  cftr2Release?:string|null;
+  /** ClinVar germline classification, review stars (0–4) and its provenance. */
+  clinvarSignificance?:string|null; clinvarStars?:number|null;
+  clinvarVariationId?:number|null; clinvarReviewStatus?:string|null; clinvarLastEvaluated?:string|null; clinvarFetchedAt?:string|null;
 }
-const columns='id,cftr_class,class_subtype,class_confidence,final_determination,source_summary,data_status,validation_count,last_validated_at,last_evidence_update,clinvar_id';
+const columns='id,cftr_class,class_subtype,class_confidence,final_determination,source_summary,data_status,validation_count,last_validated_at,last_evidence_update,clinvar_id,cftr2_release,clinvar_significance,clinvar_stars,clinvar_provenance:field_provenance->clinvar';
 export function decodeScientificDossier(input:unknown):ScientificDossier{
  if(!input||typeof input!=='object'||Array.isArray(input))throw new VariantConnectionError('schema-mismatch','Invalid scientific profile');
  const x=input as Record<string,unknown>;
@@ -16,7 +21,18 @@ export function decodeScientificDossier(input:unknown):ScientificDossier{
  confidence:field('class_confidence'),recordedDetermination:field('final_determination'),
  sourceSummary:field('source_summary'),dataStatus:field('data_status'),
  validationCount:typeof x.validation_count==='number'&&Number.isSafeInteger(x.validation_count)?x.validation_count:null,
- lastValidatedAt:field('last_validated_at'),lastEvidenceUpdate:field('last_evidence_update'),clinvarId:field('clinvar_id')};
+ lastValidatedAt:field('last_validated_at'),lastEvidenceUpdate:field('last_evidence_update'),clinvarId:field('clinvar_id'),
+ cftr2Release:typeof x.cftr2_release==='string'&&/^\d{4}-\d{2}-\d{2}/.test(x.cftr2_release)?x.cftr2_release.slice(0,10):null,
+ clinvarSignificance:field('clinvar_significance'),
+ clinvarStars:typeof x.clinvar_stars==='number'&&Number.isInteger(x.clinvar_stars)&&x.clinvar_stars>=0&&x.clinvar_stars<=4?x.clinvar_stars:null,
+ ...clinvarProvenance(x.clinvar_provenance)};
+}
+function clinvarProvenance(p:unknown){
+ if(!p||typeof p!=='object'||Array.isArray(p))return {clinvarVariationId:null,clinvarReviewStatus:null,clinvarLastEvaluated:null,clinvarFetchedAt:null};
+ const o=p as Record<string,unknown>;
+ const s=(v:unknown,max=120)=>typeof v==='string'&&v.length<=max&&v.trim()?v.trim():null;
+ return {clinvarVariationId:typeof o.variation_id==='number'&&Number.isSafeInteger(o.variation_id)&&o.variation_id>0?o.variation_id:null,
+  clinvarReviewStatus:s(o.review_status),clinvarLastEvaluated:s(o.last_evaluated,40),clinvarFetchedAt:s(o.fetched_at,40)};
 }
 export function createScientificDossierSource(config:ReadOnlyConfig,transport:typeof fetch=fetch){
  const root=validateReadOnlyConfig(config);

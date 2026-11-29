@@ -5,6 +5,10 @@ import genotype1819 from './fixtures/genotype-18-19.json' with {type:'json'};
 type Row=Record<string,unknown>;
 const rows:Row[]=(snapshot.records as unknown[][]).map(r=>({id:r[0],legacy_name:r[1],protein_name:r[2],cdna_name:r[3],alt_names:r[4],
  cftr_class:null,class_subtype:null,eti_prediction:null,alyftrek_prediction:null,final_determination:null,validation_count:0}));
+// F508del carries the values the live database holds (CFTR2 Jan 2026 release, ClinVar VCV000007105).
+Object.assign(rows.find(r=>r.id===18)??{},{cftr_class:'II',eti_prediction:'responsive',alyftrek_prediction:'responsive',
+ final_determination:'CF-causing',cftr2_release:'2026-01-30',clinvar_id:'VCV000007105',clinvar_significance:'Pathogenic',clinvar_stars:4,
+ clinvar_provenance:{variation_id:7105,review_status:'practice guideline',last_evaluated:'2004-03-03',source:'NCBI ClinVar E-utilities'}});
 
 /** Deterministic stand-in for PostgREST: the variants table is served from the snapshot, everything else is empty. */
 async function api(route:Route){
@@ -25,7 +29,7 @@ async function api(route:Route){
 }
 
 const screens:[string,string][]=[
- ['entry','/'],['overview','/workspace'],['variants','/variants'],['dossier','/variants/9'],['genotype','/genotype'],['genotype-pair','/genotype?a=18&b=19'],['genotype-report','/genotype/report?a=18&b=19'],
+ ['entry','/'],['overview','/workspace'],['variants','/variants'],['dossier','/variants/9'],['dossier-f508del','/variants/18'],['genotype','/genotype'],['genotype-pair','/genotype?a=18&b=19'],['genotype-report','/genotype/report?a=18&b=19'],
  ['helios','/helios'],['evidence','/evidence'],['coverage','/intelligence'],['reports','/reports'],
  ['governance','/governance'],['geography','/geography'],['sign-in','/sign-in']
 ];
