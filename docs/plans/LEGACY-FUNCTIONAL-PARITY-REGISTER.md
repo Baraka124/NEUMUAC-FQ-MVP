@@ -2,7 +2,7 @@
 
 **Owner requirement:** the Vue migration MUST preserve or explicitly retire every functional capability of the **user-designated original** `index (86).html`; a modern module existing is not evidence of parity.
 **Baseline:** User original SHA-256 `5c7dce0258cf2ba4191c9eff0781ee3d02886b9e026b078e1fb51601f42fe9c5` (16 November 2026). The separately archived revision `index.1.html`, Git blob `c18221fb6baf47782318ca3685b94b088c359a66`, remains a secondary comparison. Source/function cross-references: `docs/architecture/USER-ORIGINAL-FUNCTIONAL-CROSSWALK.json` and the earlier `docs/architecture/PHASE-0A-FUNCTIONAL-DATA-INVENTORY.md` (the latter originated from the archived revision).
-**Date opened:** 2026-10-14. **State:** living backlog, not proof of functionality or clinical validation.
+**Date opened:** 2026-10-14. **Re-audit 2026-11-29:** independent inventory of the original (746 functions, 93 screens/panels, 31 data sources) added NFQ-039 to NFQ-044; see the gap report artifact. The original write PIN (check_write_pin) is superseded by server roles (NFQ-036) and is not carried forward. **State:** living backlog, not proof of functionality or clinical validation.
 
 ## Status contract
 
@@ -54,6 +54,12 @@
 | NFQ-036 | Operations | Researcher role provisioning and authorization | Staged only | 2026 role membership migration PR #40 | Production RLS, verified users and denied self-elevation tests |
 | NFQ-037 | Operations | Background sync, watchers and alerts | Not migrated | scan-miss-queue and watch notifications | Server jobs, observability, opt-in notices and rate controls |
 | NFQ-038 | Quality | Responsive UI, accessibility and collapsible lists | Partial | Modern Vue shell, PR #43 | Mobile/tablet/desktop, keyboard, reduced motion and no hidden controls |
+| NFQ-039 | Application & identity | Spanish/English interface with stored language choice | Not migrated | Original toggleLanguage, _applyI18n, es dictionary (localStorage neumuacfq_lang); Vue is English only | Spanish default, English switch, choice persisted; navigation, dossier, genotype and report fully translated and reviewed by a Spanish-speaking clinician |
+| NFQ-040 | Genotype | Saved genotype cases and MDT report | Not migrated | Original pgpSaveCase, pgpLoadCase, generateMDTReport, genotype_assessments (0 rows, 2026-11-29) | Case saved with author and case code, no patient identifiers; MDT report reproduces the verdict and its sources; print/PDF verified |
+| NFQ-041 | Curation | Variant notes and annotations | Not migrated | Original saveVariantNote, showAnnotationModal, variant_notes (0 rows) | Authenticated, attributable notes with visibility rules and audit; anonymous users cannot write |
+| NFQ-042 | Classification | Alyftrek sweat-chloride response estimate by evidence tier | Not migrated | Original getSwClPrediction / renderSwClPrediction (SWCL_PREDICTIONS) | Decision required: restore only with cited source and scientific sign-off, or record explicit retirement |
+| NFQ-043 | Variant detail | CFTR class lifecycle diagram and ETI evidence timeline | Not migrated | Original renderCFTRClassDiagram, renderETITimeline | Diagram marks the defect stage for each class; timeline built only from recorded evidence_links with study type and year |
+| NFQ-044 | Helios | Helios scanner, monitor targets, health check and scheduled scans | Not migrated | Original heliosScanInternal/External, heliosScheduledScan, heliosPubMedSearch, heliosScanAlyftrekOpportunities, helios_monitor_targets (0 rows) | Server-side scans produce findings into the existing review queue; rate-limited external calls; no automatic data changes |
 
 ## Non-negotiable migration practice
 
