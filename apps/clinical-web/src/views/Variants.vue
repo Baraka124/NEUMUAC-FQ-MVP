@@ -670,7 +670,7 @@ function select(id:string):void{
         </div>
        </div>
        <p v-if="shareNotice" role="status" class="nfq-saved-feedback">{{shareNotice}}</p>
-       <VariantVerdict :dossier="dossier" :loading="!dossier&&!dossierError" :recorded-class="selected.recordedClass??null">
+       <VariantVerdict :variant-id="selectedFromSearch?null:(Number(selected.id)||null)" :dossier="dossier" :loading="!dossier&&!dossierError" :recorded-class="selected.recordedClass??null">
         <template #modulators>
        <div v-if="selected.classSubtype||selected.etiPrediction||selected.alyftrekPrediction" class="nfq-dossier-classification-strip" aria-label="Recorded class subtype and modulator results" data-testid="variant-response-summary">
            <span v-if="selected.classSubtype" class="nfq-recorded-fact"><span>Subtype</span> <strong>{{selected.classSubtype}}</strong></span>

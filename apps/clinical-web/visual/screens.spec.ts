@@ -2,6 +2,7 @@ import {test,expect,type Route} from '@playwright/test';
 import snapshot from '../src/data/cftr-public-snapshot.json' with {type:'json'};
 import genotype1819 from './fixtures/genotype-18-19.json' with {type:'json'};
 import {routeNcbi} from '../e2e/fixtures/ncbi-source-check';
+import {routeVariantSources} from '../e2e/fixtures/variant-sources';
 
 type Row=Record<string,unknown>;
 const rows:Row[]=(snapshot.records as unknown[][]).map(r=>({id:r[0],legacy_name:r[1],protein_name:r[2],cdna_name:r[3],alt_names:r[4],
@@ -41,6 +42,7 @@ test.beforeEach(async({page})=>{
  // Playwright tries the most recently registered route first: block the outside world, then serve the mock.
  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
  await page.route('https://visual-mock.supabase.co/**',api);
+ await routeVariantSources(page);
 });
 
 for(const [name,path] of screens){
