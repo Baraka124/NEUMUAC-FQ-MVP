@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,onUnmounted,ref} from 'vue';
 import type {RealVariantSource} from '../services/liveVariants';
 import {variantDisplayName} from '../services/liveVariants';
@@ -59,12 +60,8 @@ function download():void{
  if(state.value!=='ready')return;
  const csv=batchLookupCsv(results.value);
  if(!csv){message.value='The current batch cannot be exported safely.';return;}
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- try{
-  const a=document.createElement('a');a.href=url;a.download='neumuacFQ-batch-lookup.csv';
-  document.body.appendChild(a);a.click();a.remove();
-  message.value='This batch is exported as recorded research metadata, not verified clinical interpretation.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:csv,filename:'neumuacFQ-batch-lookup.csv',format:'csv',kind:'Batch variant lookup'});
+ message.value='This batch is exported as recorded research metadata, not verified clinical interpretation.';
 }
 </script>
 

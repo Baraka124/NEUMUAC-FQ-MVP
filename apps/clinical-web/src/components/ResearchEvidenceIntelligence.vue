@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,watch,onUnmounted} from 'vue';
 import {RouterLink} from 'vue-router';
 import {THERAPIES,type CoreModulatorId,type RecordedResponse} from '../domain/therapyRegistry';
@@ -65,13 +66,8 @@ function exportResearchWorksheet():void{
  if(state.value!=='ready'||!report.value)return;
  try{
   const markdown=researchEngineWorksheet(report.value,props.variantName);
-  const url=URL.createObjectURL(new Blob([markdown],{type:'text/markdown;charset=utf-8'}));
-  try{
-   const a=document.createElement('a');a.href=url;
-   a.download='neumuacFQ-research-evidence-'+report.value.variantId+'.md';
-   document.body.appendChild(a);a.click();a.remove();
-   exportNotice.value='Research worksheet requested. Source observations remain unverified unless independently reviewed.';
-  }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+  previewExport({content:markdown,filename:'neumuacFQ-research-evidence-'+report.value.variantId+'.md',format:'md',kind:'Research evidence worksheet'});
+  exportNotice.value='Research worksheet requested. Source observations remain unverified unless independently reviewed.';
  }catch{exportNotice.value='The research worksheet could not be prepared.';}
 }
 let request:AbortController|null=null;

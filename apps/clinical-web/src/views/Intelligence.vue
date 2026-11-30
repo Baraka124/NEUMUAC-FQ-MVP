@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,onMounted,onUnmounted} from 'vue';
 import ContextHelp from '../components/ContextHelp.vue';
 import {RouterLink,useRoute,useRouter} from 'vue-router';
@@ -39,14 +40,8 @@ function exportDocumentationMatches():void{
    :'The current documentation worklist cannot be exported safely.';
   return;
  }
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- try{
-  const anchor=document.createElement('a');
-  anchor.href=url;anchor.download='neumuacFQ-documentation-'+filter.value+'.csv';
-  document.body.appendChild(anchor);anchor.click();anchor.remove();
-  exportNotice.value='Matching recorded documentation exported. Link counts do not establish scientific quality.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:csv,filename:'neumuacFQ-documentation-'+filter.value+'.csv',format:'csv',kind:'Documentation worklist'});
+ exportNotice.value='Matching recorded documentation exported. Link counts do not establish scientific quality.';
 }
 
 const pct=computed(()=>report.value?.variants.length

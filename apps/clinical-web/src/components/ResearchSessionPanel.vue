@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref} from 'vue';
 import {authController} from '../services/authSession';
 import {researchVisitSession} from '../domain/researchVisitSession';
@@ -32,12 +33,8 @@ function download():void{
  if(!signedIn.value)return;
  const csv=researchVisitSession.exportCsv();
  if(!csv){notice.value='There are no confirmed variant visits available for export.';return;}
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- try{
-  const a=document.createElement('a');a.href=url;a.download='neumuacFQ-research-session.csv';
-  document.body.appendChild(a);a.click();a.remove();
-  notice.value='Session report exported. It is a local working record, not a signed clinical audit.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:csv,filename:'neumuacFQ-research-session.csv',format:'csv',kind:'Research session'});
+ notice.value='Session report exported. It is a local working record, not a signed clinical audit.';
 }
 </script>
 

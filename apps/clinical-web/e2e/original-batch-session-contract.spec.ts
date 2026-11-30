@@ -153,6 +153,9 @@ test('14H152 saved worklist independently exports current source metadata and pr
  await expect(button).toBeEnabled();
  const pending=page.waitForEvent('download');
  await button.click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const download=await pending;
  expect(download.suggestedFilename()).toBe('neumuacFQ-saved-records-current.csv');
  const csv=await readFile(await download.path(),'utf8');
@@ -200,6 +203,9 @@ test('14H151 canonical one-digit IDs and all-result CSV survive quiet progressiv
  // Full 13-record export must work while the final result is still hidden.
  const pending=page.waitForEvent('download');
  await page.getByTestId('nfq-batch-export').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const csv=await readFile(await (await pending).path(),'utf8');
  expect(csv).toContain('"1","exact"');
  expect(csv).toContain('"13","not-found"');
@@ -233,8 +239,27 @@ test('14H149 batch resolves many variants together and never claims an ambiguous
  await expect(rows.nth(2).getByRole('button',{name:/Inspect candidate variant/})).toHaveCount(2);
  await expect(rows.nth(3)).toContainText('Repeated input');
  await expect(rows.nth(4)).toContainText('Unclear input');
+ // Exports open a typeset preview first; the designed PDF is the primary download.
+ await page.getByTestId('nfq-batch-export').click();
+ const preview=page.getByTestId('doc-preview');
+ await expect(preview).toBeVisible();
+ await expect(preview.getByRole('heading',{level:1})).toHaveText('Batch variant lookup');
+ await expect(preview.locator('table tbody tr')).toHaveCount(5);
+ const pdfEvent=page.waitForEvent('download');
+ await page.getByTestId('doc-preview-pdf').click();
+ const pdf=await pdfEvent;
+ expect(pdf.suggestedFilename()).toBe('neumuacFQ-batch-lookup.pdf');
+ const bytes=await readFile(await pdf.path());
+ expect(bytes.subarray(0,5).toString('latin1')).toBe('%PDF-');
+ expect(bytes.length).toBeGreaterThan(8000);
+ await page.keyboard.press('Escape');
+ await expect(preview).toBeHidden();
+ await expect(page.getByTestId('nfq-batch-export')).toBeFocused();
  const event=page.waitForEvent('download');
  await page.getByTestId('nfq-batch-export').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const file=await event;
  expect(file.suggestedFilename()).toBe('neumuacFQ-batch-lookup.csv');
  const csv=await readFile(await file.path(),'utf8');
@@ -276,6 +301,9 @@ test('14H149 signed-in clinician explicitly starts and exports only confirmed do
  await expect(panel.getByTestId('nfq-session-status')).toContainText('Session ended');
  const pending=page.waitForEvent('download');
  await panel.getByTestId('nfq-session-export').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const csv=await readFile(await (await pending).path(),'utf8');
  expect(csv).toContain('/#/variants/18');
  expect(csv).toContain('R117H');

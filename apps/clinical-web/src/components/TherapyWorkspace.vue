@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,nextTick,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import {THERAPIES,type VariantTherapyProfile,type TherapyEntry} from '../domain/therapyRegistry';
@@ -35,10 +36,8 @@ function downloadReviewBrief():void{
  if(!profile.value)return;
  try{
   const report=buildTherapyReviewBrief(profile.value,reviewSignals.value);
-  const url=URL.createObjectURL(new Blob([report],{type:'text/markdown;charset=utf-8'}));
-  const anchor=document.createElement('a');anchor.href=url;anchor.download='neumuacFQ-therapy-review-'+profile.value.variantId+'.md';
-  document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),5000);
-  reviewStatus.value='Review brief download requested.';
+  previewExport({content:report,filename:'neumuacFQ-therapy-review-'+profile.value.variantId+'.md',format:'md',kind:'Therapy review brief'});
+  reviewStatus.value='Review brief opened.';
  }catch{reviewStatus.value='Could not prepare the review brief.';}
 }
 let active:AbortController|null=null;

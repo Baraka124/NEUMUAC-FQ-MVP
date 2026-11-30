@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {onUnmounted,ref,watch} from 'vue';
 import type {RealVariantSource} from '../services/liveVariants';
 import {readSavedResearchSnapshot,savedResearchSnapshotCsv} from '../domain/savedResearchSnapshot';
@@ -26,12 +27,8 @@ async function exportLive():Promise<void>{
   if(serial!==runId||abort.signal.aborted||props.ids.join('|')!==snapshotIds.join('|'))return;
   const csv=savedResearchSnapshotCsv(rows,new Date().toISOString());
   if(!csv)throw new Error('Unable to produce a complete record snapshot.');
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  try{
-   const a=document.createElement('a');a.href=url;a.download='neumuacFQ-saved-records-current.csv';
-   document.body.appendChild(a);a.click();a.remove();
-   notice.value=rows.length+' current catalog records exported. Recorded fields are not independently clinically validated.';
-  }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+  previewExport({content:csv,filename:'neumuacFQ-saved-records-current.csv',format:'csv',kind:'Saved records snapshot'});
+  notice.value=rows.length+' current catalog records exported. Recorded fields are not independently clinically validated.';
  }catch{
   if(serial===runId&&!abort.signal.aborted)
    notice.value='The complete saved worklist could not be verified from the current catalog. No partial scientific export was created.';

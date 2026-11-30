@@ -3,7 +3,7 @@
 import {computed,onMounted,ref} from 'vue';
 import {RouterLink,useRoute} from 'vue-router';
 import {authController} from '../services/authSession';
-import {configuredSourceReportClient,REPORT_SECTIONS,SECTION_NOTE,SECTION_TITLE,SourceReportError,type ReportItem,type ReportPaper,type SourceReport} from '../services/sourceReports';
+import {configuredSourceReportClient,sourceReportDocument,REPORT_SECTIONS,SECTION_NOTE,SECTION_TITLE,SourceReportError,type ReportItem,type ReportPaper,type SourceReport} from '../services/sourceReports';
 import {shortDate,stars} from '../domain/sourceVerdict';
 import {DESIGN_LABEL,designFromPublicationTypes} from '../domain/evidenceGrade';
 
@@ -25,7 +25,13 @@ const value=(v:string|null|undefined,listed=true)=>!listed?'Not listed':!v||v===
 function literature(i:ReportItem){return report.value?.literature[String(i.variantId)]??null;}
 function design(p:ReportPaper){const d=designFromPublicationTypes(p.pubTypes);return d?DESIGN_LABEL[d]:null;}
 const CHANGE:Record<string,string>={reclassified:'reclassified',removed:'removed',review_changed:'review status changed',added:'added'};
-function printReport(){window.print();}
+const pdfBusy=ref(false);const pdfStatus=ref('');
+async function downloadReportPdf(){
+ if(!report.value||pdfBusy.value)return;pdfBusy.value=true;pdfStatus.value='Preparing the PDF…';
+ try{const {downloadPdf}=await import('../documents/pdf');pdfStatus.value='Saved '+await downloadPdf(sourceReportDocument(report.value))+'.';}
+ catch{pdfStatus.value='The PDF could not be prepared.';}
+ finally{pdfBusy.value=false;}
+}
 </script>
 
 <template>
@@ -43,7 +49,8 @@ function printReport(){window.print();}
     </div>
     <div class="nfq-sr-actions" data-print="hide">
      <RouterLink to="/helios">Back to Helios</RouterLink>
-     <button type="button" data-testid="source-report-print" @click="printReport">Print or save as PDF</button>
+     <button type="button" data-testid="source-report-pdf" :disabled="pdfBusy" @click="downloadReportPdf">{{pdfBusy?'Preparing…':'Download PDF'}}</button>
+     <span v-if="pdfStatus" role="status" class="nfq-sr-status">{{pdfStatus}}</span>
     </div>
    </header>
 
@@ -108,6 +115,7 @@ function printReport(){window.print();}
 .nfq-sr-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
 .nfq-sr-actions a{font-size:13px;color:var(--nfq-accent-text)}
 .nfq-sr-actions button{font:inherit;font-size:13px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--nfq-brand);background:var(--nfq-brand);color:var(--nfq-on-accent);cursor:pointer}
+.nfq-sr-status{font-size:12px;color:var(--nfq-ink-3)}
 .nfq-sr-summary{margin:18px 0 8px;font-size:14px}
 .nfq-sr-summary table{border-collapse:collapse;margin-top:8px;min-width:420px}
 .nfq-sr-summary th,.nfq-sr-summary td{text-align:left;padding:5px 12px 5px 0;border-bottom:1px solid var(--nfq-line);font-weight:500}

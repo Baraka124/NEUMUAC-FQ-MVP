@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import SourceEvidenceReconciliation from "./SourceEvidenceReconciliation.vue";
 import {computed,ref,watch,onUnmounted,nextTick} from 'vue';
 import type {CuratedSourceClaim} from '../services/curatedSourceClaims';
@@ -173,14 +174,7 @@ function exportApproved():void{
    variantId:props.variantId,claims:props.claims,molecular:records.value,
    references:props.references,generatedAt:new Date().toISOString()
   });
-  const url=URL.createObjectURL(new Blob([portableScientificExport(audit)],{
-   type:'application/json;charset=utf-8'
-  }));
-  try{
-   const anchor=document.createElement('a');anchor.href=url;
-   anchor.download='neumuacfq-scientific-audit-'+props.variantId+'.json';
-   document.body.appendChild(anchor);anchor.click();anchor.remove();
-  }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+  previewExport({content:portableScientificExport(audit),filename:'neumuacfq-scientific-audit-'+props.variantId+'.json',format:'json',kind:'Scientific audit'});
   notice.value='Verified research audit exported. Drafts, pending and unapproved interpretations are excluded.';
  }catch{notice.value='Verified sources were incomplete, so no research audit was exported.';}
 }

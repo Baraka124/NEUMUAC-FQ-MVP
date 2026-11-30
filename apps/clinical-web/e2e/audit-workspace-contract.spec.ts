@@ -52,6 +52,9 @@ test('variant-scoped recorded chronology is connected, filterable and downloadab
  await expect(page.locator('.nfq-audit-undated-row')).toHaveCount(0);
  const download=page.waitForEvent('download');
  await page.getByTestId('nfq-audit-export').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  expect((await download).suggestedFilename()).toBe('neumuacFQ-recorded-activity-18.csv');
  await expect(page.getByRole('status').filter({hasText:'metadata was exported'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Evidence sources'})).toHaveAttribute('href',/#\/evidence\?variant=18/);

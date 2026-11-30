@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,watch,onUnmounted,nextTick} from 'vue';
 import {t} from '../i18n';
 import {useRoute,useRouter,RouterLink} from 'vue-router';
@@ -53,14 +54,8 @@ function downloadResearchComparison():void{
   firstReferences:citations[0].value,secondReferences:citations[1].value
  });
  if(markdown===null){exportNotice.value='The current reference records cannot be exported safely.';return;}
- const blob=new Blob([markdown],{type:'text/markdown;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- try{
-  const link=document.createElement('a');link.href=url;
-  link.download='neumuacFQ-comparison-'+chosen[0].value.id+'-'+chosen[1].value.id+'.md';
-  document.body.appendChild(link);link.click();link.remove();
-  exportNotice.value='Research record comparison exported. Sources have not been independently validated.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:markdown,filename:'neumuacFQ-comparison-'+chosen[0].value.id+'-'+chosen[1].value.id+'.md',format:'md',kind:'Variant comparison'});
+ exportNotice.value='Research record comparison exported. Sources have not been independently validated.';
 }
 async function copyComparisonLink():Promise<void>{
  const href=portableComparisonLink(chosen[0].value?.id,chosen[1].value?.id,window.location.href);
