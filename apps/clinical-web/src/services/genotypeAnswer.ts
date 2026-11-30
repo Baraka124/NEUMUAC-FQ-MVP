@@ -15,6 +15,7 @@ export interface RegimenAnswer{readonly id:'eti'|'alyftrek';readonly name:string
 export interface SourceVerdict{readonly value:string|null;readonly tone:string|null;readonly release:string|null;readonly stars:number|null;readonly accession:string|null;readonly reviewStatus:string|null}
 export interface AlleleAnswer{
  readonly id:number;readonly legacyName:string;readonly proteinName:string|null;readonly cdnaName:string|null;readonly cftrClass:string|null;
+ readonly predicted:{readonly category:'null'|'not_null'|'undetermined';readonly basis:string}|null;
  readonly f508del:boolean;readonly fdaTable6:{readonly name:string;readonly sublist:string;readonly revision:string}|null;
  readonly catalogue:string|null;readonly cftr2:SourceVerdict;readonly clinvar:SourceVerdict;readonly status:string|null;
 }
@@ -44,7 +45,9 @@ function allele(v:unknown):AlleleAnswer|null{
  if(!isObj(v)||n(v.id)===null||!s(v.legacyName,200))return null;
  const t6=isObj(v.fdaTable6)&&s(v.fdaTable6.name,120)?{name:v.fdaTable6.name as string,sublist:s(v.fdaTable6.sublist,20)??'',revision:s(v.fdaTable6.revision,20)??''}:null;
  const src=isObj(v.sources)?v.sources:{};
- return Object.freeze({id:v.id as number,legacyName:v.legacyName as string,proteinName:s(v.proteinName,200),cdnaName:s(v.cdnaName,400),
+ const pn=isObj(v.predictedNull)&&['null','not_null','undetermined'].includes(String(v.predictedNull.category))&&s(v.predictedNull.basis)
+  ?{category:v.predictedNull.category as 'null'|'not_null'|'undetermined',basis:v.predictedNull.basis as string}:null;
+ return Object.freeze({id:v.id as number,legacyName:v.legacyName as string,predicted:pn,proteinName:s(v.proteinName,200),cdnaName:s(v.cdnaName,400),
   cftrClass:s(v.cftrClass,10),f508del:v.f508del===true,fdaTable6:t6,catalogue:isObj(src.catalogue)?s(src.catalogue.value,80):null,
   cftr2:verdict(src.cftr2),clinvar:verdict(src.clinvar),status:s(src.status,40)});
 }
@@ -80,6 +83,12 @@ export function trialInput(answer:GenotypeAnswer):SourceCheckInput{
  return {legacyName:names[0]??null,proteinName:null,cdnaName:null,aliases:names.slice(1),clinvarVariationId:null};
 }
 
+/** Class as shown: the recorded class, or the class I prediction from the change with its basis. */
+export function classText(a:AlleleAnswer):string{
+ if(a.cftrClass)return 'Class '+a.cftrClass+' (catalogue)';
+ if(!a.predicted||a.predicted.category==='undetermined')return 'Not recorded; not predictable from the change';
+ return (a.predicted.category==='null'?'Predicted class I':'Predicted not class I')+' — '+a.predicted.basis;
+}
 export const genotypeTitle=(g:GenotypeAnswer)=>g.alleles[0].legacyName+' / '+g.alleles[1].legacyName;
 const sourceLine=(v:SourceVerdict,kind:'cftr2'|'clinvar'):string=>{
  if(!v.value)return kind==='cftr2'?'Not listed':'Not in ClinVar';
@@ -102,7 +111,7 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null)
    [inline('Legacy name'),inline(a.legacyName,{strong:true}),inline(b.legacyName,{strong:true})],
    [inline('Protein'),inline(a.proteinName??'—'),inline(b.proteinName??'—')],
    [inline('cDNA'),inline(a.cdnaName??'—'),inline(b.cdnaName??'—')],
-   [inline('CFTR class (catalogue)'),inline(a.cftrClass??'Not recorded'),inline(b.cftrClass??'Not recorded')],
+   [inline('CFTR class'),inline(classText(a)),inline(classText(b))],
    [inline('CFTR2'),inline(sourceLine(a.cftr2,'cftr2')),inline(sourceLine(b.cftr2,'cftr2'))],
    [inline('ClinVar'),inline(sourceLine(a.clinvar,'clinvar')),inline(sourceLine(b.clinvar,'clinvar'))],
    [inline('FDA Trikafta Table 6'),inline(a.f508del?'F508del (named in the indication)':a.fdaTable6?a.fdaTable6.name+' · '+a.fdaTable6.sublist.replace('_',' ')+' · rev. '+a.fdaTable6.revision:'Not listed'),

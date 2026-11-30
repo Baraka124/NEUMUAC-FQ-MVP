@@ -3,7 +3,7 @@
 // authorisation and the FDA label cover, with open trials. Nothing about the person is stored.
 import {onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {configuredGenotypeAnswer,genotypeAnswerDocument,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {classText,configuredGenotypeAnswer,genotypeAnswerDocument,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
 
@@ -77,7 +77,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      <dl>
       <div><dt>CFTR2</dt><dd :data-tone="a.cftr2.tone">{{sourceText(a,'cftr2')}}</dd></div>
       <div><dt>ClinVar</dt><dd :data-tone="a.clinvar.tone">{{sourceText(a,'clinvar')}}</dd></div>
-      <div><dt>Class</dt><dd>{{a.cftrClass??'Not recorded'}}</dd></div>
+      <div><dt>Class</dt><dd :data-predicted="!a.cftrClass&&a.predicted?.category!=='undetermined'||undefined" data-testid="genotype-allele-class">{{classText(a)}}</dd></div>
       <div><dt>FDA ETI list</dt><dd>{{t6Text(a)}}</dd></div>
      </dl>
     </article>
@@ -134,4 +134,5 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-notice{margin:16px 0 0;font-size:12.5px;color:var(--nfq-ink-2);background:var(--nfq-sunken);border-radius:8px;padding:8px 12px}
 .nfq-ga-link{font:inherit;background:none;border:0;padding:0 4px;color:var(--nfq-accent-text);text-decoration:underline;cursor:pointer;min-height:40px}
 @media (max-width:720px){.nfq-ga-row{grid-template-columns:1fr}.nfq-ga-row.head{display:none}.nfq-ga-cell{border-top:0!important}.nfq-ga-head{flex-direction:column}}
+.nfq-ga-allele dd[data-predicted]{font-style:italic}
 </style>
