@@ -6,6 +6,7 @@ import {computed,onBeforeUnmount,ref,watch} from 'vue';
 import {checkVariantSources,pubmedSearchUrl,SourceCheckError,type SourceCheckInput,type SourceCheckResult,type StudySet} from '../services/liveSourceCheck';
 import {GRADE_LABEL,DESIGN_LABEL} from '../domain/evidenceGrade';
 import {stars,shortDate} from '../domain/sourceVerdict';
+import {phaseLabel,searchTrials,STATUS_LABEL,TrialSearchError,type TrialSearch} from '../services/liveTrials';
 
 const props=defineProps<{variant:SourceCheckInput;variantName:string;cftr2Determination:string|null;cftr2Release:string|null}>();
 const open=ref(false);
@@ -17,11 +18,20 @@ let abort:AbortController|null=null;
 async function run(){
  abort?.abort();abort=new AbortController();
  phase.value='loading';error.value='';
+ void runTrials(abort.signal);
  try{result.value=await checkVariantSources(props.variant,{signal:abort.signal});phase.value='ready';}
  catch(e){if(abort.signal.aborted)return;error.value=e instanceof SourceCheckError?e.message:'Verification failed.';phase.value='error';}
 }
+const trials=ref<TrialSearch|null>(null);
+const trialPhase=ref<'idle'|'loading'|'ready'|'error'>('idle');
+const trialError=ref('');
+async function runTrials(signal:AbortSignal){
+ trialPhase.value='loading';trialError.value='';
+ try{trials.value=await searchTrials(props.variant,{signal});trialPhase.value='ready';}
+ catch(e){if(signal.aborted)return;trialError.value=e instanceof TrialSearchError?e.message:'Trials could not be retrieved.';trialPhase.value='error';}
+}
 function toggle(){open.value=!open.value;if(open.value){track('verify_open',{route:'/variants/:id',props:{variant:props.variant.legacyName??''}});if(phase.value==='idle')run();}}
-watch(()=>props.variant.legacyName,()=>{abort?.abort();open.value=false;phase.value='idle';result.value=null;});
+watch(()=>props.variant.legacyName,()=>{abort?.abort();open.value=false;phase.value='idle';result.value=null;trials.value=null;trialPhase.value='idle';});
 onBeforeUnmount(()=>abort?.abort());
 
 const cftr2Url=computed(()=>props.variant.legacyName?'https://cftr2.org/mutation/general/'+encodeURIComponent(props.variant.legacyName)+'/':'https://cftr2.org/');
@@ -93,6 +103,30 @@ const sets=computed(()=>result.value?[
       </li>
      </ol>
     </section>
+    <section class="nfq-sc-studies nfq-sc-trials" data-testid="sc-trials">
+     <div class="nfq-sc-studies-head">
+      <h4>Clinical trials <span v-if="trials">{{trials.total}} naming {{variantName}}<template v-if="trials.openTotal"> · {{trials.openTotal}} open</template></span></h4>
+      <a v-if="trials&&trials.total" :href="trials.searchUrl" target="_blank" rel="noopener noreferrer">See all in ClinicalTrials.gov</a>
+     </div>
+     <p class="nfq-sc-muted">Registered cystic fibrosis studies that name the variant, live from ClinicalTrials.gov. Open trials first. Listing is not eligibility.</p>
+     <p v-if="trialPhase==='loading'" class="nfq-sc-muted" role="status">Searching ClinicalTrials.gov…</p>
+     <p v-else-if="trialPhase==='error'" class="nfq-sc-muted">{{trialError}}</p>
+     <p v-else-if="trials&&!trials.trials.length" class="nfq-sc-muted">None found.</p>
+     <ol v-else-if="trials">
+      <li v-for="t in trials.trials" :key="t.nctId">
+       <a :href="t.url" target="_blank" rel="noopener noreferrer" class="nfq-sc-title">{{t.title}}</a>
+       <span class="nfq-sc-meta">
+        <span class="nfq-sc-trial-status" :data-open="t.open">{{STATUS_LABEL[t.status]??t.status}}</span>
+        <template v-if="t.phases.length"> · {{phaseLabel(t.phases)}}</template>
+        <template v-if="t.interventions.length"> · {{t.interventions.join(', ')}}</template>
+        <template v-if="t.sponsor"> · {{t.sponsor}}</template>
+        <template v-if="t.start"> · started {{t.start}}</template>
+        <template v-if="t.enrollment"> · n={{t.enrollment}}</template>
+        · {{t.nctId}}
+       </span>
+      </li>
+     </ol>
+    </section>
     <p class="nfq-sc-foot">Searched as: {{result.names.join(', ')}}</p>
    </template>
   </section>
@@ -123,6 +157,8 @@ const sets=computed(()=>result.value?[
 .nfq-sc-stars{color:var(--nfq-warning);letter-spacing:1px}
 .nfq-sc a{color:var(--nfq-accent-text);font-weight:600;font-size:12.5px}
 .nfq-sc-studies{border-top:1px solid var(--nfq-line);padding-top:12px;margin-top:4px}
+.nfq-sc-trial-status{font-weight:650;color:var(--nfq-ink-2)}
+.nfq-sc-trial-status[data-open="true"]{color:var(--nfq-success,var(--nfq-class-iii))}
 .nfq-sc-studies-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .nfq-sc-studies h4 span{margin-left:6px;font-weight:500;letter-spacing:0;text-transform:none}
 .nfq-sc-studies ol{list-style:none;margin:6px 0 0;padding:0}
