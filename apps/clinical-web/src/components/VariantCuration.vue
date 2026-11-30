@@ -8,7 +8,7 @@ import {shortDate} from '../domain/sourceVerdict';
 import {
  canOfferVariantCuration,canReviewVariantCuration,createVariantCurationClient,
  type VariantCurationField,type VariantCurationProposal,type VariantCurationDecision
-} from '../services/variantCuration';
+,NAME_FIELDS} from '../services/variantCuration';
 
 const props=defineProps<{variant:RealVariant}>();
 const emit=defineEmits<{(e:'published'):void}>();
@@ -39,12 +39,12 @@ const busy=ref(false);
 const loading=ref(false);
 const reviewNotes=ref<Record<string,string>>({});
 const confirmedProposal=ref<string|null>(null);
-const currentValue=computed(()=>({
+const currentValue=computed(()=>(({
  legacy_name:props.variant.legacyName,
  protein_name:props.variant.proteinName,
  cdna_name:props.variant.cdnaName,
  alt_names:props.variant.aliases.join(', ')
-})[field.value]||'Not recorded');
+}) as Record<string,string|null>)[field.value]||'Not recorded');
 const fields:readonly {value:VariantCurationField;label:string}[]=[
  {value:'legacy_name',label:'Legacy name'},
  {value:'protein_name',label:'Protein notation'},
@@ -127,7 +127,7 @@ onUnmounted(()=>witnessAbort?.abort());
 const checks=computed<Record<string,FieldCheck>|null>(()=>witnesses.value?Object.fromEntries(fields.map(f=>[f.value,checkField(witnesses.value!,f.value as CurationField)])):null);
 const check=computed(()=>checks.value?.[field.value]??null);
 const draftCheck=computed(()=>witnesses.value&&proposedValue.value.trim()?checkProposal(witnesses.value,field.value as CurationField,proposedValue.value.trim()):null);
-function proposalCheck(item:VariantCurationProposal){return witnesses.value?checkProposal(witnesses.value,item.field as CurationField,item.proposedValue):null;}
+function proposalCheck(item:VariantCurationProposal){return witnesses.value&&NAME_FIELDS.includes(item.field)?checkProposal(witnesses.value,item.field as CurationField,item.proposedValue):null;}
 function useSuggestion(){
  const sg=check.value?.suggestion;if(!sg)return;
  proposedValue.value=sg.value;sourceReference.value=sg.reference;
@@ -220,7 +220,7 @@ const identityLine=computed(()=>[props.variant.proteinName,props.variant.cdnaNam
     <p v-else-if="!loading&&!queue.length" class="nfq-curation-note">No pending corrections for this variant.</p>
     <ul v-if="queue.length" class="nfq-curation-items">
      <li v-for="item in queue" :key="item.id">
-      <div class="nfq-cw-item-head"><strong>{{fields.find(f=>f.value===item.field)?.label||item.field}}</strong><small>#{{item.id}} · {{shortDate(item.submittedAt.slice(0,10))}}</small></div>
+      <div class="nfq-cw-item-head"><strong>{{fields.find(f=>f.value===item.field)?.label||({eti_recommendation:'ETI recommendation',alyftrek_recommendation:'Alyftrek recommendation'} as Record<string,string>)[item.field]||item.field}}</strong><small>#{{item.id}} · {{shortDate(item.submittedAt.slice(0,10))}}</small></div>
       <div class="nfq-cw-diff"><code class="from">{{item.recordedValue||'Not recorded'}}</code><span aria-hidden="true">→</span><code class="to">{{item.proposedValue}}</code></div>
       <p v-if="proposalCheck(item)" class="nfq-cw-pcheck" :data-tone="TONE[proposalCheck(item)!.summary]">
        <span class="nfq-cw-label">Bot check</span>

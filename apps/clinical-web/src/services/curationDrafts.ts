@@ -6,16 +6,17 @@
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
 
-export type DraftCategory='cdna_partial'|'cdna_notation'|'protein_notation'|'alias_additions';
-export const DRAFT_CATEGORIES:readonly DraftCategory[]=['cdna_partial','cdna_notation','alias_additions','protein_notation'];
+export type DraftCategory='cdna_partial'|'cdna_notation'|'protein_notation'|'alias_additions'|'therapy_text';
+export const DRAFT_CATEGORIES:readonly DraftCategory[]=['therapy_text','cdna_partial','cdna_notation','alias_additions','protein_notation'];
 export const CATEGORY_LABEL:Readonly<Record<DraftCategory,string>>=Object.freeze({
- cdna_partial:'Incomplete cDNA list',cdna_notation:'cDNA notation update',alias_additions:'Missing aliases',protein_notation:'Protein notation update'});
+ therapy_text:'Therapy text vs label',cdna_partial:'Incomplete cDNA list',cdna_notation:'cDNA notation update',alias_additions:'Missing aliases',protein_notation:'Protein notation update'});
 export const CATEGORY_NOTE:Readonly<Record<DraftCategory,string>>=Object.freeze({
+ therapy_text:'On the FDA Trikafta Table 6, but the ETI recommendation says "not CF-causing" while CFTR2 does not. The draft rewrites the text to what the FDA label and the EU non-class I rule say.',
  cdna_partial:'CFTR2 lists several cDNA changes for the variant; the catalogue records one of them.',
  cdna_notation:'Same change; the official form omits bases the catalogue spells out (current HGVS).',
  alias_additions:'Names CFTR2 lists for the variant that the catalogue does not include. Existing aliases are kept.',
  protein_notation:'Same protein change; moves to the current HGVS form.'});
-const FIELD_LABEL:Record<string,string>={cdna_name:'cDNA',protein_name:'Protein',alt_names:'Aliases',legacy_name:'Legacy name'};
+const FIELD_LABEL:Record<string,string>={eti_recommendation:'ETI recommendation',alyftrek_recommendation:'Alyftrek recommendation',cdna_name:'cDNA',protein_name:'Protein',alt_names:'Aliases',legacy_name:'Legacy name'};
 export const fieldLabel=(f:string)=>FIELD_LABEL[f]??f;
 export interface CurationDraft{
  readonly id:number;readonly variantId:number;readonly legacyName:string;readonly field:string;readonly category:DraftCategory;
@@ -32,7 +33,7 @@ export function decodeDrafts(p:unknown):DraftList{
  if(isObj(p.counts))for(const c of DRAFT_CATEGORIES){const n=p.counts[c];if(typeof n==='number')counts[c]=n;}
  const drafts=p.drafts.filter(isObj).flatMap(d=>{
   if(typeof d.id!=='number'||typeof d.variantId!=='number'||!s(d.legacyName,200)||!s(d.proposedValue,500)||!s(d.sourceReference,250)||!s(d.rationale)
-   ||!DRAFT_CATEGORIES.includes(d.category as DraftCategory)||!['cdna_name','protein_name','alt_names','legacy_name'].includes(String(d.field)))return [];
+   ||!DRAFT_CATEGORIES.includes(d.category as DraftCategory)||!['cdna_name','protein_name','alt_names','legacy_name','eti_recommendation','alyftrek_recommendation'].includes(String(d.field)))return [];
   return [Object.freeze({id:d.id,variantId:d.variantId,legacyName:d.legacyName as string,field:String(d.field),category:d.category as DraftCategory,
    currentValue:s(d.currentValue,500),proposedValue:d.proposedValue as string,sourceReference:d.sourceReference as string,rationale:d.rationale as string})];
  });
