@@ -4,7 +4,10 @@ import {track} from '../services/usage';
 // primary action and the original data file stays available for analysis tools.
 import {computed,nextTick,ref,watch} from 'vue';
 import {closePreview,downloadDataFile,previewDocument} from '../documents/preview';
-import type {Inline} from '../documents/model';
+import type {ExportDocument,Inline} from '../documents/model';
+import {configuredReproducibility,fetchDataVersions,issueDocument,versionsLine,verifyUrl,type DataVersions} from '../services/dataVersions';
+import {authController} from '../services/authSession';
+import {researcherRole} from '../services/researchRole';
 
 const iconSrc=import.meta.env.BASE_URL+'brand/neumuacfq-icon.png';
 const dialog=ref<HTMLDialogElement|null>(null);
@@ -13,10 +16,19 @@ const status=ref('');
 const doc=computed(()=>previewDocument.value);
 const landscape=computed(()=>!!doc.value&&(doc.value.orientation==='landscape'||(doc.value.orientation!=='portrait'&&doc.value.blocks.some(b=>b.type==='table'&&b.columns.length>=7))));
 const generated=computed(()=>doc.value?new Date(doc.value.generatedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'');
+const repro=configuredReproducibility();
+const versions=ref<DataVersions|null>(null);
+const issuedCode=ref<string|null>(null);
+// Issued documents carry their own stamp (verify page); others get the versions in force now.
+const stampText=computed(()=>doc.value?.stamp?.versions??(versions.value?versionsLine(versions.value):''));
+const canIssue=computed(()=>Boolean(repro&&authController&&researcherRole.phase==='verified'&&researcherRole.role));
 const rowCount=computed(()=>doc.value?.blocks.reduce((n,b)=>n+(b.type==='table'?b.rows.length:0),0)??0);
 
+let versionCtl:AbortController|null=null;
 watch(doc,async d=>{
- status.value='';busy.value=false;
+ status.value='';busy.value=false;issuedCode.value=d?.stamp?.code??null;
+ versionCtl?.abort();
+ if(d&&!d.stamp&&repro){const c=new AbortController();versionCtl=c;fetchDataVersions(repro,c.signal).then(v=>{if(!c.signal.aborted)versions.value=v;}).catch(()=>{});}
  await nextTick();
  const el=dialog.value;if(!el)return;
  if(d&&!el.open){if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','');document.documentElement.classList.add('nfq-doc-open');}
@@ -27,7 +39,19 @@ function onClose(){if(previewDocument.value)closePreview();document.documentElem
 async function pdf(){
  const d=doc.value;if(!d||busy.value)return;
  busy.value=true;status.value='Preparing the PDF…';
- try{const {downloadPdf}=await import('../documents/pdf');const name=await downloadPdf(d);track('export_pdf',{props:{kind:d.kind}});status.value='Saved '+name+'.';}
+ try{
+  const {downloadPdf}=await import('../documents/pdf');
+  let out:ExportDocument=d;
+  if(!d.stamp){
+   // A research account gets a verification code: the content is kept so the PDF can be checked later.
+   const issued=canIssue.value&&repro&&authController?await issueDocument(repro,authController,d).catch(()=>null):null;
+   const v=issued?.dataVersions??versions.value;
+   if(issued){issuedCode.value=issued.code;out={...d,stamp:{versions:v?versionsLine(v):'',code:issued.code,verifyUrl:verifyUrl(issued.code)}};}
+   else if(v)out={...d,stamp:{versions:versionsLine(v)}};
+  }
+  const name=await downloadPdf(out);track('export_pdf',{props:{kind:d.kind}});
+  status.value='Saved '+name+(out.stamp?.code?' · verification code '+out.stamp.code:'')+'.';
+ }
  catch{status.value='The PDF could not be prepared. The data file is still available.';}
  finally{busy.value=false;}
 }
@@ -89,6 +113,7 @@ const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
       </div>
      </template>
      <footer class="nfq-doc-foot"><span>{{doc.footnote}}</span><span v-if="rowCount">{{rowCount.toLocaleString('en-GB')}} rows</span></footer>
+     <p v-if="stampText" class="nfq-doc-stamp" data-testid="doc-preview-stamp"><template v-if="issuedCode">Verification code <strong>{{issuedCode}}</strong> · </template>Data: {{stampText}}<template v-if="!issuedCode&&canIssue"> · A verification code is issued when you save the PDF.</template></p>
     </article>
    </div>
   </template>
@@ -159,4 +184,6 @@ const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
  .nfq-doc-table table{width:max-content;min-width:100%}
  .nfq-doc-table td,.nfq-doc-table th{max-width:240px}
 }
+.nfq-doc-stamp{margin:6px 0 0;font-size:11.5px;color:var(--nfq-ink-3);line-height:1.45}
+.nfq-doc-stamp strong{color:var(--nfq-ink);letter-spacing:.04em}
 </style>

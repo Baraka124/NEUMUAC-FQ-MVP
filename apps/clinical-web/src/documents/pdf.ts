@@ -233,6 +233,14 @@ class Layout{
    const pg=`Page ${i+1} of ${total}`;
    this.text(truncate(note,this,this.f.regular,7,this.contentW-80),M.x,y,this.f.regular,7,C.ink3);
    this.text(pg,this.W-M.x-this.width(pg,this.f.semibold,7.2),y,this.f.semibold,7.2,C.ink2);
+   const st=this.doc.stamp;
+   if(st){
+    const code=st.code?'Verify '+st.code+' · ':'';
+    const line=code+'Data: '+st.versions;
+    this.text(truncate(line,this,this.f.regular,6.6,this.contentW),M.x,y-10,this.f.regular,6.6,C.ink3);
+    if(st.code&&st.verifyUrl){const w=this.width(code,this.f.regular,6.6);
+     this.page.node.addAnnot(this.pdf.context.register(this.pdf.context.obj({Type:'Annot',Subtype:'Link',Rect:[M.x,y-12,M.x+w,y-3],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFString.of(st.verifyUrl)}})));}
+   }
   });
  }
 }
