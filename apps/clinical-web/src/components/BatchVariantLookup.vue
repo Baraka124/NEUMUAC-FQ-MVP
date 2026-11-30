@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OfficialSourceSearch from './OfficialSourceSearch.vue';
 import {track} from '../services/usage';
 import {previewExport} from '../documents/preview';
 import {computed,onUnmounted,ref} from 'vue';
@@ -65,6 +66,7 @@ function download():void{
  previewExport({content:csv,filename:'neumuacFQ-batch-lookup.csv',format:'csv',kind:'Batch variant lookup'});
  message.value='This batch is exported as recorded research metadata, not verified clinical interpretation.';
 }
+const unresolvedTerms=computed(()=>[...new Set(results.value.filter(r=>r.kind==='candidates'||r.kind==='not-found').map(r=>r.input.trim()).filter(t=>t.length>=3))].slice(0,100));
 </script>
 
 <template>
@@ -142,7 +144,16 @@ function download():void{
       Show next {{Math.min(BATCH_VISIBLE_STEP,remainingResults)}}
     </button>
    </div>
+   <div v-if="unresolvedTerms.length" class="nfq-batch-official" data-testid="nfq-batch-official">
+    <p>{{unresolvedTerms.length}} {{unresolvedTerms.length===1?'entry was':'entries were'}} not resolved exactly. Check them against CFTR2 and ClinVar, accepting legacy, cDNA and protein notation.</p>
+    <OfficialSourceSearch :terms="unresolvedTerms" compact :label="'Check '+unresolvedTerms.length+' in official sources'" />
+   </div>
    <p class="nfq-batch-footnote">Results were retrieved from the current catalog. Unverified candidates and missing records are not evidence of variant absence, therapy response, or treatment eligibility.</p>
   </template>
  </section>
 </template>
+
+<style scoped>
+.nfq-batch-official{margin-top:12px;padding:12px;border:1px dashed var(--nfq-line-strong);border-radius:10px}
+.nfq-batch-official p{margin:0 0 4px;font-size:12.5px;color:var(--nfq-ink-2)}
+</style>
