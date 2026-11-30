@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,watch} from 'vue';
 import type {ResearchHistory} from '../services/liveResearchHistory';
 import type {LiveEvidenceReference} from '../services/liveEvidence';
@@ -66,14 +67,8 @@ function downloadWorksheet():void{
   notice.value='The selected source context or local note failed integrity checks. No worksheet was exported.';
   return;
  }
- const url=URL.createObjectURL(new Blob([content],{type:'text/markdown;charset=utf-8'}));
- try{
-  const anchor=document.createElement('a');
-  anchor.href=url;
-  anchor.download='neumuacFQ-evidence-traceability-'+props.variantId+'.md';
-  document.body.appendChild(anchor);anchor.click();anchor.remove();
-  notice.value='Local working worksheet exported. No scientific decision or server submission occurred.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:content,filename:'neumuacFQ-evidence-traceability-'+props.variantId+'.md',format:'md',kind:'Evidence traceability worksheet'});
+ notice.value='Local working worksheet exported. No scientific decision or server submission occurred.';
 }
 </script>
 

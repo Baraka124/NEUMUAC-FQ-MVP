@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import type {ResearchHistory} from '../services/liveResearchHistory';
@@ -59,13 +60,8 @@ function download():void{
  if(phase.value!=='ready'||!packet.value||!focus.value?.unresolved.length)return;
  const id=props.variantId;
  if(!/^[1-9]\d{0,17}$/.test(id))return;
- const url=URL.createObjectURL(new Blob([packet.value],{type:'text/markdown;charset=utf-8'}));
- try{
-  const anchor=document.createElement('a');
-  anchor.href=url;anchor.download='neumuacFQ-unresolved-review-'+id+'.md';
-  document.body.appendChild(anchor);anchor.click();anchor.remove();
-  message.value='Prepared research metadata exported. No review was submitted or approved.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:packet.value,filename:'neumuacFQ-unresolved-review-'+id+'.md',format:'md',kind:'Unresolved review packet'});
+ message.value='Prepared research metadata exported. No review was submitted or approved.';
 }
 </script>
 

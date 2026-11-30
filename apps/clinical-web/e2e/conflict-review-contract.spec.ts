@@ -71,6 +71,9 @@ test('14H147 unresolved variant is review-prepared only after complete linked so
  await expect(panel.getByRole('status').filter({hasText:'1 linked reference'})).toBeVisible();
  const pending=page.waitForEvent('download');
  await page.getByTestId('nfq-download-review').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const download=await pending;
  expect(download.suggestedFilename()).toBe('neumuacFQ-unresolved-review-18.md');
  const saved=await readFile(await download.path(),'utf8');
@@ -108,6 +111,9 @@ test('14H147 a genuinely empty linked source set is distinguished from failed re
  await expect(page.getByTestId('nfq-download-review')).toBeVisible();
  const download=page.waitForEvent('download');
  await page.getByTestId('nfq-download-review').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const content=await readFile(await (await download).path(),'utf8');
  expect(content).toContain('Variant-linked references (0)');
 });
@@ -160,6 +166,9 @@ test('14H148 creates only explicitly authored, source-located, unverified workin
  await expect(page.getByTestId('nfq-trace-download')).toBeEnabled();
  const download=page.waitForEvent('download');
  await page.getByTestId('nfq-trace-download').click();
+ await expect(page.getByTestId('doc-preview')).toBeVisible();
+ await page.getByTestId('doc-preview-data').click();
+ await page.getByTestId('doc-preview-close').click();
  const file=await download;
  expect(file.suggestedFilename()).toBe('neumuacFQ-evidence-traceability-18.md');
  const content=await readFile(await file.path(),'utf8');

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,nextTick,ref,watch,onUnmounted} from 'vue';
 import type {CuratedSourceClaim} from '../services/curatedSourceClaims';
 import type {LiveEvidenceReference} from '../services/liveEvidence';
@@ -127,14 +128,7 @@ async function exportVerifiedSources(variantId:string):Promise<void>{
    references:first?props.firstReferences:props.secondReferences,
    generatedAt:new Date().toISOString()
   });
-  const url=URL.createObjectURL(new Blob([portableScientificExport(bundle)],{
-   type:'application/json;charset=utf-8'
-  }));
-  try{
-   const anchor=document.createElement('a');
-   anchor.href=url;anchor.download='neumuacfq-reviewed-evidence-'+variantId+'.json';
-   document.body.appendChild(anchor);anchor.click();anchor.remove();
-  }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+  previewExport({content:portableScientificExport(bundle),filename:'neumuacfq-reviewed-evidence-'+variantId+'.json',format:'json',kind:'Reviewed evidence export'});
   notice.value='Approved-source research export requested. Pending drafts and unreviewed molecular claims are excluded.';
  }catch{
   notice.value='A complete independently reviewed source inventory was not verified. No export was produced.';

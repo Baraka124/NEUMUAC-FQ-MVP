@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {ref,watch,onUnmounted,nextTick} from 'vue';
 import {RouterLink,useRoute} from 'vue-router';
 import {computed} from 'vue';
@@ -140,14 +141,8 @@ function downloadEvidencePage():void{
  if(loading.value||error.value||!rows.value.length)return;
  const csv=evidencePageCsv(rows.value);
  if(csv===null){exportNotice.value='This reference page could not be exported safely.';return;}
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- try{
-  const anchor=document.createElement('a');
-  anchor.href=url;anchor.download='neumuacFQ-evidence-page-'+String(page.value+1)+'.csv';
-  document.body.appendChild(anchor);anchor.click();anchor.remove();
-  exportNotice.value='Current page exported. Recorded citations have not been independently validated.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:csv,filename:'neumuacFQ-evidence-page-'+String(page.value+1)+'.csv',format:'csv',kind:'Evidence references'});
+ exportNotice.value='Current page exported. Recorded citations have not been independently validated.';
 }
 watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
 </script>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
+import DocumentPreview from './components/DocumentPreview.vue';
 import { researchWorkspaces, researchShortcuts } from './domain/researchWorkspaces';
 import {connectedResearchDestination} from './domain/connectedResearchNavigation';
 import {authController} from './services/authSession';
@@ -318,4 +319,5 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
       </footer>
     </div>
   </div>
+  <DocumentPreview />
 </template>

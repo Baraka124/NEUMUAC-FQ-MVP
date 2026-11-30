@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,watch} from 'vue';
 import type {CuratedSourceClaim} from '../services/curatedSourceClaims';
 import type {LiveEvidenceReference} from '../services/liveEvidence';
@@ -75,12 +76,7 @@ function exportNotes():void{
  if(!drafts.value.length||!props.active)return;
  try{
   const portable=portableReconciliationResearchNotes(drafts.value);
-  const url=URL.createObjectURL(new Blob([portable],{type:'application/json;charset=utf-8'}));
-  try{
-   const anchor=document.createElement('a');
-   anchor.href=url;anchor.download='neumuacfq-reconciliation-notes-'+props.variantId+'.json';
-   document.body.appendChild(anchor);anchor.click();anchor.remove();
-  }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+  previewExport({content:portable,filename:'neumuacfq-reconciliation-notes-'+props.variantId+'.json',format:'json',kind:'Reconciliation notes'});
   notice.value='Unreviewed research notebook export requested. This is not an approved evidence record.';
  }catch{notice.value='Notebook export failed; no scientific reconciliation is assumed.';}
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink,useRoute,useRouter} from 'vue-router';
 import ContextHelp from '../components/ContextHelp.vue';
@@ -116,13 +117,8 @@ function exportCsv():void{
  if(phase.value!=='ready'||!chronology.value||!variant.value)return;
  const csv=recordedAuditCsv(variant.value,chronology.value);
  if(!csv){exportNotice.value='No complete recorded events are available for a safe export.';return;}
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- try{
-  const link=document.createElement('a');link.href=url;
-  link.download='neumuacFQ-recorded-activity-'+variant.value.id+'.csv';
-  document.body.appendChild(link);link.click();link.remove();
-  exportNotice.value='The retrieved, variant-scoped metadata was exported. This is not a verified audit certificate.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:csv,filename:'neumuacFQ-recorded-activity-'+variant.value.id+'.csv',format:'csv',kind:'Recorded activity'});
+ exportNotice.value='The retrieved, variant-scoped metadata was exported. This is not a verified audit certificate.';
 }
 </script>
 

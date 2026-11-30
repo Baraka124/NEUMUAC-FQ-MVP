@@ -49,6 +49,15 @@
  --nfq-class-vi:#c0367f; --nfq-class-vi-soft:#fcedf5;
 }
 
+/* Print surface: documents preview exactly as they print, in both themes.
+ * Same values as the light theme and as the PDF engine (src/documents/pdf.ts). */
+:root{
+ --nfq-print-paper:#ffffff;--nfq-print-ink:#14233c;--nfq-print-ink-2:#465973;--nfq-print-ink-3:#687b92;
+ --nfq-print-line:#e2e7ee;--nfq-print-brand:#2979ff;--nfq-print-link:#2b66bb;--nfq-print-zebra:#f6f8fb;
+ --nfq-print-note:#eef4ff;--nfq-print-caution-soft:#fdf3e6;--nfq-print-caution:#a15c07;
+ --nfq-print-shadow:rgba(20,35,60,.14);--nfq-print-scrim:rgba(5,9,26,.55);
+}
+
 html:has(.app-frame[data-nfq-theme="midnight"]),
 .app-frame[data-nfq-theme="midnight"]{
  --nfq-canvas:#05091a;
@@ -79,3 +88,4 @@ html:has(.app-frame[data-nfq-theme="midnight"]),
  --nfq-class-v:#c084fc;  --nfq-class-v-soft:#221d45;
  --nfq-class-vi:#f472b6; --nfq-class-vi-soft:#2a1a38;
 }
+

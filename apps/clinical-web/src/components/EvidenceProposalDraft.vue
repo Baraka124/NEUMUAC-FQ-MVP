@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,onUnmounted,watch} from 'vue';
 import type {LiveEvidenceReference} from '../services/liveEvidence';
 import {prepareEvidenceContribution,type SourceCorrectionField} from '../domain/evidenceContributionDraft';
@@ -54,13 +55,8 @@ onUnmounted(()=>{++submitSequence;});
 function downloadDraft():void{
  const packet=prepareEvidenceContribution({reference:props.reference,field:field.value,suggestedValue:suggestedValue.value,rationale:rationale.value});
  if(!packet){notice.value='Enter a valid proposed value and a research rationale of 15–900 characters. No draft was exported.';return;}
- const url=URL.createObjectURL(new Blob([packet],{type:'text/markdown;charset=utf-8'}));
- try{
-  const link=document.createElement('a');link.href=url;
-  link.download='neumuacFQ-source-proposal-'+props.reference.id+'.md';
-  document.body.appendChild(link);link.click();link.remove();
-  notice.value='Unsubmitted proposal downloaded. No record or review status was changed.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:packet,filename:'neumuacFQ-source-proposal-'+props.reference.id+'.md',format:'md',kind:'Source proposal draft'});
+ notice.value='Unsubmitted proposal downloaded. No record or review status was changed.';
 }
 </script>
 <template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {ref,computed,watch,onUnmounted} from 'vue';
 import {RouterLink} from 'vue-router';
 import {authController,authSessionProvider} from '../services/authSession';
@@ -114,13 +115,8 @@ async function save():Promise<void>{
 function download():void{
  if(phase.value!=='ready'||!access.value)return;
  const data=sourceAcquisitionCsv(visibleRecords.value);
- const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
- try{
-  const anchor=document.createElement('a');
-  anchor.href=url;anchor.download='neumuacFQ-source-acquisition-worklist.csv';
-  document.body.appendChild(anchor);anchor.click();anchor.remove();
-  notice.value='Filtered research acquisition worksheet exported. Triage is not source validation.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:data,filename:'neumuacFQ-source-acquisition-worklist.csv',format:'csv',kind:'Source acquisition worklist'});
+ notice.value='Filtered research acquisition worksheet exported. Triage is not source validation.';
 }
 watch([query,statusFilter],()=>{page.value=0;focus.value=null;});
 watch([

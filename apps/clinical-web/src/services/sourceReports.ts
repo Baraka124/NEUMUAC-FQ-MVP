@@ -4,6 +4,7 @@
  */
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
+import {inline,type Block,type ExportDocument,type Inline,type MetaItem} from '../documents/model';
 import {decodeVariantSources,type VariantSources} from './variantSources';
 
 export type ReportSection='catalogue_only'|'sources_disagree'|'source_changes'|'catalogue_missing'|'official_uncertain';
@@ -119,3 +120,51 @@ export const SECTION_NOTE:Readonly<Record<ReportSection,string>>=Object.freeze({
  catalogue_missing:'An official classification exists that the catalogue could adopt after review.',
  official_uncertain:'The catalogue states a firm classification; CFTR2 and ClinVar report uncertain or conflicting significance.'
 });
+
+/* ---------- PDF document ---------- */
+const CHANGE_WORD:Record<string,string>={reclassified:'reclassified',removed:'removed',review_changed:'review status changed',added:'added'};
+const dateText=(d:string|null)=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+const stars=(n:number|null)=>n===null?'':' · '+'★'.repeat(n)+'☆'.repeat(4-n);
+function paperLine(p:ReportPaper,extra=''):Inline{
+ return [{text:p.title,href:p.url},{text:' — '+[p.journal,p.year].filter(Boolean).join(', ')+' · PMID '+p.pmid+extra}];
+}
+/** The divergence report as a document for the PDF engine. */
+export function sourceReportDocument(r:SourceReport):ExportDocument{
+ const meta:MetaItem[]=[
+  {label:'Report',value:inline('#'+r.id+' · '+(r.trigger==='manual'?'requested run':'monthly background run'))},
+  {label:'Catalogue variants compared',value:inline(r.variants.toLocaleString('en-GB'))},
+  {label:'CFTR2 release',value:inline(dateText(r.cftr2Release))},
+  {label:'ClinVar snapshot',value:inline(dateText(r.clinvarSnapshot))},
+  {label:'PubMed searched',value:inline(r.literatureAt?dateText(r.literatureAt.slice(0,10)):'Not searched')}
+ ];
+ const blocks:Block[]=[
+  {type:'note',tone:'info',text:inline('The catalogue was not changed. Each item below is a witness comparison for a reviewer to decide on. PubMed results are papers whose title or abstract names the variant; they are not appraised.')},
+  {type:'table',caption:'Summary',columns:[{label:'Section'},{label:'Variants',align:'right'}],rows:REPORT_SECTIONS.map(k=>[inline(SECTION_TITLE[k]),inline(r.items[k].length)])}
+ ];
+ for(const k of REPORT_SECTIONS){
+  const items=r.items[k];
+  blocks.push({type:'heading',level:2,text:SECTION_TITLE[k]+' ('+items.length+')'},{type:'paragraph',tone:'muted',text:inline(SECTION_NOTE[k])});
+  if(!items.length){blocks.push({type:'paragraph',tone:'muted',text:inline('None in this report.')});continue;}
+  for(const i of items){
+   const s=i.sources;
+   blocks.push({type:'heading',level:3,text:i.legacyName+([i.proteinName,i.cdnaName].filter(x=>x&&x!==i.legacyName).length?'  ·  '+[i.proteinName,i.cdnaName].filter(x=>x&&x!==i.legacyName).join(' · '):'')});
+   const links:Inline=[...(i.links.clinvar&&s.clinvar.accession?[{text:s.clinvar.accession,href:i.links.clinvar}]:[{text:s.clinvar.listed?'Listed':'No record'}]),...(s.clinvar.listed?[{text:': '+(s.clinvar.value??'No classification')+stars(s.clinvar.stars)}]:[])];
+   blocks.push({type:'meta',items:[
+    {label:'Your catalogue',value:[{text:s.catalogue.value??'Not interpreted'},...(i.addedAt?[{text:' · since '+dateText(i.addedAt)}]:[])]},
+    {label:'CFTR2',value:s.cftr2.listed&&i.links.cftr2?[{text:s.cftr2.value??'Not interpreted',href:i.links.cftr2},{text:' · '+dateText(s.cftr2.release)}]:inline(s.cftr2.listed?(s.cftr2.value??'Not interpreted'):'Not listed')},
+    {label:'ClinVar',value:links}
+   ]});
+   const changes=i.pendingChanges.length?i.pendingChanges:s.changes;
+   if(changes.length)blocks.push({type:'list',items:changes.map(c=>inline(dateText(c.toSnapshot)+': '+(c.source==='cftr2'?'CFTR2':'ClinVar')+' '+(CHANGE_WORD[c.kind]??c.kind)+(c.kind==='removed'?' (was '+(c.from??'—')+')':c.kind==='added'?' as '+(c.to??'—'):' '+(c.from??'—')+' → '+(c.to??'—'))))});
+   if(i.catalogPapers.length)blocks.push({type:'paragraph',text:inline('Catalogue references naming the variant',{strong:true})},{type:'list',ordered:true,items:i.catalogPapers.map(p=>paperLine(p,p.review?' · '+(p.review==='accepted'?'accepted':'awaiting review'):''))});
+   const lit=r.literature[String(i.variantId)];
+   if(lit){
+    blocks.push({type:'paragraph',text:[{text:'PubMed papers naming the variant: '+lit.total,strong:true},...(lit.total&&lit.searchUrl?[{text:' · '},{text:'full search',href:lit.searchUrl}]:[])]});
+    if(lit.papers.length)blocks.push({type:'list',ordered:true,items:lit.papers.map(p=>paperLine(p))});
+   }
+  }
+ }
+ return {kind:'Source divergence report',title:'Catalogue compared with official sources',subtitle:'CFTR2 and ClinVar witnesses side by side, with the literature that names each variant',
+  generatedAt:r.generatedAt,meta,blocks,filename:'neumuacFQ-source-divergence-report-'+r.id,orientation:'portrait',
+  footnote:'neumuacFQ · CFTR2 (cftr2.org) and NCBI ClinVar/PubMed. Research information, not clinically validated.'};
+}

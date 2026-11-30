@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import { computed, nextTick, ref, watch, onUnmounted, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import VariantFilterPanel from '../components/VariantFilterPanel.vue';
@@ -161,13 +162,8 @@ function downloadSavedWorklist():void{
  if(!savedIds.value.length)return;
  const csv=portableSavedVariantsCsv(savedIds.value,window.location.href);
  if(!csv){savedNotice.value='Portable record links could not be created. No export was produced.';return;}
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- try{
-  const a=document.createElement('a');a.href=url;a.download='neumuacFQ-saved-variant-links.csv';
-  document.body.appendChild(a);a.click();a.remove();
-  savedNotice.value='Saved record links exported. Open each record for current scientific information.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:csv,filename:'neumuacFQ-saved-variant-links.csv',format:'csv',kind:'Saved variant links'});
+ savedNotice.value='Saved record links exported. Open each record for current scientific information.';
 }
 
 const selectedFromSearch=ref(false);
@@ -208,60 +204,30 @@ function downloadConflictReviewPacket():void{
  }
  const packet=prepareConflictReviewPacket(selected.value.id,researchHistory.value,linkedEvidence.value,true);
  if(!packet){reviewPacketNotice.value='A consistent unresolved research packet could not be prepared.';return;}
- const url=URL.createObjectURL(new Blob([packet],{type:'text/markdown;charset=utf-8'}));
- try{
-  const link=document.createElement('a');link.href=url;
-  link.download='neumuacFQ-conflict-review-'+selected.value.id+'.md';
-  document.body.appendChild(link);link.click();link.remove();
-  reviewPacketNotice.value='Review packet downloaded. No records were changed.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:packet,filename:'neumuacFQ-conflict-review-'+selected.value.id+'.md',format:'md',kind:'Conflict review packet',subtitle:selected.value.legacyName});
+ reviewPacketNotice.value='Review packet opened. No records were changed.';
 }
 
 const briefBusy=ref(false);
 const briefStatus=ref('');
-const printableBrief=ref('');
 let briefAbort:AbortController|null=null;
-watch(selected,()=>{briefAbort?.abort();briefBusy.value=false;briefStatus.value='';printableBrief.value='';});
-function printResearchDossier(){
- if(!printableBrief.value)return;
- const frame=document.createElement('iframe');frame.title='Printable research dossier';frame.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';
- document.body.appendChild(frame);
- const doc=frame.contentDocument,win=frame.contentWindow;
- if(!doc||!win){frame.remove();return;}
- const style=doc.createElement('style');style.textContent='@page{margin:18mm}body{font:11pt Arial,sans-serif;color:#20354d}h1{font: bold 18pt Arial;margin-bottom:18pt}pre{font:10pt/1.55 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}';doc.head.appendChild(style);
- const title=doc.createElement('h1');title.textContent='neumuacFQ | Research dossier';doc.body.appendChild(title);
- const body=doc.createElement('pre');body.textContent=printableBrief.value;doc.body.appendChild(body);
- win.addEventListener('afterprint',()=>frame.remove(),{once:true});
- try{win.focus();win.print();}catch{frame.remove();briefStatus.value='Print preview could not be opened.';}
-}
-async function exportResearchBrief(mode:'copy'|'download'|'print'):Promise<void>{
+watch(selected,()=>{briefAbort?.abort();briefBusy.value=false;briefStatus.value='';});
+async function exportResearchBrief(mode:'copy'|'preview'):Promise<void>{
  if(!selected.value||!config||briefBusy.value)return;
  const id=selected.value.id,controller=new AbortController();
  briefAbort?.abort();briefAbort=controller;
  briefBusy.value=true;briefStatus.value='';
  try{
-  const contents=mode!=='download'
+  const contents=mode==='copy'
    ?await createVariantResearchBrief(config,id,fetch,controller.signal)
    :await createVariantResearchBriefMarkdown(config,id,fetch,controller.signal);
   if(controller.signal.aborted||selected.value?.id!==id)return;
-  if(mode==='print'){
-   printableBrief.value=contents;
-   briefStatus.value='Printable research dossier prepared. Review it before printing.';
-  }else if(mode==='copy'){
+  if(mode==='copy'){
    await navigator.clipboard.writeText(contents);
    if(!controller.signal.aborted&&selected.value?.id===id)briefStatus.value='Research brief copied with current recorded fields and references.';
   }else{
-   const file=new Blob([contents],{type:'text/markdown;charset=utf-8'});
-   const url=URL.createObjectURL(file);
-   try{
-    const link=document.createElement('a');
-    link.href=url;link.download='neumuacFQ-variant-'+id+'-research-brief.md';
-    document.body.appendChild(link);link.click();link.remove();
-    briefStatus.value='Research brief downloaded as Markdown.';
-   }finally{
-    // Allow the browser to resolve the user-initiated download before revoking.
-    window.setTimeout(()=>URL.revokeObjectURL(url),5000);
-   }
+   previewExport({content:contents,filename:'neumuacFQ-variant-'+id+'-research-brief.md',format:'md',kind:'Variant research brief',subtitle:selected.value?.legacyName});
+   briefStatus.value='Research brief opened for review.';
   }
  }catch{
   if(!controller.signal.aborted&&selected.value?.id===id)
@@ -872,19 +838,14 @@ function select(id:string):void{
      <div v-if="!selectedFromSearch&&scientificDetailsOpen" class="nfq-dossier-report">
       <div class="variant-export-actions" role="group" aria-label="Research brief actions">
        <button type="button" :disabled="briefBusy" @click="exportResearchBrief('copy')">{{briefBusy?'Preparing brief…':'Copy research brief'}}</button>
-       <button type="button" :disabled="briefBusy" @click="exportResearchBrief('download')">Download .md</button>
-       <button type="button" :disabled="briefBusy" @click="exportResearchBrief('print')">Prepare printable dossier</button>
+       <button type="button" :disabled="briefBusy" data-testid="research-brief-preview" @click="exportResearchBrief('preview')">Preview research brief · PDF</button>
        <ContextHelp label="About the research brief" title="Research brief and provenance">
         <p>The brief is generated on request from the current live variant record, recorded scientific metadata and complete accessible reference links.</p>
         <p>It includes recorded source identifiers, citation details and database labels. Neither the source labels nor the scientific interpretation have been independently verified.</p>
-        <p>The printable research dossier can be saved as PDF through the browser. It is not a clinical report, patient record or treatment recommendation. If any required read fails, no brief is produced.</p>
+        <p>The preview can be saved as a designed PDF or as the Markdown file. It is not a clinical report, patient record or treatment recommendation. If any required read fails, no brief is produced.</p>
        </ContextHelp>
        <p role="status" v-if="briefStatus" class="nfq-brief-status">{{briefStatus}}</p>
       </div>
-      <section v-if="printableBrief" class="nfq-print-preview" aria-label="Printable research dossier">
-       <div class="nfq-print-actions"><button type="button" @click="printResearchDossier">Print / Save PDF</button><button type="button" @click="printableBrief=''">Close preview</button></div>
-       <pre>{{printableBrief}}</pre>
-      </section>
      </div>
      </template>
      <template v-else>

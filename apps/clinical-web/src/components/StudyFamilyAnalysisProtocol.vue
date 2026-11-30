@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref} from 'vue';
 import {THERAPIES,type CoreModulatorId} from '../domain/therapyRegistry';
 import {ENDPOINTS,type EndpointCode} from '../domain/researchEndpointNormalization';
@@ -29,16 +30,8 @@ const gateLabels={
 function exportPlan():void{
  const result=protocol.value;
  if(result.protocol!==ANALYSIS_PROTOCOL_ID)return;
- const url=URL.createObjectURL(new Blob([analysisProtocolJson(result)],{
-  type:'application/json;charset=utf-8'
- }));
- try{
-  const link=document.createElement('a');
-  link.href=url;
-  link.download='neumuacFQ-analysis-protocol-v1-'+result.sourceSnapshotSha256.slice(0,12)+'.json';
-  document.body.appendChild(link);link.click();link.remove();
-  notice.value='Analysis planning manifest exported. No model was trained or statistically validated.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:analysisProtocolJson(result),filename:'neumuacFQ-analysis-protocol-v1-'+result.sourceSnapshotSha256.slice(0,12)+'.json',format:'json',kind:'Analysis protocol'});
+ notice.value='Analysis planning manifest exported. No model was trained or statistically validated.';
 }
 </script>
 <template>

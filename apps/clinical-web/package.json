@@ -18,20 +18,22 @@
     "test:migration": "node --test tests/audit-therapy-snapshot.test.mjs tests/reconcile-therapy-baseline.test.mjs"
   },
   "dependencies": {
-    "vue": "3.5.18",
-    "vue-router": "4.5.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "@supabase/supabase-js": "2.57.0",
+    "pdf-lib": "1.17.1",
     "pinia": "3.0.3",
-    "@supabase/supabase-js": "2.57.0"
+    "vue": "3.5.18",
+    "vue-router": "4.5.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.1",
     "@types/node": "22.18.6",
     "@vitejs/plugin-vue": "6.0.1",
+    "tsx": "4.20.5",
     "typescript": "5.9.2",
     "vite": "7.1.5",
     "vitest": "3.2.4",
-    "vue-tsc": "3.1.0",
-    "@playwright/test": "1.56.1",
-    "tsx": "4.20.5"
+    "vue-tsc": "3.1.0"
   },
   "overrides": {
     "rollup": "4.68.4"

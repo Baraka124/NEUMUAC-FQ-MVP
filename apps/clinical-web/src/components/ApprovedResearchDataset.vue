@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {previewExport} from '../documents/preview';
 import {computed,ref,watch,onUnmounted} from 'vue';
 import {RouterLink} from 'vue-router';
 import {authController,authSessionProvider} from '../services/authSession';
@@ -85,16 +86,8 @@ function toggle():void{
 function download(kind:'json'|'csv'):void{
  if(!snapshot.value||!access.value||phase.value!=='ready')return;
  const data=kind==='json'?approvedDatasetJson(snapshot.value):approvedDatasetCsv(snapshot.value);
- const url=URL.createObjectURL(new Blob([data],{
-  type:kind==='json'?'application/json;charset=utf-8':'text/csv;charset=utf-8'
- }));
- try{
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='neumuacFQ-approved-research-'+snapshot.value.snapshotSha256.slice(0,12)+'.'+kind;
-  document.body.appendChild(a);a.click();a.remove();
-  notice.value='Source-approved dataset exported. This does not establish model-training suitability or clinical validity.';
- }finally{window.setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ previewExport({content:data,filename:'neumuacFQ-approved-research-'+snapshot.value.snapshotSha256.slice(0,12)+'.'+kind,format:kind,kind:'Approved research dataset'});
+ notice.value='Source-approved dataset exported. This does not establish model-training suitability or clinical validity.';
 }
 watch(filter,()=>{page.value=0;});
 watch([
