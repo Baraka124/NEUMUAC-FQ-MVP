@@ -35,7 +35,7 @@ const sets=computed(()=>result.value?[
  <div class="nfq-sc" data-testid="variant-source-check">
   <button type="button" class="nfq-sc-trigger" :aria-expanded="open" aria-controls="nfq-sc-panel" data-testid="verify-sources" @click="toggle">
    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5l5 2v4c0 3.2-2.1 5.6-5 7-2.9-1.4-5-3.8-5-7v-4z M5.6 8.1l1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-   {{open?'Hide verification':'Verify with official sources'}}
+   {{open?'Hide verification':'Verify with sources'}}
   </button>
   <section v-if="open" id="nfq-sc-panel" class="nfq-sc-panel" :aria-label="'Live source verification for '+variantName" aria-live="polite">
    <header class="nfq-sc-head">
@@ -100,8 +100,9 @@ const sets=computed(()=>result.value?[
 
 <style scoped>
 .nfq-sc{display:contents}
-.nfq-sc-trigger{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 14px;border-radius:8px;border:1px solid var(--nfq-brand);background:var(--nfq-brand);color:var(--nfq-on-accent);font:inherit;font-size:13px;font-weight:620;cursor:pointer}
-.nfq-sc-trigger[aria-expanded="true"]{background:transparent;color:var(--nfq-accent-text);border-color:var(--nfq-line-strong)}
+.nfq-sc-trigger{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--nfq-line-strong);background:transparent;color:var(--nfq-accent-text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+.nfq-sc-trigger:hover{border-color:var(--nfq-brand);background:var(--nfq-sunken)}
+.nfq-sc-trigger[aria-expanded="true"]{background:var(--nfq-sunken);border-color:var(--nfq-brand)}
 .nfq-sc-trigger:focus-visible{outline:2px solid var(--nfq-brand);outline-offset:2px}
 .nfq-sc-panel{flex-basis:100%;margin-top:10px;border:1px solid var(--nfq-line);border-radius:12px;background:var(--nfq-paper);padding:16px 18px;color:var(--nfq-ink)}
 .nfq-sc-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--nfq-line)}

@@ -2,6 +2,7 @@
 // CFTR set become dated snapshots; changes go to nfq_reference.source_changes for review.
 // The catalogue is never overwritten. Authorised by a single-use token issued by the database
 // (public.nfq_refresh_token_issue('source_refresh')), sent in the x-nfq-refresh-token header.
+// Body {"mode":"report"} builds the divergence report and attaches literature (chained after a full run).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import * as XLSX from "npm:xlsx@0.18.5";
 
@@ -92,15 +93,77 @@ async function refreshClinvar() {
   return { count, ingested };
 }
 
+// Literature for report variants: papers naming the variant in title/abstract, CF/CFTR context,
+// errata, retractions and animal-only studies excluded. Same rules as the dossier's Verify panel.
+function reportNames(names: unknown): string[] {
+  const out: string[] = [];
+  for (const n of Array.isArray(names) ? names : []) {
+    const t = String(n ?? "").trim();
+    if (t.length < 4 || t.length > 60 || /^(p\.)?[\[(]?\?/.test(t) || /[";\[\]]/.test(t)) continue;
+    if (!out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+async function attachLiterature(reportId: number) {
+  const targets: { variantId: number; names: string[] }[] = await rpc("nfq_source_report_literature_targets", { p_report_id: reportId });
+  const hits: Record<string, { ids: string[]; total: number; query: string }> = {};
+  // Three searches per second (NCBI's limit without an API key), run concurrently in batches.
+  const jobs = targets.map(t => ({ id: String(t.variantId), names: reportNames(t.names) })).filter(j => j.names.length);
+  for (let i = 0; i < jobs.length; i += 3) {
+    const started = Date.now();
+    await Promise.all(jobs.slice(i, i + 3).map(async j => {
+      const query = "(" + j.names.map(n => `"${n}"[tiab]`).join(" OR ") + ") AND (cystic fibrosis[tiab] OR CFTR[tiab])" +
+        ' NOT ("published erratum"[pt] OR "retracted publication"[pt]) NOT (animals[mh] NOT humans[mh])';
+      const s = await eutils("esearch.fcgi", { db: "pubmed", term: query, retmax: "5", sort: "relevance" });
+      const ids = (s.esearchresult?.idlist ?? []).filter((x: string) => /^\d{1,12}$/.test(x));
+      hits[j.id] = { ids, total: Number(s.esearchresult?.count) || 0, query };
+    }));
+    await sleep(Math.max(0, 1050 - (Date.now() - started)));
+  }
+  const all = [...new Set(Object.values(hits).flatMap(h => h.ids))];
+  const meta: Record<string, unknown> = {};
+  for (let i = 0; i < all.length; i += 150) {
+    await sleep(360);
+    const r = await eutils("esummary.fcgi", { db: "pubmed", id: all.slice(i, i + 150).join(",") });
+    for (const id of all.slice(i, i + 150)) {
+      const d = r.result?.[id];
+      if (!d || d.error) continue;
+      meta[id] = { pmid: id, title: String(d.title ?? "").slice(0, 600), journal: d.fulljournalname ?? d.source ?? null,
+        year: Number(String(d.pubdate ?? "").slice(0, 4)) || null,
+        pubTypes: Array.isArray(d.pubtype) ? d.pubtype.slice(0, 12) : [], url: `https://pubmed.ncbi.nlm.nih.gov/${id}/` };
+    }
+  }
+  const literature: Record<string, unknown> = {};
+  for (const [vid, h] of Object.entries(hits)) {
+    literature[vid] = { total: h.total, searchUrl: "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(h.query),
+      papers: h.ids.map(id => meta[id]).filter(Boolean) };
+  }
+  const n = await rpc("nfq_source_report_attach_literature", { p_report_id: reportId, p_literature: literature });
+  return { variantsSearched: n, papers: all.length };
+}
+
 Deno.serve(async (req: Request) => {
   const token = req.headers.get("x-nfq-refresh-token") ?? "";
   if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.json({ error: "unauthorised" }, { status: 401 });
   const ok = await rpc("nfq_refresh_token_consume", { p_token: token, p_purpose: "source_refresh" }).catch(() => false);
   if (ok !== true) return Response.json({ error: "unauthorised" }, { status: 401 });
-  const result: Record<string, unknown> = { started_at: new Date().toISOString() };
+  const body = await req.json().catch(() => ({}));
+  const mode = body?.mode === "report" ? "report" : "full";
+  const result: Record<string, unknown> = { started_at: new Date().toISOString(), mode };
+  if (mode === "report") {
+    try {
+      const reportId: number = await rpc("nfq_source_refresh_report", {});
+      result.report = reportId;
+      result.literature = await attachLiterature(reportId);
+    } catch (e) { result.report_error = String((e as Error).message); }
+    return Response.json(result);
+  }
   try { result.cftr2 = await refreshCftr2(); } catch (e) { result.cftr2_error = String((e as Error).message); }
   try { result.clinvar = await refreshClinvar(); } catch (e) { result.clinvar_error = String((e as Error).message); }
   try { result.finalize = await rpc("nfq_source_refresh_finalize", { p_clinvar_date: new Date().toISOString().slice(0, 10) }); }
   catch (e) { result.finalize_error = String((e as Error).message); }
+  try { result.report_chained = await rpc("nfq_source_refresh_chain_report", {}); }
+  catch (e) { result.report_chain_error = String((e as Error).message); }
   return Response.json(result);
 });
