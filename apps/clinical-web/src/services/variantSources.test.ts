@@ -23,10 +23,10 @@ describe('variant sources',()=>{
   expect(()=>decodeVariantSources({...r117h,catalogue:{...r117h.catalogue,origin:'master'}})).toThrow();
   expect(decodeVariantSources({...removed,changes:[{source:'x',kind:'added',toSnapshot:'2026-01-30'}]}).changes).toEqual([]);
  });
- it('calls the anonymous RPC',async()=>{
+ it('calls the read-only RPC with GET',async()=>{
   let sent:unknown=null;
-  const t=(async(url:string,init:RequestInit)=>{sent=[url,JSON.parse(String(init.body))];return new Response(JSON.stringify(r117h),{status:200});}) as unknown as typeof fetch;
+  const t=(async(url:string,init:RequestInit)=>{sent=[url,init.method];return new Response(JSON.stringify(r117h),{status:200});}) as unknown as typeof fetch;
   const d=await createVariantSourcesClient({endpoint:'https://x.supabase.co',publishableKey:'k',enabled:true},t).get(5);
-  expect(sent).toEqual(['https://x.supabase.co/rest/v1/rpc/nfq_variant_sources',{p_variant_id:5}]);expect(d?.status).toBe('all_agree');
+  expect(sent).toEqual(['https://x.supabase.co/rest/v1/rpc/nfq_variant_sources?p_variant_id=5','GET']);expect(d?.status).toBe('all_agree');
  });
 });

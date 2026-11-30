@@ -56,9 +56,10 @@ export function createVariantSourcesClient(config:ReadOnlyConfig,transport:typeo
  return {async get(variantId,signal){
   if(!Number.isSafeInteger(variantId)||variantId<=0)return null;
   let r:Response;
-  try{r=await transport(new URL('/rest/v1/rpc/nfq_variant_sources',endpoint).toString(),{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal,
-   headers:{apikey:config.publishableKey,Authorization:'Bearer '+config.publishableKey,'Content-Type':'application/json',Accept:'application/json'},
-   body:JSON.stringify({p_variant_id:variantId})});}
+  // Read-only (STABLE) function: GET keeps the dossier free of write-shaped requests.
+  const url=new URL('/rest/v1/rpc/nfq_variant_sources',endpoint);url.searchParams.set('p_variant_id',String(variantId));
+  try{r=await transport(url.toString(),{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',signal,
+   headers:{apikey:config.publishableKey,Authorization:'Bearer '+config.publishableKey,Accept:'application/json'}});}
   catch(e){if(signal?.aborted)throw e;throw new VariantSourcesError('The source comparison could not be reached.');}
   if(!r.ok)throw new VariantSourcesError('The source comparison did not answer.');
   const payload:unknown=await r.json().catch(()=>null);

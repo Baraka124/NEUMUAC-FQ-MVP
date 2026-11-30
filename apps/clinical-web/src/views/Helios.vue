@@ -9,6 +9,7 @@ import HeliosFindings from '../components/HeliosFindings.vue';
 import HeliosHistory from '../components/HeliosHistory.vue';
 import CurationWorklist from '../components/CurationWorklist.vue';
 import EvidenceReviewQueue from '../components/EvidenceReviewQueue.vue';
+import SourceChangesQueue from '../components/SourceChangesQueue.vue';
 import {researcherRole} from '../services/researchRole';
 import {configuredHeliosFindingsClient,canReadHeliosFindings,canReviewHeliosFindings} from '../services/heliosFindings';
 // NFQ-022/023: findings review for verified research members; anonymous visitors keep the read-only preparation view.
@@ -116,6 +117,7 @@ const areas=[
       <p v-if="area.id==='history'">Review chronology requires verified reviewer permissions and traceable source records.</p>
      </ContextHelp>
     </header>
+    <SourceChangesQueue v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <EvidenceReviewQueue v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <CurationWorklist v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <HeliosFindings v-if="area.id==='queue'&&canReadFindings&&findingsClient" :client="findingsClient" :can-review="canReviewFindings" @decided="historyKey++"/>

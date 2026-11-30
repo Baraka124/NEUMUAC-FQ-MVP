@@ -12,7 +12,7 @@ export const SOURCES:Record<number,unknown>={
 export async function routeVariantSources(page:Page){
  await page.route(/\/rest\/v1\/rpc\/nfq_variant_sources/,async route=>{
   if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});return;}
-  const id=Number((route.request().postDataJSON() as {p_variant_id?:number})?.p_variant_id);
+  const id=Number(new URL(route.request().url()).searchParams.get('p_variant_id'));
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(SOURCES[id]??null)});
  });
 }
