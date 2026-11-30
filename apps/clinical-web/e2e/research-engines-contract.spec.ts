@@ -682,3 +682,28 @@ test('bot-drafted corrections: a curator adopts a draft as their own proposal; n
  expect(calls.map(c=>c.fn)).toEqual(['nfq_curation_drafts_list','nfq_curation_draft_adopt']);
  expect(calls[1]!.body).toEqual({p_id:5});
 });
+
+test('watchlists: a member follows a variant and sees official-source changes on the overview',async({page})=>{
+ await setup(page,'verified');
+ let following=false;const posts:unknown[]=[];
+ await page.route(/\/rest\/v1\/rpc\/nfq_follow(_status|_set|s_list|s_mark_seen)(\?|$)/,async route=>{
+  const req=route.request();if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  const fn=new URL(req.url()).pathname.split('/').pop()!;
+  const json=(v:unknown)=>route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(v)});
+  if(fn==='nfq_follow_status')return json({following});
+  if(fn==='nfq_follow_set'){const b=req.postDataJSON() as {p_follow:boolean};posts.push(b);following=b.p_follow;return json({following});}
+  return json(following?[{variantId:18,legacyName:'R117H',proteinName:'p.Arg117His',status:'all_agree',newCount:1,lastSeenAt:'2026-11-30T10:00:00Z',
+   pendingProposals:0,openDrafts:0,changes:[{source:'clinvar',kind:'review_changed',from:'criteria provided, single submitter',to:'reviewed by expert panel',toSnapshot:'2026-11-30',isNew:true}]}]:[]);
+ });
+ await page.goto('/#/variants/18');
+ const btn=page.getByTestId('follow-variant');
+ await expect(btn).toHaveText(/Follow/);
+ await expect(btn).toHaveAttribute('aria-pressed','false');
+ await btn.click();
+ await expect(btn).toHaveAttribute('aria-pressed','true');
+ expect(posts).toEqual([{p_variant_id:18,p_follow:true}]);
+ await page.goto('/#/workspace');
+ const card=page.getByTestId('following-card');
+ await expect(card).toContainText('1 new');
+ await expect(card.getByTestId('following-item')).toContainText('ClinVar changed review status: criteria provided, single submitter → reviewed by expert panel');
+});

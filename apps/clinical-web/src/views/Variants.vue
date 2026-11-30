@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import OfficialSourceSearch from '../components/OfficialSourceSearch.vue';
+import FollowVariant from '../components/FollowVariant.vue';
 import {notationOnly,track} from '../services/usage';
 import {configuredResolver,matchReason,type Resolution} from '../services/variantResolve';
 import {previewExport} from '../documents/preview';
@@ -671,6 +672,7 @@ function select(id:string):void{
         <span v-else-if="notationMatch&&selected.id===notationMatch.id" class="discovery-exact-chip" :title="'Matched because '+notationMatch.reason" data-testid="notation-match-chip">Found via {{notationMatch.term}}</span>
         <div class="nfq-record-actions" role="group" aria-label="Record actions">
          <VariantGeographyShortcut v-if="!selectedFromSearch" :variant-id="selected.id" :variant-name="variantDisplayName(selected)" />
+         <FollowVariant v-if="!selectedFromSearch&&Number(selected.id)>0" :variant-id="Number(selected.id)" />
          <button v-if="!selectedFromSearch" type="button" class="nfq-save-record" data-testid="save-current-variant" :aria-pressed="selectedIsSaved" @click="changeSavedVariant(selected.id)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>
           {{selectedIsSaved?'Saved':'Save'}}
