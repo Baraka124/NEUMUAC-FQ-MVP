@@ -683,6 +683,36 @@ test('bot-drafted corrections: a curator adopts a draft as their own proposal; n
  expect(calls[1]!.body).toEqual({p_id:5});
 });
 
+test('literature watch: a contributor adds a new paper as pending evidence; background mentions stay a count',async({page})=>{
+ await setup(page,'verified');
+ const calls:{fn:string;method:string;url:string;body:unknown}[]=[];
+ await page.route(/\/rest\/v1\/rpc\/nfq_literature_(hits_list|watch_runs|hit_adopt|hit_dismiss)(\?|$)/,async route=>{
+  const req=route.request();if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  const fn=new URL(req.url()).pathname.split('/').pop()!;calls.push({fn,method:req.method(),url:req.url(),body:req.method()==='POST'?req.postDataJSON():null});
+  const json=(v:unknown)=>route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(v)});
+  if(fn==='nfq_literature_watch_runs')return json([{id:2,from:'2026-09-01',to:'2026-11-30',status:'completed',papersFound:542,papersRead:534,hits:82,drafts:47,background:35,
+   searchUrl:'https://pubmed.ncbi.nlm.nih.gov/?term=cystic+fibrosis'}]);
+  if(fn==='nfq_literature_hits_list')return json({total:1,counts:{open:1,background:35},items:[{id:9,variantId:31,legacyName:'N1303K',proteinName:'p.Asn1303Lys',
+   pmid:'41234567',url:'https://pubmed.ncbi.nlm.nih.gov/41234567/',matchedName:'N1303K',inTitle:true,status:'open',createdAt:'2026-11-30T16:10:00Z',
+   title:'Elexacaftor/Tezacaftor/Ivacaftor in Cystic Fibrosis and N1303K Variant',journal:'Pediatric Pulmonology',year:2026,abstractExcerpt:'We report…',
+   grade:{design:'observational',grade:'moderate',basis:'pubmed_pubtype'},decisionNote:null,linkId:null}]});
+  return json({hitId:9,linkId:301});
+ });
+ await page.goto('/#/helios');
+ const box=page.getByTestId('literature-watch');
+ await expect(box).toContainText('1 to review');
+ await expect(box.getByTestId('literature-watch-run')).toContainText('534 papers read, 82 variant mentions, 47 to review, 35 background');
+ await expect(box.getByTestId('literature-tab-background')).toContainText('35');
+ const h=box.getByTestId('literature-hit').first();
+ await expect(h).toContainText('In title as N1303K');
+ await expect(h).toContainText('Observational · Moderate');
+ await h.getByTestId('literature-hit-adopt').click();
+ await expect(box).toContainText('N1303K: PMID 41234567 added as pending reference #301. A reviewer accepts or rejects it');
+ const reads=calls.filter(c=>c.fn!=='nfq_literature_hit_adopt');
+ expect(reads.every(c=>c.method==='GET')).toBe(true);
+ expect(calls.find(c=>c.fn==='nfq_literature_hit_adopt')!.body).toEqual({p_id:9});
+});
+
 test('watchlists: a member follows a variant and sees official-source changes on the overview',async({page})=>{
  await setup(page,'verified');
  let following=false;const posts:unknown[]=[];

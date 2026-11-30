@@ -44,6 +44,7 @@ import {compareRecordedClassSnapshots} from '../domain/recordedClassSnapshotComp
 import {recordedConflictFocus} from '../domain/recordedConflictFocus';
 import VariantVerdict from '../components/VariantVerdict.vue';
 import VariantSourceCheck from '../components/VariantSourceCheck.vue';
+import LiteratureWatch from '../components/LiteratureWatch.vue';
 import {prepareConflictReviewPacket} from '../domain/conflictReviewPacket';
 import { createReadOnlyRepository, readConfigFromEnvironment, variantDisplayName, formatReadStatus, type RealVariant, type RealVariantSource } from '../services/liveVariants';
 const route=useRoute(),router=useRouter();
@@ -57,6 +58,7 @@ const liveMode = Boolean(config);
 const curatedAccess=computed(()=>Boolean(config)&&import.meta.env.VITE_NFQ_VARIANT_CURATION_ENABLED!=='false'&&
  authController?.state.phase==='signed-in'&&researcherRole.phase==='verified'&&
  ['contributor','reviewer','administrator'].includes(researcherRole.role??''));
+const researchMember=computed(()=>Boolean(config)&&authController?.state.phase==='signed-in'&&researcherRole.phase==='verified'&&Boolean(researcherRole.role));
 const variantAccessLabel=computed(()=>{
  if(!liveMode)return 'Data connection required';
  if(curatedAccess.value)return 'Research curation · Independent review';
@@ -702,6 +704,7 @@ function select(id:string):void{
         <div id="nfq-variant-curation" tabindex="-1">
         <VariantCuration v-if="!selectedFromSearch" :key="selected.id" :variant="selected" @published="loadDetail(selected.id)" />
        </div>
+       <LiteratureWatch v-if="!selectedFromSearch&&researchMember&&Number(selected.id)>0" :key="'lit-'+selected.id" :variant-id="Number(selected.id)" :can-adopt="curatedAccess"/>
        <dl class="identity-grid nfq-dossier-identity" aria-label="Variant nomenclature">
         <div><dt>Legacy name</dt><dd>{{selected.legacyName||'Not recorded'}}</dd></div>
         <div><dt>Protein notation</dt><dd>{{selected.proteinName||'Not recorded'}}</dd></div>

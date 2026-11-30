@@ -10,7 +10,7 @@ import {shortDate} from '../domain/sourceVerdict';
 const client=configuredFollowClient(authController);
 const items=ref<readonly FollowedVariant[]>([]);
 const state=ref<'loading'|'ready'|'error'>('loading');
-const newTotal=computed(()=>items.value.reduce((a,i)=>a+i.newCount,0));
+const newTotal=computed(()=>items.value.reduce((a,i)=>a+i.newCount+i.newPapers,0));
 async function load(){
  if(!client){state.value='error';return;}
  try{items.value=await client.list();state.value='ready';}catch{state.value='error';}
@@ -26,7 +26,7 @@ const STATUS:Record<string,string>={all_agree:'Sources agree',catalogue_only:'Ca
   <header>
    <div>
     <h2 id="nfq-follow-title">Following <span v-if="state==='ready'&&newTotal" class="nfq-follow-new">{{newTotal}} new</span></h2>
-    <p>Variants you follow, and what CFTR2 or ClinVar changed since you last looked. The bot checks every month.</p>
+    <p>Variants you follow: what CFTR2 or ClinVar changed and which new papers name them since you last looked. The bot checks every month.</p>
    </div>
    <button v-if="newTotal" type="button" data-testid="following-mark-seen" @click="markAllSeen">Mark all as seen</button>
   </header>
@@ -34,14 +34,17 @@ const STATUS:Record<string,string>={all_agree:'Sources agree',catalogue_only:'Ca
   <p v-else-if="state==='error'" class="nfq-follow-muted">Followed variants could not be loaded.</p>
   <p v-else-if="!items.length" class="nfq-follow-muted">You don't follow any variant yet. Open a variant and choose <strong>Follow</strong>.</p>
   <ul v-else>
-   <li v-for="i in items" :key="i.variantId" :data-new="i.newCount>0" data-testid="following-item">
+   <li v-for="i in items" :key="i.variantId" :data-new="i.newCount+i.newPapers>0" data-testid="following-item">
     <div class="nfq-follow-top">
      <RouterLink :to="'/variants/'+i.variantId">{{i.legacyName}}</RouterLink>
      <small v-if="i.proteinName">{{i.proteinName}}</small>
      <span v-if="i.status" class="nfq-follow-status">{{STATUS[i.status]??i.status}}</span>
-     <span v-if="i.newCount" class="nfq-follow-new">{{i.newCount}} new</span>
+     <span v-if="i.newCount+i.newPapers" class="nfq-follow-new">{{i.newCount+i.newPapers}} new</span>
     </div>
     <p v-for="(c,k) in i.changes.slice(0,2)" :key="k" class="nfq-follow-change" :data-new="c.isNew">{{shortDate(c.toSnapshot)}} · {{changeText(c)}}</p>
+    <p v-for="p in i.papers.slice(0,2)" :key="p.pmid" class="nfq-follow-change" :data-new="p.isNew" data-testid="following-paper">
+     <a :href="'https://pubmed.ncbi.nlm.nih.gov/'+p.pmid+'/'" target="_blank" rel="noopener noreferrer">{{p.title??('PubMed '+p.pmid)}}</a>{{p.year?' · '+p.year:''}}{{p.inTitle?' · named in title':''}}
+    </p>
     <p v-if="i.pendingProposals||i.openDrafts" class="nfq-follow-muted">
      <template v-if="i.pendingProposals">{{i.pendingProposals}} correction{{i.pendingProposals>1?'s':''}} awaiting review</template>
      <template v-if="i.pendingProposals&&i.openDrafts"> · </template>
