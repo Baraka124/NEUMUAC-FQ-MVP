@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import lockup from '../assets/brand/neumuacfq-lockup.png';
 // Public access request for researchers outside the department. Grants nothing:
 // an administrator reviews it, and approval arrives as an emailed invitation.
 import {computed,nextTick,reactive,ref} from 'vue';
@@ -51,7 +52,7 @@ async function send(){
 <template>
  <div class="nfq-entry-landing nfq-entry-signin nfq-signin-institutional nfq-entry-surface">
   <header class="nfq-entry-header nfq-signin-masthead">
-   <RouterLink to="/" class="nfq-entry-logo" aria-label="neumuacFQ home"><img src="/brand/neumuacfq-logo.png" alt="neumuacFQ" /></RouterLink>
+   <RouterLink to="/" class="nfq-entry-logo" aria-label="neumuacFQ home"><img :src="lockup" alt="neumuacFQ" /></RouterLink>
    <RouterLink to="/sign-in" class="nfq-signin-header-link">{{T.signin}}</RouterLink>
   </header>
   <main id="main" tabindex="-1" class="nfq-entry-main nfq-signin-main">

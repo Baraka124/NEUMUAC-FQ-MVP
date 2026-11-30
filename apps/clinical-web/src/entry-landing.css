@@ -1,0 +1,74 @@
+/* Public landing v2 (30 Nov 2026). Loaded after public-entry-editorial.css.
+   - The header uses the horizontal lockup at its natural ratio (no square canvas cropped with
+     negative offsets), vertically centred with the header actions.
+   - First screen: what the platform does, a search that accepts any notation, and tonight's
+     measured quality from the database itself.
+   - The directory is a row of five tools under the fold of the first screen. */
+.nfq-entry-surface :is(.nfq-portal-masthead){min-height:84px;padding-block:18px}
+.nfq-entry-surface :is(.nfq-portal-brand,.nfq-entry-logo){width:auto;height:auto;flex:0 0 auto;overflow:visible}
+.nfq-entry-surface :is(.nfq-portal-brand,.nfq-entry-logo) img{position:static;display:block;width:auto;height:44px;max-width:none;top:auto;left:auto;object-fit:contain}
+.nfq-entry-surface .nfq-portal-masthead-right{display:flex;align-items:center;gap:22px}
+.nfq-entry-surface .nfq-portal-header-quiet{font-size:14px;color:var(--entry-secondary);text-decoration:none}
+.nfq-entry-surface .nfq-portal-header-quiet:hover{color:var(--entry-accent);text-decoration:underline;text-underline-offset:3px}
+.nfq-entry-surface .nfq-portal-content{padding-top:clamp(28px,6vh,64px)}
+.nfq-entry-surface .nfq-portal-layout{align-items:start}
+
+/* Search */
+.nfq-entry-surface .nfq-portal-search{display:flex;gap:8px;margin-top:26px;max-width:560px}
+.nfq-entry-surface .nfq-portal-search input{flex:1 1 auto;min-width:0;height:50px;padding:0 16px;border:1px solid var(--entry-rule-strong);border-radius:10px;
+ background:var(--entry-paper);color:var(--entry-ink);font-size:16px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+.nfq-entry-surface .nfq-portal-search input::placeholder{color:var(--entry-muted);font-family:'IBM Plex Sans',Inter,system-ui,sans-serif}
+.nfq-entry-surface .nfq-portal-search input:focus{border-color:var(--entry-focus);outline:2px solid var(--entry-focus);outline-offset:1px}
+.nfq-entry-surface .nfq-portal-search button{flex:none;height:50px;padding:0 22px;border:0;border-radius:10px;background:var(--entry-action);color:var(--entry-paper);font-size:15px;font-weight:600}
+.nfq-entry-surface .nfq-portal-search button:hover{background:var(--entry-action-hover)}
+.nfq-entry-surface .nfq-portal-try{margin:10px 0 0;font-size:13px;color:var(--entry-muted)}
+.nfq-entry-surface .nfq-portal-try a{color:var(--entry-accent);font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;text-decoration:none}
+.nfq-entry-surface .nfq-portal-try a:hover{text-decoration:underline}
+.nfq-entry-surface .nfq-portal-actions{gap:20px;flex-wrap:wrap;margin-top:28px}
+.nfq-entry-surface .nfq-portal-enter{background:transparent;color:var(--entry-action);border:1px solid var(--entry-action)}
+.nfq-entry-surface .nfq-portal-enter:hover{background:var(--entry-action);color:var(--entry-paper)}
+.nfq-entry-surface .nfq-portal-secondary{font-size:14px;font-weight:600;color:var(--entry-action);text-decoration:none}
+.nfq-entry-surface .nfq-portal-secondary span{color:var(--entry-accent)}
+.nfq-entry-surface .nfq-portal-secondary:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Measured quality */
+.nfq-entry-surface .nfq-portal-proof{align-self:start;border-left:3px solid var(--entry-accent);padding:6px 0 6px 26px;min-width:0}
+.nfq-entry-surface .nfq-portal-proof h2{margin:8px 0 18px;font-family:'Iowan Old Style','Baskerville',Georgia,serif;font-weight:500;
+ font-size:clamp(24px,2.2vw,30px);line-height:1.15;letter-spacing:-.035em;color:var(--entry-ink)}
+.nfq-entry-surface .nfq-portal-proof dl{display:grid;gap:16px;margin:0}
+.nfq-entry-surface .nfq-portal-proof dt{font-size:12.5px;color:var(--entry-muted)}
+.nfq-entry-surface .nfq-portal-proof dd{margin:2px 0 0;font-size:30px;line-height:1.1;font-weight:600;color:var(--entry-ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.nfq-entry-surface .nfq-portal-proof dd small{display:block;margin-top:4px;font-size:12px;font-weight:430;color:var(--entry-muted);letter-spacing:0}
+.nfq-entry-surface .nfq-portal-proof-wait{margin:0;font-size:14px;line-height:1.5;color:var(--entry-secondary)}
+.nfq-entry-surface .nfq-portal-proof-link{display:inline-block;margin-top:18px;font-size:14px;font-weight:600;color:var(--entry-action);text-decoration:none}
+.nfq-entry-surface .nfq-portal-proof-link span{color:var(--entry-accent)}
+.nfq-entry-surface .nfq-portal-proof-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Directory */
+.nfq-entry-surface .nfq-portal-content>.nfq-portal-index{margin-top:clamp(40px,7vh,72px);padding-top:28px;border-top:1px solid var(--entry-rule-strong)}
+.nfq-entry-surface .nfq-portal-index-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.nfq-entry-surface .nfq-portal-index-grid .nfq-portal-index-link{min-height:0;padding:0;align-items:start}
+.nfq-entry-surface .nfq-portal-index-grid .nfq-portal-index-link:hover{transform:none}
+@media(max-width:1000px){
+ .nfq-entry-surface .nfq-portal-index-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .nfq-entry-surface :is(.nfq-portal-masthead){min-height:64px;padding-block:12px}
+ .nfq-entry-surface :is(.nfq-portal-brand,.nfq-entry-logo){width:auto;height:auto;flex-basis:auto}
+ .nfq-entry-surface :is(.nfq-portal-brand,.nfq-entry-logo) img{width:auto;height:32px;top:auto}
+ .nfq-entry-surface .nfq-portal-header-quiet{display:none}
+ .nfq-entry-surface .nfq-portal-proof{margin-top:34px;padding-left:18px}
+ .nfq-entry-surface .nfq-portal-proof dd{font-size:24px}
+ .nfq-entry-surface .nfq-portal-index-grid{grid-template-columns:1fr 1fr;gap:18px}
+ .nfq-entry-surface .nfq-portal-search button{padding:0 16px}
+}
+@media(max-width:420px){
+ .nfq-entry-surface .nfq-portal-index-grid{grid-template-columns:1fr}
+ .nfq-entry-surface :is(.nfq-portal-brand,.nfq-entry-logo) img{height:28px}
+}
+.nfq-entry-surface .nfq-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* On phones, a tap on "Sign in" brings the account form first; search and description follow. */
+@media(max-width:760px){
+ .nfq-entry-surface .nfq-portal-layout.nfq-portal-layout-auth{display:flex;flex-direction:column}
+ .nfq-entry-surface .nfq-portal-layout-auth #nfq-portal-account{order:-1;margin:0 0 32px}
+}
