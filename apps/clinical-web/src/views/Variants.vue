@@ -451,9 +451,11 @@ async function resolveSearch():Promise<void>{
    const hit=await source.resolveExact(text,classFilter.value as 'all'|'I'|'II'|'III'|'IV'|'V'|'VI'|'unclassified',abort.signal,{subtypeFilter:subtypeFilter.value as 'all'|'exceptional'|'true'|'presumed'|'atypical'|'standard'|'unclassified',responseFilter:responseFilter.value as 'all'|'eti-responsive'|'eti-non-responsive'|'alyftrek-responsive'|'alyftrek-non-responsive'});
    if(run!==exactSequence||abort.signal.aborted||scientificInputAssessment.value.blocked||search.value.trim()!==text)return;
    if(hit&&unfilteredSearch())searchLogger?.record(text,hit.id);
+   // Mark the exact identity whenever it is found. Pressing Enter after the automatic
+   // lookup already opened the record must not drop the "Exact match" marker.
+   if(hit)exactMatchedId.value=hit.id;
    if(hit && (route.params.id!==hit.id || selected.value?.id!==hit.id)){
      revealNextId=hit.id;
-     exactMatchedId.value=hit.id;
      if(route.params.id===hit.id)void loadDetail(hit.id);
      else void router.replace({path:'/variants/'+encodeURIComponent(hit.id),query:{...route.query,q:text}});
    }
