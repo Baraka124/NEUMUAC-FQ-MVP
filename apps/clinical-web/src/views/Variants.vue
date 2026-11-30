@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OfficialSourceSearch from '../components/OfficialSourceSearch.vue';
 import {notationOnly,track} from '../services/usage';
 import {previewExport} from '../documents/preview';
 import { computed, nextTick, ref, watch, onUnmounted, onMounted } from 'vue';
@@ -565,6 +566,7 @@ function select(id:string):void{
         <button v-else-if="emptyReason==='no-match'" type="button" @click="search=''">Clear search</button>
         <button v-if="emptyReason==='no-match'||emptyReason==='restricted'" type="button" class="nfq-guidance-link" :aria-expanded="showSearchInfo" aria-controls="discovery-search-help" @click="showSearchInfo=!showSearchInfo">{{showSearchInfo?'Hide search guidance':'Search guidance'}}</button>
       </div>
+      <OfficialSourceSearch v-if="emptyReason==='no-match'&&search.trim().length>=3" :terms="[search.trim()]" />
     </div>
     <div v-if="showSearchInfo" id="discovery-search-help" class="discovery-help nfq-search-guide" role="note" aria-label="Search guidance">
       <strong>Search guidance</strong>

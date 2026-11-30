@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {routeResolve} from './fixtures/variant-resolve';
 
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS',
  'access-control-allow-headers':'apikey,authorization,content-type,accept'};
@@ -331,4 +332,29 @@ test('14H149 batch and signed-in session controls are calm, usable and contained
   expect(await page.getByTestId('nfq-visit-session').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(15, 29, 48)');
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
+});
+
+test('advanced search resolves unmatched batch entries through CFTR2 and ClinVar and explains each answer',async({page})=>{
+ const methods=await setup(page);
+ const calls=await routeResolve(page);
+ await page.goto('/#/variants');
+ await page.getByTestId('nfq-batch-toggle').click();
+ await page.getByTestId('nfq-batch-input').fill('R117H\nc.1647T>G\nc.711+3A>G\nc.1521_1523del');
+ await page.getByTestId('nfq-batch-run').click();
+ await expect(page.getByTestId('nfq-batch-summary')).toContainText('1 exact');
+ const box=page.getByTestId('nfq-batch-official');
+ await expect(box).toContainText('3 entries were not resolved exactly');
+ expect(calls).toHaveLength(0); // never runs without being asked
+ await box.getByTestId('official-source-search-run').click();
+ const results=box.getByTestId('official-source-result');
+ await expect(results).toHaveCount(3);
+ expect(calls).toEqual([{p_terms:['c.1647T>G','c.711+3A>G','c.1521_1523del']}]);
+ await expect(results.nth(0)).toContainText('In your catalogue');
+ await expect(results.nth(0).getByRole('link',{name:'S549R'})).toHaveAttribute('href','#/variants/70');
+ await expect(results.nth(0)).toContainText('CFTR2 lists cDNA c.1647T>G for this variant');
+ await expect(results.nth(1)).toContainText('Did you mean');
+ await expect(results.nth(1)).toContainText('Read as legacy 711+3A->G');
+ await expect(results.nth(2).getByRole('link',{name:'F508del'})).toBeVisible();
+ await expect(results.nth(2)).toContainText('Also listed as an alias of I507del');
+ expect(methods.every(m=>m==='GET')).toBe(true);
 });
