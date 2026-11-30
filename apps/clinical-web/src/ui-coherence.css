@@ -12,3 +12,12 @@
 .app-frame .variant-page .variant-filter-trigger:focus-visible{outline-color:var(--nfq-brand)}
 .app-frame .variant-page .variant-filter-trigger svg{flex:none;width:16px;height:16px}
 .app-frame .variant-page .variant-filter-trigger .discovery-chevron{width:15px;height:15px}
+/* The search rail and the record panel both start at the top of their row: a taller record panel
+ (for example the start panel) must never push the search down. */
+.app-frame .variant-page .record-layout>.record-rail,.app-frame .variant-page .record-layout>.record-content{align-self:start}
+/* The rail is sticky with a viewport-high cap. With the filter panel open inside it the rail grows past
+ that cap, so it scrolls with the page instead; otherwise the end of the panel could not be reached. */
+.app-frame .variant-page .record-rail:has(.variant-filter-panel.is-inline){position:static;max-height:none}
+/* The rail only needs to stay in view beside a long dossier. With no record open (start panel), it
+   scrolls with the page, so the search box never shifts while the page is scrolled. */
+.app-frame .variant-page .record-layout:has(.nfq-no-selection)>.record-rail{position:static;max-height:none}

@@ -1209,11 +1209,8 @@ function select(id:string):void{
  position:static!important;grid-row:auto;align-self:stretch;transform:none!important;margin-block:0!important;
 }
 .variant-page .record-rail .nfq-batch-toggle{white-space:normal;position:static!important;transform:none!important;align-self:stretch}
-/* From 381px: Filters, Saved and Batch lookup on one row (no orphaned third button). */
-@media(min-width:381px){
- .variant-page .record-rail .discovery-utility-row{grid-template-columns:repeat(3,minmax(0,1fr));min-height:0!important}
- .variant-page .record-rail .discovery-utility-row .nfq-session-toggle{grid-column:1 / -1}
-}
+/* Batch lookup takes the full second row, so no button is left orphaned beside an empty cell. */
+.variant-page .record-rail .discovery-utility-row .nfq-batch-toggle{grid-column:1 / -1}
 @media(max-width:380px){
  .variant-page .record-rail .discovery-utility-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .variant-page .record-rail .discovery-utility-row .nfq-batch-toggle{font-size:11px!important}
