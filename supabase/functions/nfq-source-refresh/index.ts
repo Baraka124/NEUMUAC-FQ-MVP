@@ -3,6 +3,7 @@
 // The catalogue is never overwritten. Authorised by a single-use token issued by the database
 // (public.nfq_refresh_token_issue('source_refresh')), sent in the x-nfq-refresh-token header.
 // Body {"mode":"report"} builds the divergence report and attaches literature (chained after a full run).
+// Body {"mode":"literature"} runs the monthly literature watch for the whole catalogue.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import * as XLSX from "npm:xlsx@0.18.5";
 
@@ -143,14 +144,53 @@ async function attachLiterature(reportId: number) {
   return { variantsSearched: n, papers: all.length };
 }
 
+// Literature watch: one PubMed query for every CF/CFTR record added since the last run; records are
+// parsed, cached and matched to catalogue names in the database (nfq_literature_watch_ingest).
+async function literatureWatch() {
+  const begin = await rpc("nfq_literature_watch_begin", {});
+  if (!begin?.runId) return begin;
+  const runId: number = begin.runId;
+  try {
+    const s = await eutils("esearch.fcgi", { db: "pubmed", term: begin.query, usehistory: "y", retmax: "0" });
+    const found = Number(s.esearchresult?.count) || 0, webenv = s.esearchresult?.webenv, key = s.esearchresult?.querykey;
+    const cap = Math.min(found, 5000);
+    let papers = 0, hits = 0;
+    for (let start = 0; start < cap; start += 200) {
+      await sleep(400);
+      const u = new URL("efetch.fcgi", EUTILS);
+      u.search = new URLSearchParams({ db: "pubmed", query_key: key, WebEnv: webenv, retstart: String(start), retmax: "200",
+        retmode: "xml", rettype: "abstract", tool: "neumuacfq" }).toString();
+      let xml = "";
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const r = await fetch(u, { headers: { "User-Agent": UA } });
+        if (r.status === 429 || r.status >= 500) { await sleep(1500 * (attempt + 1)); continue; }
+        if (!r.ok) throw new Error(`NCBI efetch ${r.status}`);
+        xml = await r.text(); break;
+      }
+      if (!xml) throw new Error("NCBI efetch gave no response");
+      const res = await rpc("nfq_literature_watch_ingest", { p_run_id: runId, p_xml: xml });
+      papers += res.papers; hits += res.hits;
+    }
+    return await rpc("nfq_literature_watch_finish", { p_run_id: runId, p_found: found,
+      p_error: found > cap ? `More than ${cap} records in the window; only the first ${cap} were read` : null });
+  } catch (e) {
+    await rpc("nfq_literature_watch_finish", { p_run_id: runId, p_found: null, p_error: String((e as Error).message) }).catch(() => null);
+    throw e;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const token = req.headers.get("x-nfq-refresh-token") ?? "";
   if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.json({ error: "unauthorised" }, { status: 401 });
   const ok = await rpc("nfq_refresh_token_consume", { p_token: token, p_purpose: "source_refresh" }).catch(() => false);
   if (ok !== true) return Response.json({ error: "unauthorised" }, { status: 401 });
   const body = await req.json().catch(() => ({}));
-  const mode = body?.mode === "report" ? "report" : "full";
+  const mode = body?.mode === "report" ? "report" : body?.mode === "literature" ? "literature" : "full";
   const result: Record<string, unknown> = { started_at: new Date().toISOString(), mode };
+  if (mode === "literature") {
+    try { result.literature = await literatureWatch(); } catch (e) { result.literature_error = String((e as Error).message); }
+    return Response.json(result);
+  }
   if (mode === "report") {
     try {
       const reportId: number = await rpc("nfq_source_refresh_report", {});

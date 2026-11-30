@@ -3,9 +3,11 @@ import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
 
 export interface FollowChange{readonly source:'cftr2'|'clinvar';readonly kind:string;readonly from:string|null;readonly to:string|null;readonly toSnapshot:string;readonly isNew:boolean}
+export interface FollowPaper{readonly pmid:string;readonly title:string|null;readonly year:number|null;readonly inTitle:boolean;readonly isNew:boolean}
 export interface FollowedVariant{
  readonly variantId:number;readonly legacyName:string;readonly proteinName:string|null;readonly status:string|null;
  readonly newCount:number;readonly changes:readonly FollowChange[];readonly pendingProposals:number;readonly openDrafts:number;readonly lastSeenAt:string;
+ readonly newPapers:number;readonly papers:readonly FollowPaper[];
 }
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const s=(v:unknown,max=300)=>typeof v==='string'&&v.length<=max?v:null;
@@ -16,7 +18,9 @@ export function decodeFollows(p:unknown):readonly FollowedVariant[]{
   if(typeof f.variantId!=='number'||!s(f.legacyName,200)||!s(f.lastSeenAt,40))return [];
   const changes=(Array.isArray(f.changes)?f.changes:[]).filter(isObj).flatMap(c=>(c.source==='cftr2'||c.source==='clinvar')&&s(c.toSnapshot,20)?
    [{source:c.source,kind:String(c.kind??''),from:s(c.from),to:s(c.to),toSnapshot:c.toSnapshot as string,isNew:c.isNew===true} as FollowChange]:[]);
-  return [Object.freeze({variantId:f.variantId,legacyName:f.legacyName as string,proteinName:s(f.proteinName,200),status:s(f.status,40),
+  const papers=(Array.isArray(f.papers)?f.papers:[]).filter(isObj).flatMap(p=>typeof p.pmid==='string'&&/^[1-9][0-9]{0,11}$/.test(p.pmid)?
+   [{pmid:p.pmid,title:s(p.title,1000),year:typeof p.year==='number'?p.year:null,inTitle:p.inTitle===true,isNew:p.isNew===true} as FollowPaper]:[]);
+  return [Object.freeze({variantId:f.variantId,newPapers:n(f.newPapers),papers:Object.freeze(papers),legacyName:f.legacyName as string,proteinName:s(f.proteinName,200),status:s(f.status,40),
    newCount:n(f.newCount),changes:Object.freeze(changes),pendingProposals:n(f.pendingProposals),openDrafts:n(f.openDrafts),lastSeenAt:f.lastSeenAt as string})];
  }));
 }
