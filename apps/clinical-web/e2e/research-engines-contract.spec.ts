@@ -683,6 +683,23 @@ test('bot-drafted corrections: a curator adopts a draft as their own proposal; n
  expect(calls[1]!.body).toEqual({p_id:5});
 });
 
+test('bot-drafted therapy text: an FDA Table 6 variant called "not CF-causing" gets a label-based draft',async({page})=>{
+ await setup(page,'verified');
+ await page.route(/\/rest\/v1\/rpc\/nfq_curation_drafts_list$/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({counts:{therapy_text:251},drafts:[{id:9,variantId:440,legacyName:'L467F',
+   field:'eti_recommendation',category:'therapy_text',currentValue:'Not applicable - variant not CF-causing',
+   proposedValue:'Elexacaftor/Tezacaftor/Ivacaftor - on the FDA label (Table 6, in vitro data, rev. 03/2026); EU authorisation: CFTR class not recorded',
+   sourceReference:'FDA Trikafta label Table 6, revision 03/2026',rationale:'Listed on the Trikafta label Table 6 as L467F (in vitro data, revision 03/2026). The current text says "not CF-causing", but CFTR2 records "No interpretation available".'}]})});
+ });
+ await page.goto('/#/helios');
+ const box=page.getByTestId('curation-drafts');
+ await expect(box.getByTestId('curation-drafts-tab-therapy_text')).toContainText('251');
+ const d=box.getByTestId('curation-draft').first();
+ await expect(d).toContainText('ETI recommendation');
+ await expect(d).toContainText('on the FDA label (Table 6, in vitro data, rev. 03/2026)');
+});
+
 test('literature watch: a contributor adds a new paper as pending evidence; background mentions stay a count',async({page})=>{
  await setup(page,'verified');
  const calls:{fn:string;method:string;url:string;body:unknown}[]=[];

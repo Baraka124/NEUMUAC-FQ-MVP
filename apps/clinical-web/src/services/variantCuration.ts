@@ -2,7 +2,9 @@ import {validateReadOnlyConfig,type ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
 import type {ResearchRoleState} from './researchRole';
 
-export const CURATION_FIELDS=['legacy_name','protein_name','cdna_name','alt_names'] as const;
+export const CURATION_FIELDS=['legacy_name','protein_name','cdna_name','alt_names','eti_recommendation','alyftrek_recommendation'] as const;
+/** Fields checked against CFTR2 names; therapy texts are checked against the label tables instead. */
+export const NAME_FIELDS:readonly string[]=['legacy_name','protein_name','cdna_name','alt_names'];
 export type VariantCurationField=typeof CURATION_FIELDS[number];
 export type VariantCurationDecision='approved'|'rejected';
 export type VariantCurationDraft=Readonly<{
