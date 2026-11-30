@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeskConnect from '../components/DeskConnect.vue';
 import {computed,ref,watch,onUnmounted,nextTick} from 'vue';
 import {RouterLink,useRoute} from 'vue-router';
 import ContextHelp from '../components/ContextHelp.vue';
@@ -356,6 +357,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
     <div v-if="signedIn" data-testid="professional-profile" aria-label="Professional profile">
      <ResearchIdentityCard :email="identity" :persona="persona" :role-label="roleLabel"
       :professional-profile="professionalProfile" :professional-phase="professionalPhase" @open-people="openPeopleAccess" />
+     <DeskConnect/>
     </div>
     <div v-else class="nfq-account-welcome">
      <div class="nfq-welcome-mark" aria-hidden="true">FQ</div>

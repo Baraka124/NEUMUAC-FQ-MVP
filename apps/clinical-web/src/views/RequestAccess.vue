@@ -2,7 +2,7 @@
 // Public access request for researchers outside the department. Grants nothing:
 // an administrator reviews it, and approval arrives as an emailed invitation.
 import {computed,nextTick,reactive,ref} from 'vue';
-import {RouterLink} from 'vue-router';
+import {RouterLink,useRoute} from 'vue-router';
 import {locale} from '../i18n';
 import {AccessRequestError,configuredAccessRequestSubmit,PURPOSE_MAX,validateAccessRequest,type AccessRequestInput,type Capability} from '../services/accessRequests';
 import {track} from '../services/usage';
@@ -32,7 +32,8 @@ const T=computed(()=>es.value?{
  caps:{read:'Read and export',contribute:'Propose corrections',review:'Scientific review'} as Record<Capability,string>,
  capNote:'Permissions are assigned by an administrator; a request does not grant them.'
 });
-const form=reactive({fullName:'',email:'',institution:'',position:'',country:'',orcid:'',capability:'read' as Capability,purpose:'',website:''});
+const prefill=String(useRoute().query.email??'');
+const form=reactive({fullName:'',email:/^[^\s@]{1,64}@[^\s@]{1,190}$/.test(prefill)?prefill:'',institution:'',position:'',country:'',orcid:'',capability:'read' as Capability,purpose:'',website:''});
 const errors=ref<Partial<Record<keyof AccessRequestInput,string>>>({});
 const state=ref<'editing'|'sending'|'done'>('editing');
 const message=ref('');

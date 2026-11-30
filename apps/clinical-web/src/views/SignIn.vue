@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {RouterLink} from 'vue-router';
 import ResearchAccessPanel from '../components/ResearchAccessPanel.vue';
+import {deskStartUrl} from '../services/deskSignIn';
+function desk(){location.href=deskStartUrl('signin');}
 </script>
 
 <template>
@@ -21,6 +23,7 @@ import ResearchAccessPanel from '../components/ResearchAccessPanel.vue';
     </div>
     <section class="nfq-login-card" aria-labelledby="nfq-signin-title">
      <ResearchAccessPanel id-prefix="dedicated-account" heading-id="nfq-signin-title" dedicated/>
+     <button type="button" class="nfq-signin-desk" data-testid="signin-desk" @click="desk">Continue with neum<b>DESK</b></button>
      <p class="nfq-signin-request">No account yet? <RouterLink to="/request-access" data-testid="signin-request-access">Request research access</RouterLink></p>
     </section>
    </section>
@@ -35,4 +38,6 @@ import ResearchAccessPanel from '../components/ResearchAccessPanel.vue';
 <style scoped>
 .nfq-signin-request{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--nfq-line);font-size:13px;color:var(--nfq-ink-3)}
 .nfq-signin-request a{color:var(--nfq-accent-text);font-weight:600}
+.nfq-signin-desk{display:block;width:100%;margin-top:12px;min-height:44px;border-radius:10px;border:1px solid var(--nfq-line-strong);background:var(--nfq-paper);color:var(--nfq-ink);font:inherit;font-weight:600;cursor:pointer}
+.nfq-signin-desk b{color:var(--nfq-accent-text)}
 </style>
