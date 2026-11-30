@@ -6,7 +6,7 @@ import {csvToBlocks,humanLabel,jsonToBlocks,markdownToDocument,parseCsv,PREVIEW_
 import {inline,plain,safeFilename,type ExportDocument} from './model';
 import {chooseLandscape,renderPdf} from './pdf';
 
-const font=(n:string)=>new Uint8Array(readFileSync(resolve(__dirname,'../../public/fonts/pdf/'+n)));
+const font=(n:string)=>new Uint8Array(readFileSync(resolve(__dirname,'../assets/fonts/'+n)));
 const assets={regular:font('Inter-Regular.ttf'),semibold:font('Inter-SemiBold.ttf'),italic:font('Inter-Italic.ttf')};
 const base:Omit<ExportDocument,'blocks'>={kind:'Test export',title:'ΔF508 review → summary',generatedAt:'2026-11-30T10:00:00Z',meta:[{label:'Variant',value:inline('F508del')}],filename:'t'};
 

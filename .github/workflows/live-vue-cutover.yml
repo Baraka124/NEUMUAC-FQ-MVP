@@ -48,6 +48,8 @@ jobs:
           test -d apps/clinical-web/dist/assets
           test -s apps/clinical-web/dist/brand/neumuacfq-icon.png
           test -s apps/clinical-web/dist/brand/neumuacfq-logo.png
+          # PDF engine fonts ship inside assets/ (bundled); fail the publish if any is missing.
+          for f in Inter-Regular Inter-SemiBold Inter-Italic; do compgen -G "apps/clinical-web/dist/assets/$f-*.ttf" >/dev/null; done
           cmp apps/clinical-web/public/brand/neumuacfq-icon.png apps/clinical-web/dist/brand/neumuacfq-icon.png
           cmp apps/clinical-web/public/brand/neumuacfq-logo.png apps/clinical-web/dist/brand/neumuacfq-logo.png
           if [[ ! -f index.1.html ]]; then

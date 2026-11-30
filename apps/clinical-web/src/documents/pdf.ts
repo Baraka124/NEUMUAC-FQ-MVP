@@ -7,6 +7,10 @@
 import {PDFDocument,PDFName,PDFString,rgb,type PDFFont,type PDFImage,type PDFPage,type RGB} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import {saveBlob} from './save';
+// Bundled as hashed build assets so they ship with every deploy (the publish step copies assets/).
+import interRegularUrl from '../assets/fonts/Inter-Regular.ttf?url';
+import interSemiBoldUrl from '../assets/fonts/Inter-SemiBold.ttf?url';
+import interItalicUrl from '../assets/fonts/Inter-Italic.ttf?url';
 import {DEFAULT_FOOTNOTE,plain,safeFilename,type Block,type ExportDocument,type Inline,type MetaItem,type Span} from './model';
 
 export interface PdfAssets{readonly regular:Uint8Array;readonly semibold:Uint8Array;readonly italic:Uint8Array;readonly logo?:Uint8Array|null}
@@ -272,8 +276,8 @@ let assetCache:Promise<PdfAssets>|null=null;
 export function loadPdfAssets():Promise<PdfAssets>{
  return assetCache??=(async()=>{
   const base=import.meta.env.BASE_URL;
-  const get=async(p:string)=>{const r=await fetch(base+p,{cache:'force-cache'});if(!r.ok)throw new Error('Font unavailable');return new Uint8Array(await r.arrayBuffer());};
-  const [regular,semibold,italic]=await Promise.all(['fonts/pdf/Inter-Regular.ttf','fonts/pdf/Inter-SemiBold.ttf','fonts/pdf/Inter-Italic.ttf'].map(get));
+  const get=async(u:string)=>{const r=await fetch(u,{cache:'force-cache'});if(!r.ok)throw new Error('Font unavailable');return new Uint8Array(await r.arrayBuffer());};
+  const [regular,semibold,italic]=await Promise.all([interRegularUrl,interSemiBoldUrl,interItalicUrl].map(get));
   return {regular:regular!,semibold:semibold!,italic:italic!,logo:await smallLogo(base+'brand/neumuacfq-icon.png')};
  })().catch(e=>{assetCache=null;throw e;});
 }
