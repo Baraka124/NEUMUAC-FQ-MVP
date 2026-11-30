@@ -633,3 +633,23 @@ test('Verify with official sources opens a live panel, ranks studies and stores 
  expect(record.methods.filter(m=>!m.startsWith('GET')&&!m.startsWith('OPTIONS'))).toEqual([]);
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });
+
+test('Official source changes: reviewer sees a CFTR2 removal against the catalogue and acknowledges it',async({page})=>{
+ await setup(page,'verified');
+ let ack:unknown=null;
+ await page.route(/\/rest\/v1\/rpc\/nfq_source_(changes_worklist|change_acknowledge)/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  if(route.request().url().endsWith('acknowledge')){ack=route.request().postDataJSON();
+   await route.fulfill({status:200,headers:cors,contentType:'application/json',body:'{"id":12}'});return;}
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify([
+   {id:12,source:'cftr2',source_key:'1342-1delG',variant_id:2582,legacy_name:'1342-1delG',catalogue_value:'CF-causing',
+    change_kind:'removed',old_value:'CF-causing',new_value:null,from_snapshot:'2024-09-25',to_snapshot:'2026-01-30'}])});
+ });
+ await page.goto('/#/helios');
+ const q=page.getByTestId('source-changes-queue');
+ await expect(q).toContainText('CFTR2 removed from the list on 30 Jan 2026 (was CF-causing)');
+ await expect(q).toContainText('Your catalogue: CF-causing');
+ await q.getByRole('button',{name:'Acknowledge'}).click();
+ await expect(q).toContainText('Acknowledged: 1342-1delG.');
+ expect(ack).toEqual({p_id:12});
+});
