@@ -1,0 +1,29 @@
+name: Live site check
+# Runs after each GitHub Pages deployment, every morning, and on demand.
+# Verifies the published site and its public API actually work (read-only, no secrets).
+on:
+  workflow_run:
+    workflows: ['pages build and deployment', 'Publish modern NeumuacFQ to GitHub Pages root']
+    types: [completed]
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live-site-check
+  cancel-in-progress: true
+jobs:
+  live:
+    if: github.repository == 'Baraka124/NEUMUAC-FQ-MVP'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check fq.neumact.org and its public API
+        run: node tools/live_site_check.mjs
