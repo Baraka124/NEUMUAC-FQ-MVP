@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {ref} from 'vue';
 import {RouterLink,useRouter} from 'vue-router';
+import FollowingCard from '../components/FollowingCard.vue';
+import {researcherRole} from '../services/researchRole';
 
 const query=ref('');
 const pathwaysExpanded=ref(false);
@@ -19,6 +21,7 @@ function openVariantSearch():void{
       <p class="intro">Search recorded CFTR variants, then explore their evidence and context.</p>
     </header>
 
+    <FollowingCard v-if="researcherRole.phase==='verified'" />
     <div class="nfq-research-entry-grid">
     <section class="nfq-home-discovery" aria-labelledby="nfq-home-search-heading">
       <div class="nfq-home-discovery-heading">
