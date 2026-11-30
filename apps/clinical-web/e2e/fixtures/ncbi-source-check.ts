@@ -11,6 +11,7 @@ const studies:Record<string,{title:string;journal:string;pubdate:string;pubtype:
 };
 const clinical=['12007216','31697873','39756424','31679946'],functional=['35210618','23727931','37696564'];
 export async function routeNcbi(page:Page){
+ await routeClinicalTrials(page);
  await page.route('https://eutils.ncbi.nlm.nih.gov/**',async route=>{
   const u=new URL(route.request().url());const db=u.searchParams.get('db');const term=u.searchParams.get('term')??'';
   let body:unknown;
@@ -21,5 +22,17 @@ export async function routeNcbi(page:Page){
   else{const ids=(u.searchParams.get('id')??'').split(',');
    body={result:{uids:ids,...Object.fromEntries(ids.filter(i=>studies[i]).map(i=>[i,{uid:i,title:studies[i]!.title,fulljournalname:studies[i]!.journal,pubdate:studies[i]!.pubdate,pubtype:studies[i]!.pubtype}]))}};}
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+ });
+}
+
+// Real ClinicalTrials.gov API v2 records for R117H (retrieved 2026-11-30): 8 studies, none open.
+const r117hTrials={totalCount:8,studies:[
+ {protocolSection:{identificationModule:{nctId:'NCT01161537',briefTitle:'Study of the Effect of VX-770 on Hyperpolarized Helium-3 Magnetic Resonance Imaging in Subjects With Cystic Fibrosis and the G551D Mutation'},statusModule:{overallStatus:'COMPLETED',startDateStruct:{date:'2010-10'}},sponsorCollaboratorsModule:{leadSponsor:{name:'Vertex Pharmaceuticals Incorporated'}},designModule:{phases:['PHASE2'],enrollmentInfo:{count:13}},armsInterventionsModule:{interventions:[{name:'VX-770'},{name:'Placebo'}]}}},
+ {protocolSection:{identificationModule:{nctId:'NCT00457821',briefTitle:'Safety Study of Ivacaftor in Subjects With Cystic Fibrosis'},statusModule:{overallStatus:'COMPLETED',startDateStruct:{date:'2007-05'}},sponsorCollaboratorsModule:{leadSponsor:{name:'Vertex Pharmaceuticals Incorporated'}},designModule:{phases:['PHASE2'],enrollmentInfo:{count:39}},armsInterventionsModule:{interventions:[{name:'Ivacaftor 25 mg/75 mg'},{name:'Ivacaftor 75 mg/150 mg'},{name:'Ivacaftor 150 mg or 250 mg'},{name:'Placebo'}]}}},
+ {protocolSection:{identificationModule:{nctId:'NCT01521338',briefTitle:'G551D Observational Study- Expanded to Additional Genotypes and Extended for Long Therm Follow up (GOAL-e2)'},statusModule:{overallStatus:'COMPLETED',startDateStruct:{date:'2014-01'}},sponsorCollaboratorsModule:{leadSponsor:{name:'Steven M Rowe'}},designModule:{enrollmentInfo:{count:120}}}}]};
+export async function routeClinicalTrials(page:Page){
+ await page.route('https://clinicaltrials.gov/api/v2/**',async route=>{
+  const open=new URL(route.request().url()).searchParams.has('filter.overallStatus');
+  await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(open?{totalCount:0,studies:[]}:r117hTrials)});
  });
 }

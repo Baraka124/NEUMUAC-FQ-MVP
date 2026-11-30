@@ -630,6 +630,12 @@ test('Verify with official sources opens a live panel, ranks studies and stores 
  await expect(clinical.locator('li').first()).toContainText('Randomised controlled trial');
  await expect(panel.getByTestId('sc-functional').locator('li').first()).toContainText('Theratyping');
  await expect(panel.getByTestId('sc-cftr2').getByRole('link',{name:'Open in CFTR2'})).toHaveAttribute('href','https://cftr2.org/mutation/general/R117H/');
+ const trials=panel.getByTestId('sc-trials');
+ await expect(trials).toContainText('8 naming R117H');
+ await expect(trials).not.toContainText(' open');
+ await expect(trials.locator('li').first()).toContainText('GOAL-e2');
+ await expect(trials.locator('li').first()).toContainText('Completed');
+ await expect(trials.getByRole('link',{name:'See all in ClinicalTrials.gov'})).toHaveAttribute('href',/clinicaltrials\.gov\/search/);
  expect(record.methods.filter(m=>!m.startsWith('GET')&&!m.startsWith('OPTIONS'))).toEqual([]);
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });

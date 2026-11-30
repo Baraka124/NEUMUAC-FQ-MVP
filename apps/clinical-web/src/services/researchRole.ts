@@ -7,6 +7,7 @@ export type RolePhase='signed-out'|'checking'|'unassigned'|'verified'|'unavailab
 export interface ResearchRoleState{phase:RolePhase;role:ResearchRole|null;message:string|null}
 const state=reactive<ResearchRoleState>({phase:'signed-out',role:null,message:null});
 let generation=0;
+let verifiedSubject:string|null=null;
 export const researcherRole=readonly(state);
 
 /** Fail closed: only one, active, database-returned assignment for the signed-in subject. */
@@ -24,17 +25,20 @@ export function verifyMembershipRows(rows:unknown,subject:string):{phase:'verifi
 
 export async function refreshResearcherRole():Promise<void>{
  const run=++generation;
- state.role=null;state.message=null;
  const controller=authController;
- if(!controller||controller.state.phase!=='signed-in'){state.phase='signed-out';return;}
+ if(!controller||controller.state.phase!=='signed-in'){state.phase='signed-out';state.role=null;state.message=null;verifiedSubject=null;return;}
  const subject=controller.state.userId;
+ // Re-checking the same verified account keeps its role visible until the server
+ // answers (stale-while-revalidate); the server still authorises every action.
+ const revalidating=state.phase==='verified'&&verifiedSubject!==null&&verifiedSubject===subject;
+ if(!revalidating){state.role=null;state.message=null;verifiedSubject=null;}
  if(!subject){state.phase='unavailable';state.message='The signed-in account identity could not be verified.';return;}
  const cfg=readConfigFromEnvironment();
  if(!cfg){state.phase='unavailable';state.message='Research-role lookup is not configured.';return;}
- state.phase='checking';
+ if(!revalidating)state.phase='checking';
  const token=await controller.getAccessToken();
  if(run!==generation||controller.state.userId!==subject)return;
- if(!token){state.phase='signed-out';return;}
+ if(!token){state.phase='signed-out';state.role=null;verifiedSubject=null;return;}
  try {
   const url=new URL('/rest/v1/nfq_research_memberships',cfg.endpoint);
   url.search=new URLSearchParams({
@@ -49,17 +53,18 @@ export async function refreshResearcherRole():Promise<void>{
   });
   if(run!==generation||controller.state.userId!==subject)return;
   if(!response.ok){
-   state.phase='unavailable';
+   state.role=null;verifiedSubject=null;state.phase='unavailable';
    state.message=response.status===404?'Research membership records are not available in the configured database.':'The research membership could not be verified by the server.';
    return;
   }
   const checked=verifyMembershipRows(await response.json(),subject);
   if(run!==generation||controller.state.userId!==subject)return;
-  state.phase=checked.phase;state.role=checked.role;
+  state.phase=checked.phase;state.role=checked.role;state.message=null;
+  verifiedSubject=checked.phase==='verified'?subject:null;
   if(checked.phase==='unavailable')state.message='The membership response could not be verified for this account.';
  }catch{
   if(run===generation&&controller.state.userId===subject){
-   state.phase='unavailable';state.message='Research-role verification is currently unavailable.';
+   state.role=null;verifiedSubject=null;state.phase='unavailable';state.message='Research-role verification is currently unavailable.';
   }
  }
 }
