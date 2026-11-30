@@ -46,6 +46,7 @@ import VariantVerdict from '../components/VariantVerdict.vue';
 import VariantSourceCheck from '../components/VariantSourceCheck.vue';
 import LiteratureWatch from '../components/LiteratureWatch.vue';
 import VariantAsOf from '../components/VariantAsOf.vue';
+import VariantStart from '../components/VariantStart.vue';
 import {prepareConflictReviewPacket} from '../domain/conflictReviewPacket';
 import { createReadOnlyRepository, readConfigFromEnvironment, variantDisplayName, formatReadStatus, type RealVariant, type RealVariantSource } from '../services/liveVariants';
 const route=useRoute(),router=useRouter();
@@ -908,6 +909,7 @@ function select(id:string):void{
        <p v-else-if="!route.params.id&&resolution&&resolution.term===search.trim()&&resolution.suggestions.length" data-testid="search-did-you-mean">Not found under any notation. Did you mean <RouterLink v-if="resolution.suggestions[0]!.variantId" :to="'/variants/'+resolution.suggestions[0]!.variantId">{{resolution.suggestions[0]!.legacyName??resolution.suggestions[0]!.raw}}</RouterLink><code v-else>{{resolution.suggestions[0]!.raw}}</code>?<template v-if="resolution.suggestions[0]!.reading"> {{resolution.suggestions[0]!.reading}}.</template></p>
        <p v-else>{{route.params.id?'No accessible record was returned for this identifier.':search.trim()&&!busy&&!error&&!displayedRows.length?'No recorded variant matches the current search. Check the notation or try a recorded alias.':'Choose a result to open its dossier. An unambiguous exact match opens automatically.'}}</p>
        <button v-if="route.params.id&&detailNotice" type="button" class="nfq-save-record" @click="loadDetail(route.params.id)">Retry record</button>
+       <VariantStart v-if="!route.params.id&&(!search.trim()||(!busy&&!pending&&!error&&!displayedRows.length&&!(resolution&&resolution.term===search.trim()&&(resolution.suggestions.length||resolution.status!=='not_found'))))" @pick="search=$event" @batch="batchOpen||toggleBatch()"/>
       </div>
      </template>
     </article>
@@ -1207,6 +1209,8 @@ function select(id:string):void{
  position:static!important;grid-row:auto;align-self:stretch;transform:none!important;margin-block:0!important;
 }
 .variant-page .record-rail .nfq-batch-toggle{white-space:normal;position:static!important;transform:none!important;align-self:stretch}
+/* Batch lookup takes the full second row, so no button is left orphaned beside an empty cell. */
+.variant-page .record-rail .discovery-utility-row .nfq-batch-toggle{grid-column:1 / -1}
 @media(max-width:380px){
  .variant-page .record-rail .discovery-utility-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .variant-page .record-rail .discovery-utility-row .nfq-batch-toggle{font-size:11px!important}
