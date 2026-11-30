@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import OfficialSourceSearch from '../components/OfficialSourceSearch.vue';
 import {notationOnly,track} from '../services/usage';
+import {configuredResolver,matchReason,type Resolution} from '../services/variantResolve';
 import {previewExport} from '../documents/preview';
 import { computed, nextTick, ref, watch, onUnmounted, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -405,6 +406,40 @@ async function load():Promise<void>{
   catch(e){if(!abort.signal.aborted&&run===listSequence){rows.value=[];error.value=formatReadStatus(e);}}
   finally {if(run===listSequence){busy.value=false;pending.value=false;}}
 }
+/* One search answer: when the catalogue search settles empty, resolve the same text through
+   the catalogue's other notations, CFTR2 and ClinVar (local, read-only). A single catalogue
+   record opens with an explanation; anything else is shown as the official-source answer. */
+const resolver=configuredResolver();
+const resolution=ref<Resolution|null>(null);
+const resolutionState=ref<'idle'|'loading'|'ready'>('idle');
+const notationMatch=ref<{id:string;term:string;reason:string;legacyName:string}|null>(null);
+let resolveAbort:AbortController|null=null;let resolveTimer:ReturnType<typeof setTimeout>|undefined;
+watch([emptyReason,()=>search.value.trim()],([reason,term])=>{
+ clearTimeout(resolveTimer);
+ if(notationMatch.value&&notationMatch.value.term!==term)notationMatch.value=null;
+ if(reason!=='no-match'||!resolver||term.length<3||scientificInputAssessment.value.blocked){
+  if(reason!=='no-match'){resolveAbort?.abort();resolution.value=null;resolutionState.value='idle';}
+  return;
+ }
+ if(resolution.value?.term===term&&resolutionState.value==='ready')return;
+ resolveAbort?.abort();resolutionState.value='loading';resolution.value=null;
+ resolveTimer=setTimeout(async()=>{
+  const abort=new AbortController();resolveAbort=abort;
+  try{
+   const [r]=await resolver([term],abort.signal);
+   if(abort.signal.aborted||search.value.trim()!==term)return;
+   resolution.value=r??null;resolutionState.value='ready';
+   if(r?.status==='catalogue'&&r.matches.length===1){
+    const m=r.matches[0]!;const id=String(m.variantId);
+    notationMatch.value={id,term,reason:matchReason(m),legacyName:m.legacyName};
+    track('search',{props:{notationMatch:true}});
+    if(route.params.id!==id){revealNextId=id;void router.replace({path:'/variants/'+encodeURIComponent(id),query:{...route.query,q:term}});}
+    else if(selected.value?.id!==id)void loadDetail(id);
+   }
+  }catch{if(!abort.signal.aborted){resolution.value=null;resolutionState.value='idle';}}
+ },300);
+});
+onUnmounted(()=>{clearTimeout(resolveTimer);resolveAbort?.abort();});
 async function resolveSearch():Promise<void>{
  exactRequest?.abort();
  const run=++exactSequence;
@@ -556,7 +591,9 @@ function select(id:string):void{
       <button v-else-if="source" type="button" @click="retrySearch">Retry search</button>
     </div>
     <div v-else-if="emptyReason" role="status" class="empty-result nfq-search-feedback">
-      <p v-if="emptyReason==='no-match'">No recorded variant matches this search. Check its spelling or try a separately recorded identifier.</p>
+      <p v-if="emptyReason==='no-match'&&notationMatch&&notationMatch.term===search.trim()" data-testid="search-notation-match">Found as <strong>{{notationMatch.legacyName}}</strong>, matched because {{notationMatch.reason}}.</p>
+      <p v-else-if="emptyReason==='no-match'&&resolutionState==='loading'">Not under this exact name. Checking other notations, CFTR2 and ClinVar…</p>
+      <p v-else-if="emptyReason==='no-match'">No recorded variant matches this search. Check its spelling or try a separately recorded identifier.</p>
       <p v-else-if="emptyReason==='restricted'">No results under the current search preferences.</p>
       <p v-else-if="emptyReason==='empty-page'">There are no records on this page.</p>
       <p v-else>No variant records are available from this source.</p>
@@ -566,7 +603,7 @@ function select(id:string):void{
         <button v-else-if="emptyReason==='no-match'" type="button" @click="search=''">Clear search</button>
         <button v-if="emptyReason==='no-match'||emptyReason==='restricted'" type="button" class="nfq-guidance-link" :aria-expanded="showSearchInfo" aria-controls="discovery-search-help" @click="showSearchInfo=!showSearchInfo">{{showSearchInfo?'Hide search guidance':'Search guidance'}}</button>
       </div>
-      <OfficialSourceSearch v-if="emptyReason==='no-match'&&search.trim().length>=3" :terms="[search.trim()]" />
+      <OfficialSourceSearch v-if="emptyReason==='no-match'&&resolutionState==='ready'&&resolution&&resolution.term===search.trim()&&!(notationMatch&&notationMatch.term===search.trim())" :terms="[search.trim()]" :preloaded="[resolution]" compact />
     </div>
     <div v-if="showSearchInfo" id="discovery-search-help" class="discovery-help nfq-search-guide" role="note" aria-label="Search guidance">
       <strong>Search guidance</strong>
@@ -629,6 +666,7 @@ function select(id:string):void{
          </div>
         </div>
         <span v-if="selected.id===exactMatchedId" class="discovery-exact-chip">Exact match</span>
+        <span v-else-if="notationMatch&&selected.id===notationMatch.id" class="discovery-exact-chip" :title="'Matched because '+notationMatch.reason" data-testid="notation-match-chip">Found via {{notationMatch.term}}</span>
         <div class="nfq-record-actions" role="group" aria-label="Record actions">
          <VariantGeographyShortcut v-if="!selectedFromSearch" :variant-id="selected.id" :variant-name="variantDisplayName(selected)" />
          <button v-if="!selectedFromSearch" type="button" class="nfq-save-record" data-testid="save-current-variant" :aria-pressed="selectedIsSaved" @click="changeSavedVariant(selected.id)">
@@ -854,8 +892,11 @@ function select(id:string):void{
      <template v-else>
       <div class="nfq-no-selection" aria-live="polite">
        <span class="section-label">SCIENTIFIC RECORD</span>
-       <h2 id="selected-title">{{route.params.id?'Record unavailable':search.trim()&&!busy&&!error&&!displayedRows.length?'No matching variant':'Select a variant'}}</h2>
+       <h2 id="selected-title">{{route.params.id?'Record unavailable':search.trim()&&!busy&&!error&&!displayedRows.length?(resolution?.status==='official_only'?'Not in your catalogue':resolution?.status==='ambiguous'?'Several catalogue records':'No matching variant'):'Select a variant'}}</h2>
        <p v-if="detailNotice" role="alert">{{detailNotice}}</p>
+       <p v-else-if="!route.params.id&&resolution&&resolution.term===search.trim()&&resolution.status==='official_only'" data-testid="search-official-only">Known to {{[...new Set(resolution.official.map(o=>o.origin==='clinvar'?'ClinVar':'CFTR2'))].join(' and ')}}, but no catalogue record is linked to this name. See the official-source answer beside the search.</p>
+       <p v-else-if="!route.params.id&&resolution&&resolution.term===search.trim()&&resolution.status==='ambiguous'">This name belongs to more than one catalogue record. Choose one beside the search.</p>
+       <p v-else-if="!route.params.id&&resolution&&resolution.term===search.trim()&&resolution.suggestions.length" data-testid="search-did-you-mean">Not found under any notation. Did you mean <RouterLink v-if="resolution.suggestions[0]!.variantId" :to="'/variants/'+resolution.suggestions[0]!.variantId">{{resolution.suggestions[0]!.legacyName??resolution.suggestions[0]!.raw}}</RouterLink><code v-else>{{resolution.suggestions[0]!.raw}}</code>?<template v-if="resolution.suggestions[0]!.reading"> {{resolution.suggestions[0]!.reading}}.</template></p>
        <p v-else>{{route.params.id?'No accessible record was returned for this identifier.':search.trim()&&!busy&&!error&&!displayedRows.length?'No recorded variant matches the current search. Check the notation or try a recorded alias.':'Choose a result to open its dossier. An unambiguous exact match opens automatically.'}}</p>
        <button v-if="route.params.id&&detailNotice" type="button" class="nfq-save-record" @click="loadDetail(route.params.id)">Retry record</button>
       </div>

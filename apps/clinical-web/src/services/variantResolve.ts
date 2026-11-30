@@ -35,12 +35,17 @@ export function decodeResolutions(p:unknown):readonly Resolution[]{
    aliasNotes:Object.freeze(arr(r.aliasNotes).flatMap(a=>n(a.variantId)&&s(a.legacyName,200)?[{variantId:n(a.variantId)!,legacyName:s(a.legacyName,200)!}]:[]))});
  }));
 }
+/** Postgres array literal for a GET parameter: every element quoted and escaped. */
+export function pgArrayLiteral(items:readonly string[]):string{
+ return '{'+items.map(t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"').join(',')+'}';
+}
+/** Read-only lookup (GET), so it is safe to run automatically from search. */
 export async function resolveVariants(config:ReadOnlyConfig,terms:readonly string[],signal?:AbortSignal,transport:typeof fetch=fetch):Promise<readonly Resolution[]>{
  const clean=[...new Set(terms.map(t=>t.trim()).filter(Boolean))].slice(0,100);
  if(!clean.length)return [];
- const r=await transport(new URL('/rest/v1/rpc/nfq_variant_resolve',config.endpoint).toString(),{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
-  signal:signal??null,headers:{apikey:config.publishableKey,Authorization:'Bearer '+config.publishableKey,'Content-Type':'application/json',Accept:'application/json'},
-  body:JSON.stringify({p_terms:clean})});
+ const url=new URL('/rest/v1/rpc/nfq_variant_resolve',config.endpoint);url.searchParams.set('p_terms',pgArrayLiteral(clean));
+ const r=await transport(url.toString(),{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',
+  signal:signal??null,headers:{apikey:config.publishableKey,Authorization:'Bearer '+config.publishableKey,Accept:'application/json'}});
  if(!r.ok)throw new Error('Official sources could not be searched.');
  return decodeResolutions(await r.json());
 }

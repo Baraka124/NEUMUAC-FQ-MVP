@@ -145,8 +145,8 @@ const unresolvedTerms=computed(()=>[...new Set(results.value.filter(r=>r.kind===
     </button>
    </div>
    <div v-if="unresolvedTerms.length" class="nfq-batch-official" data-testid="nfq-batch-official">
-    <p>{{unresolvedTerms.length}} {{unresolvedTerms.length===1?'entry was':'entries were'}} not resolved exactly. Check them against CFTR2 and ClinVar, accepting legacy, cDNA and protein notation.</p>
-    <OfficialSourceSearch :terms="unresolvedTerms" compact :label="'Check '+unresolvedTerms.length+' in official sources'" />
+    <p>{{unresolvedTerms.length}} {{unresolvedTerms.length===1?'entry was':'entries were'}} not resolved exactly by name. Checked against other notations, CFTR2 and ClinVar:</p>
+    <OfficialSourceSearch :terms="unresolvedTerms" compact auto :label="'Check '+unresolvedTerms.length+' in official sources'" />
    </div>
    <p class="nfq-batch-footnote">Results were retrieved from the current catalog. Unverified candidates and missing records are not evidence of variant absence, therapy response, or treatment eligibility.</p>
   </template>
