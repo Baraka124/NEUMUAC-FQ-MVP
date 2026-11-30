@@ -129,7 +129,8 @@ const pending=computed(()=>state.value==='loading'||(props.loading&&!s.value));
 .nfq-verdict-mini .nfq-verdict-source{margin:0}
 .nfq-verdict-mini strong{font-size:14px}
 .nfq-verdict-modulators :slotted(.nfq-dossier-classification-strip){display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:0;border:0;background:none}
-.nfq-verdict-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px}
+.nfq-verdict-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.nfq-verdict-foot>.nfq-verdict-concordance{flex:1 1 260px;min-width:0;margin-right:4px}
 .nfq-verdict-concordance{display:flex;align-items:center;gap:6px;margin:0 2px;font-size:12.5px;color:var(--nfq-ink-3);flex:1 1 280px}
 .nfq-verdict-concordance[data-tone="ok"]{color:var(--nfq-success)}
 .nfq-verdict-concordance[data-tone="attention"]{color:var(--nfq-warning)}
