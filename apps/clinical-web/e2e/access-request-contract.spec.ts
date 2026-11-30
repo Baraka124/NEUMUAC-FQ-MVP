@@ -108,3 +108,25 @@ test('quality page: nightly measurements in the open, linked to the records behi
  await expect(page.getByTestId('doc-preview')).toContainText('295 of 295 names resolve as expected');
  expect(methods.filter(m=>m.includes('nfq_quality')).every(m=>m.startsWith('GET'))).toBe(true);
 });
+
+test('neumDESK return: the confirmation is checked against this tab, then sent once; no account means an access request, not a new account',async({page})=>{
+ const posts:unknown[]=[];
+ await page.route('https://cftr-contract.invalid/**',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  if(url.pathname.endsWith('/functions/v1/nfq-desk-signin')){posts.push(req.postDataJSON());
+   return route.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify({outcome:'no_account',deskEmail:'ana.ruiz@sergas.es'})});}
+  return route.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:'null'});
+ });
+ await page.addInitScript(()=>{if(!sessionStorage.getItem('nfq.test.once')){sessionStorage.setItem('nfq.test.once','1');
+  sessionStorage.setItem('nfq.desk.nonce',JSON.stringify({n:'N'.repeat(32),mode:'signin',at:Date.now()}));}});
+ await page.goto('/#/desk-callback?assertion=a.b.c&nonce='+'N'.repeat(32));
+ await expect(page.getByTestId('desk-callback-outcome')).toContainText('There is no neumuacFQ account for this neumDESK user yet');
+ await expect(page).toHaveURL(/#\/desk-callback$/);
+ expect(posts).toEqual([{assertion:'a.b.c',nonce:'N'.repeat(32)}]);
+ await page.getByRole('link',{name:'Request research access'}).click();
+ await expect(page.getByTestId('request-access').getByLabel(/^Institutional email/)).toHaveValue('ana.ruiz@sergas.es');
+ await page.goto('/#/desk-callback?assertion=a.b.c&nonce=OTHER');
+ await expect(page.getByTestId('desk-callback-outcome')).toContainText('not started from this browser tab');
+ expect(posts).toHaveLength(1);
+});

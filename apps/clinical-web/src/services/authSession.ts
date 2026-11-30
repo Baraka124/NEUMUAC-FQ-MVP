@@ -11,7 +11,7 @@ export interface AuthView {
   userId: string | null;
   message: string | null;
 }
-export type AuthPort = Pick<SupabaseClient['auth'], 'getSession' | 'signInWithPassword' | 'signOut' | 'onAuthStateChange' | 'setSession' | 'updateUser' | 'resetPasswordForEmail'>;
+export type AuthPort = Pick<SupabaseClient['auth'], 'getSession' | 'signInWithPassword' | 'signOut' | 'onAuthStateChange' | 'setSession' | 'updateUser' | 'resetPasswordForEmail'> & Partial<Pick<SupabaseClient['auth'],'verifyOtp'>>;
 
 function verifiedUserId(session:Session|null):string|null {
   const id=session?.user?.id;
@@ -106,6 +106,17 @@ export function createAuthController(auth:AuthPort) {
         state.message='Sign-in could not be completed. Please try again.';
         return false;
       }
+    },
+    /** One-time sign-in token issued by the server after a verified neumDESK assertion. */
+    async signInWithOneTimeToken(tokenHash:string):Promise<boolean>{
+      state.message=null;
+      if(!auth.verifyOtp||!/^[A-Za-z0-9_-]{16,200}$/.test(tokenHash))return false;
+      try{
+        const {data,error}=await auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});
+        if(error||!data.session){state.message='The neumDESK sign-in could not be completed. Try again.';return false;}
+        applySession(data.session);
+        return true;
+      }catch{state.message='The neumDESK sign-in could not be completed. Try again.';return false;}
     },
     async signOut():Promise<boolean>{
       // Clear visible data before waiting for any network response.
