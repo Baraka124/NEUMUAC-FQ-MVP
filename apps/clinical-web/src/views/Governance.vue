@@ -67,6 +67,7 @@ function refreshMembership():void{
     <span class="nfq-gov-kicker">RESEARCH OPERATIONS · GOVERNED ACCESS</span>
     <h1>Governance</h1>
     <p>Research membership, review authority and traceable oversight—without bypassing the existing scientific workflows.</p>
+    <p class="nfq-gov-quality-links"><RouterLink to="/quality" data-testid="governance-quality-link">Quality and validation, measured nightly →</RouterLink> · <RouterLink to="/verify">Verify a PDF →</RouterLink></p>
    </div>
    <ContextHelp label="About governance" title="Scope of verified governance">
     <p>Membership must come from a verified database assignment, not a browser badge or a logged-in session alone.</p>
