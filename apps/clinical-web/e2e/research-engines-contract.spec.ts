@@ -659,3 +659,26 @@ test('Official source changes: reviewer sees a CFTR2 removal against the catalog
  await expect(q).toContainText('Acknowledged: 1342-1delG.');
  expect(ack).toEqual({p_id:12});
 });
+
+test('bot-drafted corrections: a curator adopts a draft as their own proposal; nothing is published',async({page})=>{
+ await setup(page,'verified');
+ const calls:{fn:string;body:unknown}[]=[];
+ await page.route(/\/rest\/v1\/rpc\/nfq_curation_draft(s_list|_adopt|_dismiss)$/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  const fn=new URL(route.request().url()).pathname.split('/').pop()!;calls.push({fn,body:route.request().postDataJSON()});
+  const json=(v:unknown)=>route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(v)});
+  if(fn==='nfq_curation_drafts_list')return json({counts:{cdna_partial:1,alias_additions:2},drafts:[{id:5,variantId:70,legacyName:'S549R',field:'cdna_name',category:'cdna_partial',
+   currentValue:'c.1645A>C',proposedValue:'c.1645A>C|c.1647T>A|c.1647T>G',sourceReference:'CFTR2 release 30 Jan 2026',
+   rationale:'CFTR2 (CFTR2 release 30 Jan 2026) lists 3 cDNA changes for S549R (c.1645A>C, c.1647T>A, c.1647T>G); the catalogue records only c.1645A>C.'}]});
+  return json({draftId:5,proposalId:41});
+ });
+ await page.goto('/#/helios');
+ const box=page.getByTestId('curation-drafts');
+ await expect(box).toContainText('3 open');
+ const d=box.getByTestId('curation-draft').first();
+ await expect(d).toContainText('c.1645A>C|c.1647T>A|c.1647T>G');
+ await d.getByTestId('curation-draft-adopt').click();
+ await expect(box).toContainText('S549R: submitted as your proposal #41. Another reviewer must approve it.');
+ expect(calls.map(c=>c.fn)).toEqual(['nfq_curation_drafts_list','nfq_curation_draft_adopt']);
+ expect(calls[1]!.body).toEqual({p_id:5});
+});

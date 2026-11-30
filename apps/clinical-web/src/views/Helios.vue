@@ -11,6 +11,7 @@ import CurationWorklist from '../components/CurationWorklist.vue';
 import EvidenceReviewQueue from '../components/EvidenceReviewQueue.vue';
 import SourceChangesQueue from '../components/SourceChangesQueue.vue';
 import SourceReportsCard from '../components/SourceReportsCard.vue';
+import CurationDrafts from '../components/CurationDrafts.vue';
 import {researcherRole} from '../services/researchRole';
 import {configuredHeliosFindingsClient,canReadHeliosFindings,canReviewHeliosFindings} from '../services/heliosFindings';
 // NFQ-022/023: findings review for verified research members; anonymous visitors keep the read-only preparation view.
@@ -119,6 +120,7 @@ const areas=[
      </ContextHelp>
     </header>
     <SourceReportsCard v-if="area.id==='queue'&&canReadFindings" :can-request="researcherRole.role==='administrator'"/>
+    <CurationDrafts v-if="area.id==='queue'&&canReadFindings" :can-adopt="['contributor','reviewer','administrator'].includes(researcherRole.role??'')" :can-dismiss="['reviewer','administrator'].includes(researcherRole.role??'')" />
     <SourceChangesQueue v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <EvidenceReviewQueue v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <CurationWorklist v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
