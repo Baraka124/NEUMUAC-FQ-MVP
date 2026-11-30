@@ -1,0 +1,14 @@
+/* UI coherence (30 Nov 2026).
+   One action colour: every action in the search rail uses the accent (blue); green stays for status
+   (agreement, "within the label") so colour never means two things.
+   One surface: the empty-search message sits on the rail itself, not in a grey box holding a white card. */
+.app-frame .variant-page .nfq-search-feedback{border:0;background:transparent;padding:4px 0 0;margin-top:14px;gap:10px}
+.app-frame .variant-page .nfq-search-feedback>p{font-size:13px;color:var(--nfq-ink-2)}
+.app-frame .variant-page .nfq-search-feedback button,
+.app-frame .variant-page .nfq-search-feedback .nfq-guidance-link{border-color:var(--nfq-line-strong);background:var(--nfq-paper);color:var(--nfq-accent-text);text-decoration:none}
+.app-frame .variant-page .nfq-search-feedback button:hover{border-color:var(--nfq-brand);background:var(--nfq-paper)}
+.app-frame .variant-page .record-rail .nfq-guidance-link{color:var(--nfq-accent-text)}
+.app-frame .variant-page .variant-filter-trigger{color:var(--nfq-accent-text)}
+.app-frame .variant-page .variant-filter-trigger:focus-visible{outline-color:var(--nfq-brand)}
+.app-frame .variant-page .variant-filter-trigger svg{flex:none;width:16px;height:16px}
+.app-frame .variant-page .variant-filter-trigger .discovery-chevron{width:15px;height:15px}
