@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {track} from '../services/usage';
 import {previewExport} from '../documents/preview';
 import {computed,onUnmounted,ref} from 'vue';
 import type {RealVariantSource} from '../services/liveVariants';
@@ -49,6 +50,7 @@ async function run():Promise<void>{
   });
   if(controller.signal.aborted||current!==epoch)return;
   results.value=rows;state.value='ready';
+  track('batch_run',{route:'/variants',props:{items:rows.length,exact:rows.filter(r=>r.kind==='exact').length}});
  }catch{
   if(controller.signal.aborted||current!==epoch)return;
   results.value=[];state.value='unavailable';

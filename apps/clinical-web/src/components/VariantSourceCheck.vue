@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {track} from '../services/usage';
 // On-demand verification: confirms the variant in ClinVar and retrieves studies that name it
 // in their PubMed title or abstract, live from NCBI. Nothing is stored.
 import {computed,onBeforeUnmount,ref,watch} from 'vue';
@@ -19,7 +20,7 @@ async function run(){
  try{result.value=await checkVariantSources(props.variant,{signal:abort.signal});phase.value='ready';}
  catch(e){if(abort.signal.aborted)return;error.value=e instanceof SourceCheckError?e.message:'Verification failed.';phase.value='error';}
 }
-function toggle(){open.value=!open.value;if(open.value&&phase.value==='idle')run();}
+function toggle(){open.value=!open.value;if(open.value){track('verify_open',{route:'/variants/:id',props:{variant:props.variant.legacyName??''}});if(phase.value==='idle')run();}}
 watch(()=>props.variant.legacyName,()=>{abort?.abort();open.value=false;phase.value='idle';result.value=null;});
 onBeforeUnmount(()=>abort?.abort());
 

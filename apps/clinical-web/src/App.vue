@@ -38,7 +38,7 @@ const activeWorkspaceLabel=computed(()=>{
  if(route.path.startsWith('/variants/'))return t('shell.variantDossier');
  return availableSections.value.find(item=>item.path===route.path)?.name??t('shell.researchWorkspace');
 });
-const isOuterEntry = computed(() => route.path==='/' || route.path==='/sign-in' || route.path==='/activate' || route.path==='/recover');
+const isOuterEntry = computed(() => route.path==='/' || route.path==='/sign-in' || route.path==='/activate' || route.path==='/recover' || route.path==='/request-access');
 const researchTheme=ref<ResearchTheme>('light');
 function switchResearchTheme():void{
  researchTheme.value=nextResearchTheme(researchTheme.value);

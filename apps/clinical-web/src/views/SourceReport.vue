@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {track} from '../services/usage';
 // Source divergence report: printable (Save as PDF) review document produced by the background bot.
 import {computed,onMounted,ref} from 'vue';
 import {RouterLink,useRoute} from 'vue-router';
@@ -16,7 +17,7 @@ const message=ref('');
 onMounted(async()=>{
  const id=Number(route.params.id);
  if(!client){state.value='error';message.value='Sign in with a research account to read source reports.';return;}
- try{report.value=await client.get(id);state.value='ready';}
+ try{report.value=await client.get(id);state.value='ready';track('report_open',{route:'/reports/source-divergence/:id',props:{report:id}});}
  catch(e){state.value='error';message.value=e instanceof SourceReportError?e.message:'The report could not be loaded.';}
 });
 const sections=computed(()=>report.value?REPORT_SECTIONS.map(k=>({key:k,title:SECTION_TITLE[k],note:SECTION_NOTE[k],items:report.value!.items[k]})):[]);
@@ -28,7 +29,7 @@ const CHANGE:Record<string,string>={reclassified:'reclassified',removed:'removed
 const pdfBusy=ref(false);const pdfStatus=ref('');
 async function downloadReportPdf(){
  if(!report.value||pdfBusy.value)return;pdfBusy.value=true;pdfStatus.value='Preparing the PDF…';
- try{const {downloadPdf}=await import('../documents/pdf');pdfStatus.value='Saved '+await downloadPdf(sourceReportDocument(report.value))+'.';}
+ try{const {downloadPdf}=await import('../documents/pdf');pdfStatus.value='Saved '+await downloadPdf(sourceReportDocument(report.value))+'.';track('report_pdf',{props:{report:report.value.id}});}
  catch{pdfStatus.value='The PDF could not be prepared.';}
  finally{pdfBusy.value=false;}
 }

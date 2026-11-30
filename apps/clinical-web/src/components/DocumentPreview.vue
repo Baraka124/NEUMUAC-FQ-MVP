@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {track} from '../services/usage';
 // Full-screen document preview. The page mirrors the PDF layout; Download PDF is the
 // primary action and the original data file stays available for analysis tools.
 import {computed,nextTick,ref,watch} from 'vue';
@@ -26,11 +27,11 @@ function onClose(){if(previewDocument.value)closePreview();document.documentElem
 async function pdf(){
  const d=doc.value;if(!d||busy.value)return;
  busy.value=true;status.value='Preparing the PDF…';
- try{const {downloadPdf}=await import('../documents/pdf');const name=await downloadPdf(d);status.value='Saved '+name+'.';}
+ try{const {downloadPdf}=await import('../documents/pdf');const name=await downloadPdf(d);track('export_pdf',{props:{kind:d.kind}});status.value='Saved '+name+'.';}
  catch{status.value='The PDF could not be prepared. The data file is still available.';}
  finally{busy.value=false;}
 }
-function data(){const f=doc.value?.dataFile;if(f){downloadDataFile(f);status.value='Saved '+f.filename+'.';}}
+function data(){const f=doc.value?.dataFile;if(f){downloadDataFile(f);track('export_data',{props:{kind:doc.value!.kind,format:f.label}});status.value='Saved '+f.filename+'.';}}
 const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
 </script>
 
