@@ -1,6 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
-import {routeResolve} from './fixtures/variant-resolve';
+import {routeLiveClinVar,routeResolve} from './fixtures/variant-resolve';
 
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS',
  'access-control-allow-headers':'apikey,authorization,content-type,accept'};
@@ -375,4 +375,16 @@ test('a name known only to ClinVar is reported as such, not as an empty search',
  await expect(page.locator('#selected-title')).toHaveText('Not in your catalogue');
  await expect(page.getByTestId('search-official-only')).toContainText('Known to ClinVar');
  await expect(page.getByTestId('official-source-result')).toContainText('VCV000066105');
+});
+
+test('a name unknown to every snapshot is looked up in ClinVar live and labelled as such',async({page})=>{
+ await setup(page);
+ await routeResolve(page);
+ const ncbi=await routeLiveClinVar(page);
+ await page.goto('/#/variants');
+ await page.locator('#search').fill('c.9999A>G');
+ const live=page.getByTestId('official-source-live');
+ await expect(live).toContainText('ClinVar VCV001234567');
+ await expect(live).toContainText('newer than this month\'s snapshot, not in your catalogue');
+ expect(ncbi.every(u=>new URL(u).searchParams.get('term')==='CFTR[gene] AND "c.9999A>G"'||new URL(u).pathname.endsWith('esummary.fcgi'))).toBe(true);
 });

@@ -14,7 +14,7 @@
 import {classifyEvidence,type EvidenceClassification} from '../domain/evidenceGrade';
 
 const EUTILS='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
-const TOOL='neumuacfq';
+export const TOOL='neumuacfq';
 
 export interface ClinVarIdentity{
  readonly variationId:number;readonly accession:string;readonly title:string;readonly classification:string|null;
@@ -63,7 +63,7 @@ export function cdnaKey(p:string|null|undefined):string|null{
  const s=(p??'').toLowerCase().replace(/\s+/g,'').replace(/^.*?(c\.)/,'$1').replace(/(del|dup)[acgt]+$/,'$1');
  return s.startsWith('c.')?s:null;
 }
-const starsFor=(r:string|null)=>({'practice guideline':4,'reviewed by expert panel':3,'criteria provided, multiple submitters, no conflicts':2,
+export const starsFor=(r:string|null)=>({'practice guideline':4,'reviewed by expert panel':3,'criteria provided, multiple submitters, no conflicts':2,
  'criteria provided, conflicting classifications':1,'criteria provided, single submitter':1} as Record<string,number>)[(r??'').toLowerCase()]??0;
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const str=(v:unknown,max=600)=>typeof v==='string'&&v.trim()&&v.length<=max?v.trim():null;

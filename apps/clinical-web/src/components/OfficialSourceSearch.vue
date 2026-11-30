@@ -5,6 +5,7 @@ import {ref,watch,onBeforeUnmount} from 'vue';
 import {RouterLink} from 'vue-router';
 import {configuredResolver,matchReason,type Resolution} from '../services/variantResolve';
 import {track} from '../services/usage';
+import {lookupClinVarLive,type LiveClinVarResult} from '../services/clinvarLiveSearch';
 
 const props=withDefaults(defineProps<{terms:readonly string[];label?:string;compact?:boolean;auto?:boolean;preloaded?:readonly Resolution[]|null}>(),{label:'Search official sources',compact:false,auto:false,preloaded:null});
 const resolve=configuredResolver();
@@ -23,6 +24,19 @@ watch(()=>props.terms.join('\n'),()=>{abort?.abort();state.value='idle';results.
  else if(props.auto)void run();},{immediate:true});
 watch(()=>props.preloaded,p=>{if(p&&p.length){abort?.abort();results.value=p;state.value='ready';}});
 onBeforeUnmount(()=>abort?.abort());
+/* Names unknown to every snapshot: ask ClinVar live (notation-like text only). */
+const live=ref<Record<string,LiveClinVarResult>>({});
+const livePhase=ref<'idle'|'loading'|'done'|'error'>('idle');
+let liveAbort:AbortController|null=null;
+watch(results,async rs=>{
+ liveAbort?.abort();live.value={};livePhase.value='idle';
+ const unknown=rs.filter(r=>r.status==='not_found'&&!r.suggestions.some(g=>g.reading)).map(r=>r.term);
+ if(!unknown.length)return;
+ const abort=new AbortController();liveAbort=abort;livePhase.value='loading';
+ try{const out=await lookupClinVarLive(unknown,{signal:abort.signal});if(!abort.signal.aborted){live.value=Object.fromEntries(out.map(o=>[o.term,o]));livePhase.value='done';}}
+ catch{if(!abort.signal.aborted)livePhase.value='error';}
+},{immediate:true}); // results may already be present (preloaded) when this watcher starts
+onBeforeUnmount(()=>liveAbort?.abort());
 const STATUS={catalogue:'In your catalogue',ambiguous:'Several catalogue records',official_only:'Known to official sources · not linked to your catalogue',not_found:'Not found'} as const;
 const stars=(n:number|null)=>n===null?'':' '+'★'.repeat(n)+'☆'.repeat(4-n);
 </script>
@@ -56,13 +70,29 @@ const stars=(n:number|null)=>n===null?'':' '+'★'.repeat(n)+'☆'.repeat(4-n);
      <p class="nfq-oss-note">No catalogue record is linked to this name. It may be new to your catalogue, or recorded there under another name; a curator can link or add it with this source.</p>
     </template>
     <template v-else>
-     <p v-if="!r.suggestions.length" class="nfq-oss-note">No catalogue, CFTR2 or ClinVar record uses this name. Check the notation, or the variant may not be described yet.</p>
+     <p v-if="!r.suggestions.length" class="nfq-oss-note">No catalogue, CFTR2 or ClinVar snapshot record uses this name. Check the notation, or the variant may not be described yet.</p>
      <div v-else class="nfq-oss-sugg">
       <span class="nfq-oss-label">Did you mean</span>
       <p v-for="g in r.suggestions" :key="g.raw+(g.variantId??'')">
        <RouterLink v-if="g.variantId" :to="'/variants/'+g.variantId">{{g.legacyName??g.raw}}</RouterLink><code v-else>{{g.raw}}</code>
        <small>{{g.reading??('similar name'+(g.legacyName&&g.legacyName!==g.raw?' ('+g.raw+')':'')+(g.origin==='clinvar'&&!g.variantId?' · ClinVar only':''))}}</small>
       </p>
+     </div>
+     <div v-if="r.status==='not_found'&&!r.suggestions.some(g=>g.reading)" class="nfq-oss-live" data-testid="official-source-live">
+      <span class="nfq-oss-label">Live ClinVar</span>
+      <p v-if="livePhase==='loading'" class="nfq-oss-note">Asking ClinVar directly…</p>
+      <p v-else-if="livePhase==='error'" class="nfq-oss-note">ClinVar could not be reached right now.</p>
+      <template v-else-if="live[r.term]">
+       <p v-if="!live[r.term]!.sent" class="nfq-oss-note">Not sent: only text that looks like variant notation is looked up outside the platform.</p>
+       <p v-else-if="!live[r.term]!.records.length" class="nfq-oss-note">ClinVar has no CFTR record under this name today.</p>
+       <template v-else>
+        <p v-for="c in live[r.term]!.records" :key="c.variationId" class="nfq-oss-match">
+         <a :href="c.url" target="_blank" rel="noopener noreferrer">ClinVar {{c.accession}}</a><small>{{c.title}}</small>
+         <small class="nfq-oss-why">{{c.classification??'No classification'}}{{stars(c.stars)}} · newer than this month's snapshot, not in your catalogue</small>
+        </p>
+        <a v-if="live[r.term]!.total>live[r.term]!.records.length&&live[r.term]!.searchUrl" class="nfq-oss-note" :href="live[r.term]!.searchUrl!" target="_blank" rel="noopener noreferrer">All {{live[r.term]!.total}} in ClinVar</a>
+       </template>
+      </template>
      </div>
     </template>
    </li>
@@ -93,5 +123,6 @@ const stars=(n:number|null)=>n===null?'':' '+'★'.repeat(n)+'☆'.repeat(4-n);
 .nfq-oss-why{flex-basis:100%;color:var(--nfq-ink-2)!important}
 .nfq-oss-label{font-size:10.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--nfq-ink-3)}
 .nfq-oss-sugg{display:grid;gap:4px}
+.nfq-oss-live{display:grid;gap:3px;padding-top:6px;border-top:1px dashed var(--nfq-line)}
 .compact .nfq-oss-run{min-height:36px;font-size:12.5px}
 </style>
