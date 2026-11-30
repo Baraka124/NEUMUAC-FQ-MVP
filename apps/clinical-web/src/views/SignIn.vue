@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import lockup from '../assets/brand/neumuacfq-lockup.png';
 import {RouterLink} from 'vue-router';
 import ResearchAccessPanel from '../components/ResearchAccessPanel.vue';
 import {deskStartUrl} from '../services/deskSignIn';
@@ -9,7 +10,7 @@ function desk(){location.href=deskStartUrl('signin');}
  <div class="nfq-entry-landing nfq-entry-signin nfq-signin-institutional nfq-entry-surface">
   <header class="nfq-entry-header nfq-signin-masthead">
    <RouterLink to="/" class="nfq-entry-logo" aria-label="neumuacFQ home">
-    <img src="/brand/neumuacfq-logo.png" alt="neumuacFQ" />
+    <img :src="lockup" alt="neumuacFQ" />
    </RouterLink>
    <RouterLink to="/workspace" class="nfq-signin-header-link">Explore public research <span aria-hidden="true">↗</span></RouterLink>
   </header>

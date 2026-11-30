@@ -55,9 +55,10 @@ test('dedicated sign-in shares the clean research entrance without artificial il
   await expect(page.locator('.nfq-signin-masthead img')).toHaveCount(1);
   const logo=await page.locator('.nfq-signin-masthead img').boundingBox();
   expect(logo).not.toBeNull();
-  // The approved square artwork contains transparent margins. Preserve the
-  // *framed asset size* rather than shrinking it into an 83px-tall image.
-  expect(logo!.width).toBeGreaterThanOrEqual(width<=420?115:width<=760?145:165);
+  // Landing v2: the shared horizontal lockup (646×160) at its natural ratio,
+  // tall enough to read the wordmark on phones.
+  expect(logo!.height).toBeGreaterThanOrEqual(width<=420?28:32);
+  expect(Math.abs(logo!.width/logo!.height-646/160)).toBeLessThan(0.08);
   await expect(page.getByRole('link',{name:'Reset password'})).toHaveAttribute('href','#/recover');
   await expect(page.getByRole('link',{name:/Continue without signing in/})).toHaveAttribute('href','#/variants');
   const presentation=await card.evaluate(el=>{

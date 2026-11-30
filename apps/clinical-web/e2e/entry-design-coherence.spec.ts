@@ -159,12 +159,14 @@ test('capture desktop and phone editorial entrance compositions for optical revi
 test('optical reading alignment is consistent and mobile sign-in is not buried',async({page})=>{
  await page.setViewportSize({width:1366,height:900});
  await page.goto('/#/');
- const dir=await page.locator('.nfq-portal-index-top').boundingBox();
- expect(dir).not.toBeNull();
+ // Landing v2: the reading column starts (kicker) at the same height as the
+ // sign-in page's account heading; the tool directory now sits below the fold.
+ const start=await page.locator('.nfq-portal-intro .nfq-portal-kicker').boundingBox();
+ expect(start).not.toBeNull();
  await page.goto('/#/sign-in');
  const access=await page.locator('.nfq-access-heading').boundingBox();
  expect(access).not.toBeNull();
- expect(Math.abs(dir!.y-access!.y)).toBeLessThanOrEqual(45);
+ expect(Math.abs(start!.y-access!.y)).toBeLessThanOrEqual(60);
  await page.setViewportSize({width:390,height:900});
  await page.goto('/#/');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
