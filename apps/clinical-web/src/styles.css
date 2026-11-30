@@ -160,6 +160,7 @@
 .genotype-suggestions{border:1px solid var(--line);background:var(--nfq-paper);margin-top:8px;max-height:340px;overflow-y:auto}
 .genotype-suggestions button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--nfq-paper);min-height:56px}
 .genotype-suggestions button:hover,.genotype-suggestions button:focus-visible{background:var(--nfq-sunken)}
+.genotype-suggestions .nfq-pair-found-via{font-size:12px;color:var(--nfq-accent-text);margin-top:2px}
 .genotype-suggestions strong{font-size:14px;color:var(--ink)}.genotype-suggestions span{font-size:12px;color:var(--muted)}
 .genotype-fields{margin:22px 0}.genotype-fields div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .genotype-fields dt{font-size:12px;color:var(--muted)}.genotype-fields dd{font-size:13px;font-weight:620;margin:0;overflow-wrap:anywhere}

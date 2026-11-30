@@ -128,6 +128,39 @@ test('genotype selection reveals five rule outcomes and four EU references, keep
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });
 
+test('genotype answer: EU and FDA labels side by side, trials for the rarer allele, nothing written',async({page})=>{
+ await setup(page);
+ const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,authorization,content-type,accept'};
+ const asked:string[]=[];
+ await page.route(/\/rest\/v1\/rpc\/nfq_genotype_answer\?/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  asked.push(route.request().method()+' '+new URL(route.request().url()).search);
+  const src={cftr2:{value:'CF-causing',tone:'causing',listed:true,release:'2026-01-30'},clinvar:{value:'Pathogenic',tone:'causing',stars:2,listed:true,accession:'VCV000007108'},status:'all_agree'};
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({rule:'genotype-answer-v1',computedAt:'2026-11-30T17:00:00Z',phaseAssumed:'trans',
+   alleles:[{id:1,legacyName:'E831X',cftrClass:'I',f508del:false,fdaTable6:null,sources:src},{id:35,legacyName:'3120+1G->A',cftrClass:'I',f508del:false,fdaTable6:null,sources:src}],
+   regimens:[
+    {id:'eti',name:'Elexacaftor / tezacaftor / ivacaftor',us:{product:'Trikafta',status:'not_eligible',basis:'Neither allele is F508del or listed in label Table 6 (revision 03/2026).',flag:null,minAge:2,source:'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/x.pdf'},
+     eu:{product:'Kaftrio + Kalydeco',status:'not_eligible',basis:'Both alleles are class I in the catalogue (no CFTR protein produced).',flag:null,minAge:2,source:'https://www.ema.europa.eu/en/medicines/human/EPAR/kaftrio'}},
+    {id:'alyftrek',name:'Vanzacaftor / tezacaftor / deutivacaftor',us:{product:'Alyftrek',status:'check',basis:'No F508del. Check the label.',flag:null,minAge:6,source:'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/218730s003lbl.pdf'},
+     eu:{product:'Alyftrek',status:'not_eligible',basis:'Both alleles are class I in the catalogue (no CFTR protein produced).',flag:null,minAge:6,source:'https://www.ema.europa.eu/en/medicines/human/EPAR/alyftrek'}}],
+   jurisdictionNote:'In Spain the EU (EMA) marketing authorisation applies. The FDA label is shown for comparison.',notice:'Label rules applied to the catalogue record; not a prescription.'})});
+ });
+ await page.route('https://clinicaltrials.gov/api/v2/studies?**',route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',
+  body:JSON.stringify({totalCount:1,studies:[{protocolSection:{identificationModule:{nctId:'NCT05000001',briefTitle:'Readthrough in nonsense CFTR variants'},statusModule:{overallStatus:'RECRUITING'},designModule:{phases:['PHASE2']}}}]})}));
+ await page.goto('/#/genotype?a=1&b=35');
+ const box=page.getByTestId('genotype-answer');
+ await expect(box.getByRole('heading',{level:2})).toHaveText('E831X / 3120+1G->A');
+ await expect(box).toContainText('In Spain the EU (EMA) marketing authorisation applies.');
+ const eti=box.getByTestId('genotype-regimen-eti');
+ await expect(eti.getByRole('cell').nth(1)).toContainText('Outside the label');
+ await expect(eti.getByRole('cell').nth(1)).toContainText('Both alleles are class I');
+ await expect(box.getByTestId('genotype-regimen-alyftrek').getByRole('cell').nth(2)).toContainText('Check the label');
+ await expect(box).toContainText('NCT05000001');
+ await box.getByTestId('genotype-answer-pdf').click();
+ await expect(page.getByRole('dialog')).toContainText('E831X / 3120+1G->A');
+ expect(asked).toEqual(['GET ?p_allele1=1&p_allele2=35']);
+});
+
 test('pair status remains failed until the actual therapy evidence retry succeeds',async({page})=>{
  const outage={failTherapy:true};
  await setup(page,outage);
