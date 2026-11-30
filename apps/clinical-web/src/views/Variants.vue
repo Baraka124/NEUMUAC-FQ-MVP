@@ -45,6 +45,7 @@ import {recordedConflictFocus} from '../domain/recordedConflictFocus';
 import VariantVerdict from '../components/VariantVerdict.vue';
 import VariantSourceCheck from '../components/VariantSourceCheck.vue';
 import LiteratureWatch from '../components/LiteratureWatch.vue';
+import VariantAsOf from '../components/VariantAsOf.vue';
 import {prepareConflictReviewPacket} from '../domain/conflictReviewPacket';
 import { createReadOnlyRepository, readConfigFromEnvironment, variantDisplayName, formatReadStatus, type RealVariant, type RealVariantSource } from '../services/liveVariants';
 const route=useRoute(),router=useRouter();
@@ -705,6 +706,7 @@ function select(id:string):void{
         <VariantCuration v-if="!selectedFromSearch" :key="selected.id" :variant="selected" @published="loadDetail(selected.id)" />
        </div>
        <LiteratureWatch v-if="!selectedFromSearch&&researchMember&&Number(selected.id)>0" :key="'lit-'+selected.id" :variant-id="Number(selected.id)" :can-adopt="curatedAccess"/>
+       <VariantAsOf v-if="!selectedFromSearch&&Number(selected.id)>0" :key="'asof-'+selected.id" :variant-id="selected.id"/>
        <dl class="identity-grid nfq-dossier-identity" aria-label="Variant nomenclature">
         <div><dt>Legacy name</dt><dd>{{selected.legacyName||'Not recorded'}}</dd></div>
         <div><dt>Protein notation</dt><dd>{{selected.proteinName||'Not recorded'}}</dd></div>

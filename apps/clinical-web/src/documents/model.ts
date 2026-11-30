@@ -28,6 +28,8 @@ export interface ExportDocument{
  readonly dataFile?:DataFile;
  readonly orientation?:'portrait'|'landscape'|'auto';
  readonly footnote?:string;
+ /** Data versions and, when issued, the verification code printed on every page. */
+ readonly stamp?:{readonly versions:string;readonly code?:string;readonly verifyUrl?:string};
 }
 
 export const DEFAULT_FOOTNOTE='Research information from neumuacFQ. Not clinically validated; not a clinical report.';

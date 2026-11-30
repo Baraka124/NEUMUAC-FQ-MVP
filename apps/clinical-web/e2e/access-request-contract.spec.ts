@@ -55,3 +55,32 @@ test('a failed submit moves focus to the first field that needs attention',async
  await page.getByTestId('request-access-send').click();
  await expect(page.getByTestId('request-access').getByLabel(/^Full name/)).toBeFocused();
 });
+
+test('document verification: a code opens the exact issued content and the data versions behind it',async({page})=>{
+ const calls:string[]=[];
+ await page.route('https://cftr-contract.invalid/**',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  calls.push(req.method()+' '+url.pathname.split('/').pop()+url.search);
+  const json=(v:unknown)=>route.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify(v)});
+  if(url.pathname.endsWith('/rpc/nfq_document_verify'))return json(url.searchParams.get('p_code')==='FVUR-MW6J-C9GN'?{code:'FVUR-MW6J-C9GN',kind:'Genotype answer',
+   title:'G542X / N1303K',issuedAt:'2026-11-30T17:05:00Z',sha256:'ab'.repeat(32),
+   dataVersions:{at:'2026-11-30T17:05:00Z',catalogue:{version:1,since:'2026-11-30T16:34:08Z'},cftr2:{release:'2026-01-30',label:'CFTR2 30 Jan 2026'},clinvar:{snapshot:'2026-11-30',label:'ClinVar 30 Nov 2026'},fdaTable6:'03/2026',rules:{}},
+   content:{kind:'Genotype answer',title:'G542X / N1303K',generatedAt:'2026-11-30T17:05:00Z',meta:[],filename:'g',
+    blocks:[{type:'paragraph',text:[{text:'Kaftrio + Kalydeco: within the EU authorisation.'}]}]}}:null);
+  return json(null);
+ });
+ await page.goto('/#/verify/FVUR-MW6J-C9GN');
+ const card=page.getByTestId('verify-found');
+ await expect(card).toContainText('G542X / N1303K');
+ await expect(card).toContainText('Catalogue v1 · CFTR2 30 Jan 2026 · ClinVar 30 Nov 2026 · FDA Table 6 rev. 03/2026');
+ await card.getByTestId('verify-view').click();
+ const preview=page.getByTestId('doc-preview');
+ await expect(preview).toContainText('Kaftrio + Kalydeco: within the EU authorisation.');
+ await expect(preview.getByTestId('doc-preview-stamp')).toContainText('Verification code FVUR-MW6J-C9GN');
+ await page.getByTestId('doc-preview-close').click();
+ await page.getByLabel('Verification code').fill('ABCD-EFGH-JKLM');
+ await page.getByRole('button',{name:'Verify'}).click();
+ await expect(page.getByTestId('verify-missing')).toBeVisible();
+ expect(calls.filter(c=>c.includes('nfq_document_verify')).every(c=>c.startsWith('GET '))).toBe(true);
+});
