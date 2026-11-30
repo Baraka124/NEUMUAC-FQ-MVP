@@ -84,3 +84,27 @@ test('document verification: a code opens the exact issued content and the data 
  await expect(page.getByTestId('verify-missing')).toBeVisible();
  expect(calls.filter(c=>c.includes('nfq_document_verify')).every(c=>c.startsWith('GET '))).toBe(true);
 });
+
+test('quality page: nightly measurements in the open, linked to the records behind each finding',async({page})=>{
+ const methods:string[]=[];
+ await page.route('https://cftr-contract.invalid/**',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  methods.push(req.method()+' '+url.pathname.split('/').pop());
+  const json=(v:unknown)=>route.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify(v)});
+  if(url.pathname.endsWith('/rpc/nfq_quality_latest'))return json({takenAt:'2026-11-30T16:50:13Z',metrics:{
+   sources:{variants:2172,comparable:1374,agree:1374,disagree:0,catalogueOnlyCausing:67,byStatus:{all_agree:1374,official_uncertain:349,catalogue_only:67}},
+   consistency:[{check:'fda_listed_not_eligible',label:'On FDA Trikafta Table 6, but the catalogue predicts non-response or says "not eligible"',count:1,examples:[{id:15,name:'N1303K'}]}],
+   benchmark:{total:295,passed:295,accuracy:100,ambiguousAccepted:5,byOrigin:{cftr2_top100:{total:280,passed:280}},failures:[]},
+   evidence:{total:154,byReview:{pending:154},byVerification:{variant_in_abstract:35},byGrade:{}},curation:{total:0,byStatus:{}},drafts:{},literature:{}},history:[]});
+  return json(null);
+ });
+ await page.goto('/#/quality');
+ const pageEl=page.getByTestId('quality-page');
+ await expect(pageEl.getByTestId('quality-kpi-agreement')).toContainText('100%');
+ await expect(pageEl.getByTestId('quality-kpi-benchmark')).toContainText('295 of 295 names');
+ await expect(pageEl.getByTestId('quality-consistency').getByRole('link',{name:'N1303K'})).toHaveAttribute('href','#/variants/15');
+ await pageEl.getByTestId('quality-report').click();
+ await expect(page.getByTestId('doc-preview')).toContainText('295 of 295 names resolve as expected');
+ expect(methods.filter(m=>m.includes('nfq_quality')).every(m=>m.startsWith('GET'))).toBe(true);
+});

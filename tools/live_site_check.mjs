@@ -45,6 +45,18 @@ async function apiChecks(){
   check('source comparison for F508del',src.status===200&&src.json?.variantId===18,`HTTP ${src.status}`);
   const wit=await rpc('nfq_variant_field_witnesses',{p_variant_id:'18'});
   check('field witnesses for F508del',wit.status===200&&wit.json?.cftr2?.listed===true,`HTTP ${wit.status}`);
+  // Resolution benchmark (frozen CFTR2 top-100 names + hand-checked spellings): any regression fails.
+  const bench=await rpc('nfq_quality_benchmark',{});
+  check('resolution benchmark passes in full',bench.status===200&&bench.json?.total>=295&&bench.json?.passed===bench.json?.total,
+    `HTTP ${bench.status} ${bench.json?.passed}/${bench.json?.total} failing: ${JSON.stringify(bench.json?.failures??[]).slice(0,300)}`);
+  const q=await rpc('nfq_quality_latest',{});
+  const age=q.json?.takenAt?(Date.now()-Date.parse(q.json.takenAt))/36e5:Infinity;
+  check('quality snapshot taken in the last 48 h',q.status===200&&age<48,`HTTP ${q.status}, age ${age.toFixed?.(1)} h`);
+  const dv=await rpc('nfq_data_versions',{});
+  check('data versions answer',dv.status===200&&Number.isInteger(dv.json?.catalogue?.version)&&Boolean(dv.json?.cftr2?.release),`HTTP ${dv.status}`);
+  const ga=await rpc('nfq_genotype_answer',{p_allele1:'18',p_allele2:'18'});
+  const eti=ga.json?.regimens?.find?.(r=>r.id==='eti');
+  check('genotype answer: F508del/F508del within both ETI labels',ga.status===200&&eti?.eu?.status==='eligible'&&eti?.us?.status==='eligible',`HTTP ${ga.status} ${JSON.stringify(eti)?.slice(0,200)}`);
 }
 
 for(let attempt=1;attempt<=ATTEMPTS;attempt++){
