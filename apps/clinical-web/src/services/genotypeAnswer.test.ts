@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
+import {classText,decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
 
 const allele=(id:number,legacyName:string,extra:Record<string,unknown>={})=>({id,legacyName,proteinName:null,cdnaName:null,cftrClass:'I',f508del:false,fdaTable6:null,
  sources:{cftr2:{value:'CF-causing',tone:'causing',listed:true,release:'2026-01-30'},clinvar:{value:'Pathogenic',stars:2,listed:true,accession:'VCV000000001'},status:'all_agree'},...extra});
@@ -29,6 +29,13 @@ describe('genotype answer',()=>{
   expect([trialInput(het).legacyName,...trialInput(het).aliases]).toEqual(['N1303K','p.Asn1303Lys']);
   const hom=decodeGenotypeAnswer({...payload,alleles:[allele(1,'F508del',{f508del:true}),allele(1,'F508del',{f508del:true})]});
   expect(trialInput(hom).legacyName).toBe('F508del');
+ });
+ it('shows a predicted class with its basis only when no class is recorded',()=>{
+  const g=decodeGenotypeAnswer({...payload,alleles:[allele(1,'G542X'),allele(2,'A1006E',{cftrClass:null,predictedNull:{category:'not_null',basis:'Missense change (p.Ala1006Glu)'}})]});
+  expect(classText(g.alleles[0])).toBe('Class I (catalogue)');
+  expect(classText(g.alleles[1])).toBe('Predicted not class I — Missense change (p.Ala1006Glu)');
+  const u=decodeGenotypeAnswer({...payload,alleles:[allele(1,'G542X'),allele(2,'711+5G->A',{cftrClass:null,predictedNull:{category:'undetermined',basis:'x'}})]});
+  expect(classText(u.alleles[1])).toBe('Not recorded; not predictable from the change');
  });
  it('builds a PDF document with the EU column first and no patient data',()=>{
   const doc=genotypeAnswerDocument(decodeGenotypeAnswer(payload),null);
