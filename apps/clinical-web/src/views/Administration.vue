@@ -5,6 +5,10 @@ import ContextHelp from '../components/ContextHelp.vue';
 import ResearchIdentityCard from '../components/ResearchIdentityCard.vue';
 import AdminInvitationPanel from '../components/AdminInvitationPanel.vue';
 import AdminGuestAccessPanel from '../components/AdminGuestAccessPanel.vue';
+import AdminAccessRequests from '../components/AdminAccessRequests.vue';
+import AdminUsagePanel from '../components/AdminUsagePanel.vue';
+import {createAccessRequestAdminClient} from '../services/accessRequests';
+import {createUsageAdminClient} from '../services/usageAdmin';
 import {authController} from '../services/authSession';
 import {researcherRole,refreshResearcherRole} from '../services/researchRole';
 import {guestDesignation} from '../services/guestDesignation';
@@ -95,6 +99,10 @@ const manageRolesAllowed=computed(()=>Boolean(permissionClient)&&canManageResear
 ));
 const rosterClient=accessConfig&&authController?createResearchAccountDirectory(accessConfig,authController):null;
 const invitationClient=accessConfig&&authController?createAdminInvitationClient(accessConfig,authController):null;
+const accessRequestClient=accessConfig&&authController?createAccessRequestAdminClient(accessConfig,authController):null;
+const usageAdminClient=accessConfig&&authController?createUsageAdminClient(accessConfig,authController):null;
+const inviteGuest=invitationClient?(email:string)=>invitationClient.send(email,'guest'):null;
+const invitationPanelKey=ref(0);
 const guestAccessAdminClient=accessConfig&&authController?createGuestAccessAdminClient(accessConfig,authController):null;
 const accountSearch=ref('');
 const rosterRows=ref<ResearchAccountRow[]>([]);
@@ -413,7 +421,8 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
      <p>Every role assignment or revocation requires explicit confirmation and is enforced and audited by the FQ database. Guest accounts receive a separate designation, never a research role automatically.</p>
     </ContextHelp>
    </header>
-   <AdminInvitationPanel :client="invitationClient" :allowed="manageRolesAllowed" :known-accounts="rosterRows" />
+   <AdminAccessRequests v-if="isAdministrator" :client="accessRequestClient" :invite="inviteGuest" @invited="invitationPanelKey++" />
+   <AdminInvitationPanel :key="invitationPanelKey" :client="invitationClient" :allowed="manageRolesAllowed" :known-accounts="rosterRows" />
    <div class="nfq-people-layout" :class="{'nfq-people-layout-editing':roleEditorOpen}">
     <div class="nfq-people-directory">
      <form class="nfq-roster-search" role="search" @submit.prevent="loadRoster">
@@ -496,6 +505,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
     </aside>
    </div>
   </section>
+  <AdminUsagePanel v-if="isAdministrator" :client="usageAdminClient" />
   <section v-if="isAdministrator" class="admin-readiness" aria-label="Research operations readiness">
    <div class="admin-section-heading">
     <h2>Scientific operations</h2>

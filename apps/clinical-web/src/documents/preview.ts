@@ -3,10 +3,12 @@ import {shallowRef} from 'vue';
 import {csvToBlocks,jsonToBlocks,markdownToDocument} from './convert';
 import {DEFAULT_FOOTNOTE,inline,nowIso,type Block,type DataFile,type ExportDocument,type MetaItem} from './model';
 import {saveBlob} from './save';
+import {track} from '../services/usage';
 
 export const previewDocument=shallowRef<ExportDocument|null>(null);
 let returnFocus:HTMLElement|null=null;
 export function openPreview(doc:ExportDocument):void{
+ track('export_preview',{props:{kind:doc.kind}});
  returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
  previewDocument.value=doc;
 }

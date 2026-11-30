@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {notationOnly,track} from '../services/usage';
 import {previewExport} from '../documents/preview';
 import { computed, nextTick, ref, watch, onUnmounted, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -396,7 +397,7 @@ async function load():Promise<void>{
     if(!data.records.length&&page.value===0&&unfilteredSearch()&&!scientificInputAssessment.value.blocked){
      // A miss is logged only once the query has settled, so partial typing never reaches the queue.
      const settled=search.value;clearTimeout(missTimer);
-     missTimer=setTimeout(()=>{if(search.value===settled&&!rows.value.length&&unfilteredSearch())searchLogger?.record(settled,null);},2500);
+     missTimer=setTimeout(()=>{if(search.value===settled&&!rows.value.length&&unfilteredSearch()){searchLogger?.record(settled,null);const q=notationOnly(settled);track('search_no_result',{route:'/variants',props:q?{q}:{}});}},2500);
     }
 
   }}

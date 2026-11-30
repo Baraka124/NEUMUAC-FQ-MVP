@@ -21,6 +21,7 @@ import ResearchAccessPanel from '../components/ResearchAccessPanel.vue';
     </div>
     <section class="nfq-login-card" aria-labelledby="nfq-signin-title">
      <ResearchAccessPanel id-prefix="dedicated-account" heading-id="nfq-signin-title" dedicated/>
+     <p class="nfq-signin-request">No account yet? <RouterLink to="/request-access" data-testid="signin-request-access">Request research access</RouterLink></p>
     </section>
    </section>
   </main>
@@ -31,3 +32,7 @@ import ResearchAccessPanel from '../components/ResearchAccessPanel.vue';
   </footer>
  </div>
 </template>
+<style scoped>
+.nfq-signin-request{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--nfq-line);font-size:13px;color:var(--nfq-ink-3)}
+.nfq-signin-request a{color:var(--nfq-accent-text);font-weight:600}
+</style>
