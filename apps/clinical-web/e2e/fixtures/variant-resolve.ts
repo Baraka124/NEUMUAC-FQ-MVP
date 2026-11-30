@@ -13,9 +13,12 @@ export const RESOLVE_SAMPLE=[
 ];
 export async function routeResolve(page:Page){
  const calls:unknown[]=[];
- await page.route(/\/rest\/v1\/rpc\/nfq_variant_resolve$/,async route=>{
-  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'}});return;}
-  const body=route.request().postDataJSON() as {p_terms:string[]};calls.push(body);
+ await page.route(/\/rest\/v1\/rpc\/nfq_variant_resolve(\?|$)/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'}});return;}
+  // GET with a Postgres array literal: {"a","b"}
+  const lit=new URL(route.request().url()).searchParams.get('p_terms')??'{}';
+  const p_terms=[...lit.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m=>m[1]!.replace(/\\(.)/g,'$1'));
+  const body={method:route.request().method(),p_terms};calls.push(body);
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(RESOLVE_SAMPLE.filter(r=>body.p_terms.includes(r.term)))});
  });
  return calls;

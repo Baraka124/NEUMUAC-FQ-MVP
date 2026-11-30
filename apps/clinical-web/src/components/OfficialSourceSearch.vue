@@ -6,7 +6,7 @@ import {RouterLink} from 'vue-router';
 import {configuredResolver,matchReason,type Resolution} from '../services/variantResolve';
 import {track} from '../services/usage';
 
-const props=withDefaults(defineProps<{terms:readonly string[];label?:string;compact?:boolean}>(),{label:'Search official sources',compact:false});
+const props=withDefaults(defineProps<{terms:readonly string[];label?:string;compact?:boolean;auto?:boolean;preloaded?:readonly Resolution[]|null}>(),{label:'Search official sources',compact:false,auto:false,preloaded:null});
 const resolve=configuredResolver();
 const state=ref<'idle'|'loading'|'ready'|'error'>('idle');
 const results=ref<readonly Resolution[]>([]);
@@ -18,7 +18,10 @@ async function run(){
   track('search',{props:{advanced:true,terms:props.terms.length,found:results.value.filter(r=>r.status==='catalogue').length,official:results.value.filter(r=>r.status==='official_only').length}});}
  catch{if(!abort.signal.aborted)state.value='error';}
 }
-watch(()=>props.terms.join('\n'),()=>{abort?.abort();state.value='idle';results.value=[];});
+watch(()=>props.terms.join('\n'),()=>{abort?.abort();state.value='idle';results.value=[];
+ if(props.preloaded&&props.preloaded.length){results.value=props.preloaded;state.value='ready';}
+ else if(props.auto)void run();},{immediate:true});
+watch(()=>props.preloaded,p=>{if(p&&p.length){abort?.abort();results.value=p;state.value='ready';}});
 onBeforeUnmount(()=>abort?.abort());
 const STATUS={catalogue:'In your catalogue',ambiguous:'Several catalogue records',official_only:'Known to official sources · not linked to your catalogue',not_found:'Not found'} as const;
 const stars=(n:number|null)=>n===null?'':' '+'★'.repeat(n)+'☆'.repeat(4-n);

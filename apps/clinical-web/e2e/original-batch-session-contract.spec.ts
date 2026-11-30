@@ -334,7 +334,7 @@ test('14H149 batch and signed-in session controls are calm, usable and contained
  }
 });
 
-test('advanced search resolves unmatched batch entries through CFTR2 and ClinVar and explains each answer',async({page})=>{
+test('batch checks unmatched entries against other notations, CFTR2 and ClinVar and explains each answer',async({page})=>{
  const methods=await setup(page);
  const calls=await routeResolve(page);
  await page.goto('/#/variants');
@@ -343,12 +343,10 @@ test('advanced search resolves unmatched batch entries through CFTR2 and ClinVar
  await page.getByTestId('nfq-batch-run').click();
  await expect(page.getByTestId('nfq-batch-summary')).toContainText('1 exact');
  const box=page.getByTestId('nfq-batch-official');
- await expect(box).toContainText('3 entries were not resolved exactly');
- expect(calls).toHaveLength(0); // never runs without being asked
- await box.getByTestId('official-source-search-run').click();
+ await expect(box).toContainText('3 entries were not resolved exactly by name');
  const results=box.getByTestId('official-source-result');
  await expect(results).toHaveCount(3);
- expect(calls).toEqual([{p_terms:['c.1647T>G','c.711+3A>G','c.1521_1523del']}]);
+ expect(calls).toEqual([{method:'GET',p_terms:['c.1647T>G','c.711+3A>G','c.1521_1523del']}]);
  await expect(results.nth(0)).toContainText('In your catalogue');
  await expect(results.nth(0).getByRole('link',{name:'S549R'})).toHaveAttribute('href','#/variants/70');
  await expect(results.nth(0)).toContainText('CFTR2 lists cDNA c.1647T>G for this variant');
@@ -357,4 +355,24 @@ test('advanced search resolves unmatched batch entries through CFTR2 and ClinVar
  await expect(results.nth(2).getByRole('link',{name:'F508del'})).toBeVisible();
  await expect(results.nth(2)).toContainText('Also listed as an alias of I507del');
  expect(methods.every(m=>m==='GET')).toBe(true);
+});
+
+test('a search that misses by name opens the record found through another notation and says why',async({page})=>{
+ await setup(page);
+ const calls=await routeResolve(page);
+ await page.goto('/#/variants');
+ await page.locator('#search').fill('c.1647T>G');
+ await expect(page.getByTestId('search-notation-match')).toContainText('Found as S549R, matched because CFTR2 lists cDNA c.1647T>G for this variant.');
+ await expect(page).toHaveURL(/#\/variants\/70\?/);
+ expect(calls.every(c=>(c as {method:string}).method==='GET')).toBe(true);
+});
+
+test('a name known only to ClinVar is reported as such, not as an empty search',async({page})=>{
+ await setup(page);
+ await routeResolve(page);
+ await page.goto('/#/variants');
+ await page.locator('#search').fill('c.54-5940_273+10250del21kb');
+ await expect(page.locator('#selected-title')).toHaveText('Not in your catalogue');
+ await expect(page.getByTestId('search-official-only')).toContainText('Known to ClinVar');
+ await expect(page.getByTestId('official-source-result')).toContainText('VCV000066105');
 });

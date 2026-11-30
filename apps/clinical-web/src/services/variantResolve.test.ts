@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {decodeResolutions,matchReason,resolveVariants} from './variantResolve';
+import {decodeResolutions,matchReason,pgArrayLiteral,resolveVariants} from './variantResolve';
 import {RESOLVE_SAMPLE} from '../../e2e/fixtures/variant-resolve';
 
 describe('advanced search resolver client',()=>{
@@ -17,11 +17,16 @@ describe('advanced search resolver client',()=>{
   expect(matchReason(r[3]!.matches[0]!)).toBe('recorded cDNA c.1521_1523delCTT');
  });
  it('posts unique trimmed terms (max 100) with the public key only',async()=>{
-  let body:unknown=null;let auth='';
-  const f=(async(_u:string,i:RequestInit)=>{body=JSON.parse(String(i.body));auth=(i.headers as Record<string,string>).Authorization!;return new Response('[]',{status:200});}) as unknown as typeof fetch;
+  let url='';let init:RequestInit={};
+  const f=(async(u:string,i:RequestInit)=>{url=u;init=i;return new Response('[]',{status:200});}) as unknown as typeof fetch;
   await resolveVariants({endpoint:'https://x.supabase.co',publishableKey:'pk',enabled:true},[' W401X ','W401X','',...Array.from({length:150},(_,i)=>'t'+i)],undefined,f);
-  expect((body as {p_terms:string[]}).p_terms[0]).toBe('W401X');
-  expect((body as {p_terms:string[]}).p_terms).toHaveLength(100);
-  expect(auth).toBe('Bearer pk');
+  const lit=new URL(url).searchParams.get('p_terms')!;
+  expect(init.method).toBe('GET');
+  expect(lit.startsWith('{"W401X","t0"')).toBe(true);
+  expect(lit.split('","')).toHaveLength(100);
+  expect((init.headers as Record<string,string>).Authorization).toBe('Bearer pk');
+ });
+ it('quotes and escapes array elements (commas, quotes, backslashes)',()=>{
+  expect(pgArrayLiteral(['CFTRdele2,3','a"b','c\\d'])).toBe('{"CFTRdele2,3","a\\"b","c\\\\d"}');
  });
 });
