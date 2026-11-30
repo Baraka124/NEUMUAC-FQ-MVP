@@ -1,0 +1,40 @@
+import {describe,expect,it} from 'vitest';
+import {decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
+
+const allele=(id:number,legacyName:string,extra:Record<string,unknown>={})=>({id,legacyName,proteinName:null,cdnaName:null,cftrClass:'I',f508del:false,fdaTable6:null,
+ sources:{cftr2:{value:'CF-causing',tone:'causing',listed:true,release:'2026-01-30'},clinvar:{value:'Pathogenic',stars:2,listed:true,accession:'VCV000000001'},status:'all_agree'},...extra});
+const label=(product:string,status:string,source:string,minAge=2)=>({product,status,basis:'Basis.',flag:null,minAge,source});
+const payload={rule:'genotype-answer-v1',computedAt:'2026-11-30T17:00:00Z',
+ alleles:[allele(1,'G542X'),allele(2,'M470V',{cftrClass:'II',sources:{cftr2:{value:'Non CF-causing',listed:true}}})],
+ regimens:[
+  {id:'eti',name:'Elexacaftor / tezacaftor / ivacaftor',us:label('Trikafta','not_eligible','https://www.accessdata.fda.gov/x.pdf'),
+   eu:{...label('Kaftrio + Kalydeco','eligible','https://www.ema.europa.eu/en/medicines/human/EPAR/kaftrio'),flag:'Confirm with the CF team.'}},
+  {id:'alyftrek',name:'Vanzacaftor / tezacaftor / deutivacaftor',us:label('Alyftrek','check','https://www.accessdata.fda.gov/y.pdf',6),
+   eu:label('Alyftrek','eligible','https://www.ema.europa.eu/en/medicines/human/EPAR/alyftrek',6)}],
+ jurisdictionNote:'In Spain the EU (EMA) marketing authorisation applies.',notice:'Not a prescription.'};
+
+describe('genotype answer',()=>{
+ it('decodes both labels per medicine and keeps the EU flag',()=>{
+  const g=decodeGenotypeAnswer(payload);
+  expect(g.regimens.map(r=>[r.id,r.eu.status,r.us.status])).toEqual([['eti','eligible','not_eligible'],['alyftrek','eligible','check']]);
+  expect(g.regimens[0]!.eu.flag).toBe('Confirm with the CF team.');
+  expect(g.alleles[1].cftr2.value).toBe('Non CF-causing');
+ });
+ it('refuses label links that are not the official regulators',()=>{
+  const bad={...payload,regimens:[{...payload.regimens[0],eu:{...payload.regimens[0]!.eu,source:'https://example.com/kaftrio'}},payload.regimens[1]]};
+  expect(()=>decodeGenotypeAnswer(bad)).toThrow();
+ });
+ it('searches trials for the non-F508del allele, or F508del when homozygous',()=>{
+  const het=decodeGenotypeAnswer({...payload,alleles:[allele(1,'F508del',{f508del:true}),allele(2,'N1303K',{proteinName:'p.Asn1303Lys'})]});
+  expect([trialInput(het).legacyName,...trialInput(het).aliases]).toEqual(['N1303K','p.Asn1303Lys']);
+  const hom=decodeGenotypeAnswer({...payload,alleles:[allele(1,'F508del',{f508del:true}),allele(1,'F508del',{f508del:true})]});
+  expect(trialInput(hom).legacyName).toBe('F508del');
+ });
+ it('builds a PDF document with the EU column first and no patient data',()=>{
+  const doc=genotypeAnswerDocument(decodeGenotypeAnswer(payload),null);
+  expect(doc.title).toBe('G542X / M470V');
+  const table=doc.blocks.find(b=>b.type==='table');
+  expect(table&&table.type==='table'?table.columns.map(c=>c.label):[]).toEqual(['Medicine','EU (EMA) — applies in Spain','US (FDA)']);
+  expect(doc.meta.find(m=>m.label==='Patient data')?.value[0]?.text).toBe('None stored');
+ });
+});

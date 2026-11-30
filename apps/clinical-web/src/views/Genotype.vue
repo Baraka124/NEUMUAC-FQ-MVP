@@ -12,6 +12,8 @@ import {pairRecordId,pairSelectionQuery} from '../domain/pairSelection';
 import {safeResearchReturnPath,workspaceJourneyPath} from '../domain/researchJourney';
 import ContextHelp from '../components/ContextHelp.vue';
 import PairModulatorReview from '../components/PairModulatorReview.vue';
+import GenotypeAnswer from '../components/GenotypeAnswer.vue';
+import {resolveVariants} from '../services/variantResolve';
 import GenotypeInterpretation from '../components/GenotypeInterpretation.vue';
 import GenotypeCasePanel from '../components/GenotypeCasePanel.vue';
 import ResearchEvidenceIntelligence from '../components/ResearchEvidenceIntelligence.vue';
@@ -30,6 +32,8 @@ type ReferenceState='idle'|'loading'|'loaded'|'error'|'unavailable';
 const input=[ref(''),ref('')];
 const chosen=[ref<RealVariant|null>(null),ref<RealVariant|null>(null)];
 const results=[ref<readonly RealVariant[]>([]),ref<readonly RealVariant[]>([])];
+// Names the catalogue search missed but the resolver found (CFTR2/ClinVar/legacy readings).
+const foundVia=[ref<Readonly<Record<string,string>>>({}),ref<Readonly<Record<string,string>>>({})];
 const citations=[ref<readonly LiveEvidenceReference[]>([]),ref<readonly LiveEvidenceReference[]>([])];
 const pending=[ref(false),ref(false)];
 const error=[ref(''),ref('')];
@@ -124,8 +128,16 @@ async function lookup(slot:Slot):Promise<void>{
  pending[slot].value=true;
  try{
   const page=await variants.list({query:q,page:0,signal:controller.signal});
-  if(!controller.signal.aborted&&run===sequence[slot]&&q===input[slot].value.trim())
-   results[slot].value=page.records.slice(0,12);
+  if(controller.signal.aborted||run!==sequence[slot]||q!==input[slot].value.trim())return;
+  foundVia[slot].value={};
+  if(page.records.length||!cfg||q.length<3){results[slot].value=page.records.slice(0,12);return;}
+  // Nothing by name: resolve through the name index (legacy, HGVS, CFTR2 and ClinVar spellings).
+  const [res]=await resolveVariants(cfg,[q],controller.signal).catch(()=>[]);
+  const ids=(res?.matches??[]).slice(0,4);
+  const recs=(await Promise.all(ids.map(m=>variants.get(String(m.variantId),controller.signal).catch(()=>null)))).filter((r):r is RealVariant=>Boolean(r));
+  if(controller.signal.aborted||run!==sequence[slot])return;
+  foundVia[slot].value=Object.fromEntries(ids.map(m=>[String(m.variantId),m.via[0]?`${({catalogue:'catalogue',cftr2:'CFTR2',clinvar:'ClinVar'} as Record<string,string>)[m.via[0].origin]} ${m.via[0].kind} name ${m.via[0].raw}`:'name index']));
+  results[slot].value=recs;
  }catch{
   if(!controller.signal.aborted&&run===sequence[slot])error[slot].value='Variant search is unavailable.';
  }finally{if(run===sequence[slot])pending[slot].value=false;}
@@ -215,6 +227,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
     <div v-if="results[slot].value.length&&!chosen[slot].value" class="genotype-suggestions">
      <button v-for="item in results[slot].value" :key="item.id" type="button" @click="select(slot,item)">
       <strong>{{variantDisplayName(item)}}</strong><span>{{item.proteinName||item.cdnaName||'Additional notation not recorded'}}</span>
+      <small v-if="foundVia[slot].value[item.id]" class="nfq-pair-found-via" data-testid="genotype-found-via">Found via {{foundVia[slot].value[item.id]}}</small>
      </button>
     </div>
     <template v-if="chosen[slot].value">
@@ -250,6 +263,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
    <span role="status" aria-live="polite" data-testid="pair-data-readiness">{{t('geno.both')}} <span class="nfq-pair-ready-sep" aria-hidden="true">·</span> {{pairReadinessText(pairReadiness)}}</span>
    <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">{{t('geno.viewTherapy')}}</button>
   </div>
+  <GenotypeAnswer v-if="chosen[0].value&&chosen[1].value" :first="chosen[0].value.id" :second="chosen[1].value.id"/>
   <GenotypeInterpretation v-if="chosen[0].value&&chosen[1].value" :first-id="chosen[0].value.id" :second-id="chosen[1].value.id"/>
   <GenotypeCasePanel :first-id="chosen[0].value?.id??null" :second-id="chosen[1].value?.id??null"/>
   <PairModulatorReview v-if="chosen[0].value&&chosen[1].value" :key="chosen[0].value.id+'-'+chosen[1].value.id" :first="chosen[0].value" :second="chosen[1].value" @phase-change="pairReadiness=$event"/>

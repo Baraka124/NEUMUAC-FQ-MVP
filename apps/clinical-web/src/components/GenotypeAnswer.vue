@@ -1,0 +1,137 @@
+<script setup lang="ts">
+// The genotype answer: what the two alleles mean and which highly effective modulators the EU
+// authorisation and the FDA label cover, with open trials. Nothing about the person is stored.
+import {onUnmounted,ref,watch} from 'vue';
+import {RouterLink} from 'vue-router';
+import {configuredGenotypeAnswer,genotypeAnswerDocument,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
+import {openPreview} from '../documents/preview';
+
+const props=defineProps<{first:string;second:string}>();
+const load=configuredGenotypeAnswer();
+const answer=ref<GenotypeAnswer|null>(null);
+const state=ref<'loading'|'ready'|'error'>('loading');
+const trials=ref<TrialSearch|null>(null);
+const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
+let ctl:AbortController|null=null;
+
+async function run(){
+ ctl?.abort();const c=new AbortController();ctl=c;
+ answer.value=null;trials.value=null;trialState.value='idle';
+ if(!load){state.value='error';return;}
+ state.value='loading';
+ try{answer.value=await load(props.first,props.second,c.signal);state.value='ready';}
+ catch{if(!c.signal.aborted)state.value='error';return;}
+ trialState.value='loading';
+ try{trials.value=await searchTrials(trialInput(answer.value),{signal:c.signal,limit:5});trialState.value='ready';}
+ catch{if(!c.signal.aborted)trialState.value='error';}
+}
+watch(()=>[props.first,props.second],()=>void run(),{immediate:true});
+onUnmounted(()=>ctl?.abort());
+
+const tone=(l:LabelAnswer)=>l.status==='eligible'?'yes':l.status==='not_eligible'?'no':'maybe';
+const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
+ const v=a[k];if(!v.value)return k==='cftr2'?'Not listed':'Not in ClinVar';
+ return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
+};
+const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value));}
+</script>
+
+<template>
+ <section class="nfq-ga" aria-labelledby="nfq-ga-title" data-testid="genotype-answer">
+  <header class="nfq-ga-head">
+   <div>
+    <p class="nfq-ga-kicker">Genotype answer</p>
+    <h2 id="nfq-ga-title">{{answer?answer.alleles[0].legacyName+' / '+answer.alleles[1].legacyName:'Preparing the answer…'}}</h2>
+    <p v-if="answer" class="nfq-ga-note">{{answer.jurisdictionNote}}</p>
+   </div>
+   <button v-if="answer" type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">Preview answer · PDF</button>
+  </header>
+  <p v-if="state==='loading'" role="status" class="nfq-ga-muted">Applying the label rules…</p>
+  <p v-else-if="state==='error'" role="alert" class="nfq-ga-muted">The genotype answer could not be prepared. <button type="button" class="nfq-ga-link" @click="run">Retry</button></p>
+  <template v-else-if="answer">
+   <div class="nfq-ga-grid" role="table" aria-label="Modulators under the EU authorisation and the FDA label">
+    <div role="row" class="nfq-ga-row head">
+     <span role="columnheader">Medicine</span>
+     <span role="columnheader">EU (EMA) · applies in Spain</span>
+     <span role="columnheader">US (FDA)</span>
+    </div>
+    <div v-for="r in answer.regimens" :key="r.id" role="row" class="nfq-ga-row" :data-testid="'genotype-regimen-'+r.id">
+     <span role="cell" class="nfq-ga-drug"><strong>{{r.id==='eti'?'ETI':'Alyftrek'}}</strong><small>{{r.name}}</small></span>
+     <span v-for="l in [r.eu,r.us]" :key="l.source" role="cell" class="nfq-ga-cell" :data-tone="tone(l)">
+      <b>{{STATUS_TEXT[l.status]}}</b>
+      <small>{{l.product}} · age {{l.minAge}}+</small>
+      <span>{{l.basis}}</span>
+      <em v-if="l.flag">{{l.flag}}</em>
+      <a :href="l.source" target="_blank" rel="noopener noreferrer">Official text</a>
+     </span>
+    </div>
+   </div>
+
+   <h3 class="nfq-ga-h3">The two alleles</h3>
+   <div class="nfq-ga-alleles">
+    <article v-for="(a,i) in answer.alleles" :key="i" class="nfq-ga-allele" :data-testid="'genotype-allele-'+(i+1)">
+     <header><small>Allele {{i+1}}</small><RouterLink :to="'/variants/'+a.id">{{a.legacyName}}</RouterLink></header>
+     <p class="nfq-ga-muted">{{[a.proteinName,a.cdnaName].filter(Boolean).join(' · ')||'—'}}</p>
+     <dl>
+      <div><dt>CFTR2</dt><dd :data-tone="a.cftr2.tone">{{sourceText(a,'cftr2')}}</dd></div>
+      <div><dt>ClinVar</dt><dd :data-tone="a.clinvar.tone">{{sourceText(a,'clinvar')}}</dd></div>
+      <div><dt>Class</dt><dd>{{a.cftrClass??'Not recorded'}}</dd></div>
+      <div><dt>FDA ETI list</dt><dd>{{t6Text(a)}}</dd></div>
+     </dl>
+    </article>
+   </div>
+
+   <h3 class="nfq-ga-h3">Clinical trials</h3>
+   <p v-if="trialState==='loading'" role="status" class="nfq-ga-muted">Searching ClinicalTrials.gov…</p>
+   <p v-else-if="trialState==='error'" class="nfq-ga-muted">ClinicalTrials.gov could not be reached.</p>
+   <template v-else-if="trials">
+    <p class="nfq-ga-muted">{{trials.openTotal}} open of {{trials.total}} trials naming {{trials.term}}<template v-if="answer.alleles.some(a=>a.f508del)&&!answer.alleles.every(a=>a.f508del)"> (F508del left out: trials enrolling it are the standard modulator programme)</template>. <a :href="trials.searchUrl" target="_blank" rel="noopener noreferrer">Full search</a></p>
+    <ul v-if="trials.trials.length" class="nfq-ga-trials">
+     <li v-for="t in trials.trials" :key="t.nctId"><a :href="t.url" target="_blank" rel="noopener noreferrer">{{t.nctId}}</a> {{t.title}} <small>{{TRIAL_STATUS[t.status]??t.status}}{{t.phases.length?' · '+phaseLabel(t.phases):''}}</small></li>
+    </ul>
+   </template>
+   <p class="nfq-ga-notice" role="note">{{answer.notice}}</p>
+  </template>
+ </section>
+</template>
+
+<style scoped>
+.nfq-ga{border:1px solid var(--nfq-line-strong);border-radius:14px;background:var(--nfq-paper);padding:20px 22px;margin:18px 0;color:var(--nfq-ink)}
+.nfq-ga-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.nfq-ga-kicker{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nfq-accent-text)}
+.nfq-ga h2{margin:2px 0 0;font-size:22px}
+.nfq-ga-note,.nfq-ga-muted{margin:4px 0 0;font-size:13px;color:var(--nfq-ink-3);line-height:1.45}
+.nfq-ga-pdf{flex:none;font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--nfq-brand);background:var(--nfq-brand);color:var(--nfq-on-accent);cursor:pointer}
+.nfq-ga-grid{margin-top:16px;border:1px solid var(--nfq-line);border-radius:10px;overflow:hidden}
+.nfq-ga-row{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 2fr}
+.nfq-ga-row>span{padding:12px 14px;border-top:1px solid var(--nfq-line)}
+.nfq-ga-row.head>span{border-top:0;background:var(--nfq-sunken);font-size:12px;font-weight:650;color:var(--nfq-ink-2)}
+.nfq-ga-drug{display:grid;gap:2px}
+.nfq-ga-drug small{font-size:12px;color:var(--nfq-ink-3)}
+.nfq-ga-cell{display:grid;gap:3px;font-size:13px;line-height:1.4;border-left:4px solid var(--nfq-line-strong)}
+.nfq-ga-cell[data-tone="yes"]{border-left-color:var(--nfq-brand)}
+.nfq-ga-cell[data-tone="no"]{border-left-color:var(--nfq-ink-3)}
+.nfq-ga-cell[data-tone="maybe"]{border-left-color:var(--nfq-accent-text);border-left-style:dashed}
+.nfq-ga-cell b{font-size:14px}
+.nfq-ga-cell small{color:var(--nfq-ink-3)}
+.nfq-ga-cell em{font-style:normal;font-weight:600;color:var(--nfq-ink)}
+.nfq-ga-cell a{font-size:12px;color:var(--nfq-accent-text)}
+.nfq-ga-h3{margin:20px 0 8px;font-size:15px}
+.nfq-ga-alleles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.nfq-ga-allele{border:1px solid var(--nfq-line);border-radius:10px;padding:12px 14px}
+.nfq-ga-allele header{display:flex;align-items:baseline;gap:8px}
+.nfq-ga-allele header small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--nfq-ink-3)}
+.nfq-ga-allele header a{font-size:17px;font-weight:700;color:var(--nfq-accent-text)}
+.nfq-ga-allele dl{margin:8px 0 0;display:grid;gap:4px}
+.nfq-ga-allele dl div{display:grid;grid-template-columns:100px 1fr;gap:8px;font-size:13px}
+.nfq-ga-allele dt{color:var(--nfq-ink-3)}
+.nfq-ga-allele dd{margin:0}
+.nfq-ga-trials{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+.nfq-ga-trials a{font-weight:600;color:var(--nfq-accent-text)}
+.nfq-ga-trials small{color:var(--nfq-ink-3)}
+.nfq-ga-notice{margin:16px 0 0;font-size:12.5px;color:var(--nfq-ink-2);background:var(--nfq-sunken);border-radius:8px;padding:8px 12px}
+.nfq-ga-link{font:inherit;background:none;border:0;padding:0 4px;color:var(--nfq-accent-text);text-decoration:underline;cursor:pointer;min-height:40px}
+@media (max-width:720px){.nfq-ga-row{grid-template-columns:1fr}.nfq-ga-row.head{display:none}.nfq-ga-cell{border-top:0!important}.nfq-ga-head{flex-direction:column}}
+</style>
