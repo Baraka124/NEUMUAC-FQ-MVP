@@ -30,6 +30,11 @@ async function siteChecks(){
   let fonts=[];try{fonts=readdirSync('assets').filter(f=>/^Inter-.*\.ttf$/.test(f));}catch{/* not run from the repo root */}
   check('PDF fonts present in published assets',fonts.length>=3,`found ${fonts.length}`);
   for(const f of fonts){const r=await get(new URL('assets/'+f,SITE));check('font '+f,r.status===200&&r.body.length>10000,`HTTP ${r.status}, ${r.body.length} bytes`);}
+  // The pre-rebuild page must never run on the public site (it is kept only as legacy/index.1.html.txt).
+  const old=await get(new URL('index.1.html',SITE));
+  check('pre-rebuild page is not served',old.status===404,`HTTP ${old.status}`);
+  const oldTxt=await get(new URL('legacy/index.1.html.txt',SITE));
+  check('frozen original is plain text, not a runnable page',oldTxt.status!==200||!oldTxt.type.includes('text/html'),`HTTP ${oldTxt.status} ${oldTxt.type}`);
   for(const b of ['brand/neumuacfq-icon.png','brand/neumuacfq-logo.png']){const r=await get(new URL(b,SITE));check(b,r.status===200&&r.type.includes('image'),`HTTP ${r.status} ${r.type}`);}
   return local;
 }

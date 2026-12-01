@@ -109,7 +109,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
     const file=new URL(name.replace(/^\.\//,''),root);
     if(!(await stat(file)).isFile())throw Error('Compiled asset missing.');
    }
-   if(!(await stat(new URL('index.1.html',root))).isFile())
+   if(!(await stat(new URL('legacy/index.1.html.txt',root))).isFile())
     throw Error('Frozen original HTML missing.');
    result=await checkPublicArtifact(checkedInHtml,fetch,process.env.NFQ_EXPECTED_SOURCE_COMMIT);
   }catch{

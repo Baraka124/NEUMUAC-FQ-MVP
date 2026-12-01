@@ -17,8 +17,11 @@ import { fileURLToPath } from 'node:url';
 export const REFERENCE_BLOB_SHA = 'c18221fb6baf47782318ca3685b94b088c359a66';
 export const PRODUCTION_DOMAIN = 'fq.neumact.org';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// Before cutover the frozen app is index.html; after cutover it is index.1.html.
+// Before cutover the frozen app is index.html; after cutover it was index.1.html. Since Dec 2026 it is kept
+// as plain text (legacy/index.1.html.txt) so the public site can no longer run the pre-rebuild page.
+export const LEGACY_ARCHIVE = 'legacy/index.1.html.txt';
 function legacyEntry(rootDir) {
+  if (existsSync(join(rootDir, LEGACY_ARCHIVE))) return LEGACY_ARCHIVE;
   return existsSync(join(rootDir, 'index.1.html')) ? 'index.1.html' : 'index.html';
 }
 
@@ -70,7 +73,7 @@ export function checkNewCredentialLeaks(rootDir) {
       errors.push('Environment file is committed: ' + normalized);
       continue;
     }
-    if (!/\.(?:html|js|mjs|cjs|ts|tsx|jsx|json|yaml|yml|toml)$/.test(normalized)) continue;
+    if (!/\.(?:html|js|mjs|cjs|ts|tsx|jsx|json|yaml|yml|toml)$/.test(normalized) && normalized !== legacyEntry(rootDir)) continue;
     const fullPath = join(rootDir, filename);
     if (statSync(fullPath).size > 8_000_000) {
       errors.push('Oversized file needs manual secret inspection: ' + normalized);
@@ -109,7 +112,7 @@ export function checkLegacyBaseline(rootDir = ROOT) {
   if (readFileSync(domainPath, 'utf8').trim() !== PRODUCTION_DOMAIN) {
     errors.push('Production CNAME changed unexpectedly.');
   }
-  if (archiveName === 'index.1.html') {
+  if (archiveName !== 'index.html') {
     const current = readFileSync(join(rootDir, 'index.html'), 'utf8');
     // The published Vite asset paths must point to files actually committed at the root.
     const assets = [...current.matchAll(/(?:src|href)=["']\.\/(assets\/[^"'?#]+)["']/g)]
