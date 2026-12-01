@@ -7,6 +7,9 @@ import ResearchIdentityCard from '../components/ResearchIdentityCard.vue';
 import AdminInvitationPanel from '../components/AdminInvitationPanel.vue';
 import AdminGuestAccessPanel from '../components/AdminGuestAccessPanel.vue';
 import AdminAccessRequests from '../components/AdminAccessRequests.vue';
+import AdminSearchActivity from '../components/AdminSearchActivity.vue';
+import MySearches from '../components/MySearches.vue';
+import {configuredSearchActivityClient} from '../services/searchActivity';
 import AdminUsagePanel from '../components/AdminUsagePanel.vue';
 import {createAccessRequestAdminClient} from '../services/accessRequests';
 import {createUsageAdminClient} from '../services/usageAdmin';
@@ -102,6 +105,7 @@ const rosterClient=accessConfig&&authController?createResearchAccountDirectory(a
 const invitationClient=accessConfig&&authController?createAdminInvitationClient(accessConfig,authController):null;
 const accessRequestClient=accessConfig&&authController?createAccessRequestAdminClient(accessConfig,authController):null;
 const usageAdminClient=accessConfig&&authController?createUsageAdminClient(accessConfig,authController):null;
+const searchActivityClient=configuredSearchActivityClient(authController);
 const inviteGuest=invitationClient?(email:string)=>invitationClient.send(email,'guest'):null;
 const invitationPanelKey=ref(0);
 const guestAccessAdminClient=accessConfig&&authController?createGuestAccessAdminClient(accessConfig,authController):null;
@@ -412,6 +416,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
     </details>
    </aside>
   </section>
+  <MySearches v-if="signedIn" :client="searchActivityClient" />
   <section v-if="manageRolesAllowed" id="nfq-people-access" class="nfq-people-section" aria-label="People and access" data-testid="admin-people-access">
    <header class="nfq-people-heading">
     <div class="nfq-people-heading-title">
@@ -508,6 +513,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
    </div>
   </section>
   <AdminUsagePanel v-if="isAdministrator" :client="usageAdminClient" />
+  <AdminSearchActivity v-if="isAdministrator" :client="searchActivityClient" />
   <section v-if="isAdministrator" class="admin-readiness" aria-label="Research operations readiness">
    <div class="admin-section-heading">
     <h2>Scientific operations</h2>
