@@ -56,6 +56,9 @@
  --nfq-print-line:#e2e7ee;--nfq-print-brand:#2979ff;--nfq-print-link:#2b66bb;--nfq-print-zebra:#f6f8fb;
  --nfq-print-note:#eef4ff;--nfq-print-caution-soft:#fdf3e6;--nfq-print-caution:#a15c07;
  --nfq-print-shadow:rgba(20,35,60,.14);--nfq-print-scrim:rgba(5,9,26,.55);
+ /* World atlas (light): sea, land borders and the highlighted country. */
+ --nfq-map-sea:#f5f8fc;--nfq-map-border:#9cadbd;--nfq-map-border-hover:#41668e;--nfq-map-mark:#759fc9;--nfq-map-mark-line:#305c8b;--nfq-map-select:#183b60;
+ --nfq-geo-border:#9baec1;--nfq-geo-hover-line:#486b91;--nfq-geo-selected:#a7bbd1;--nfq-geo-selected-line:#294f79;--nfq-geo-inset:#a9b7c7;--nfq-geo-label:#4f6984;
  /* Display face of the original NeumuacFQ page (headings); text stays IBM Plex Sans. */
  --nfq-font-display:'Syne','IBM Plex Sans',system-ui,sans-serif;
  /* Beta badge (same in both themes): the logo teal. */
@@ -95,5 +98,9 @@ html:has(.app-frame[data-nfq-theme="midnight"]),
  --nfq-class-iv:#60a5fa; --nfq-class-iv-soft:#13264a;
  --nfq-class-v:#c084fc;  --nfq-class-v-soft:#221d45;
  --nfq-class-vi:#f472b6; --nfq-class-vi-soft:#2a1a38;
+
+ /* World atlas on navy: the sea sits under the paper, land reads as raised lines. */
+ --nfq-map-sea:#0b1d2d;--nfq-map-border:#3d5d7a;--nfq-map-border-hover:#7fa6cc;--nfq-map-mark:#2f6fa8;--nfq-map-mark-line:#96beff;--nfq-map-select:#c3d8ff;
+ --nfq-geo-border:#3d5d7a;--nfq-geo-hover-line:#7fa6cc;--nfq-geo-selected:#2f6fa8;--nfq-geo-selected-line:#c3d8ff;--nfq-geo-inset:#3d5d7a;--nfq-geo-label:#95aac7;
 }
 

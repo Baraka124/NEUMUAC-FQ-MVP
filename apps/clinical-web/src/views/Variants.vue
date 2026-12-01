@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {confidenceLabel,dataStatusLabel,sourceSummaryLabel} from '../domain/recordLabels';
 import OfficialSourceSearch from '../components/OfficialSourceSearch.vue';
 import FollowVariant from '../components/FollowVariant.vue';
 import {notationOnly,track} from '../services/usage';
@@ -762,8 +763,8 @@ function select(id:string):void{
         <dl v-if="dossier" class="identity-grid nfq-supporting-fields">
          <div><dt>Subtype</dt><dd>{{dossier.subtype||'Not recorded'}}</dd></div>
          <div><dt>Determination · database</dt><dd>{{dossier.recordedDetermination||'Not recorded'}}</dd></div>
-         <div><dt>Confidence · database</dt><dd>{{dossier.confidence||'Not recorded'}}</dd></div>
-         <div><dt>Data status</dt><dd>{{dossier.dataStatus||'Not recorded'}}</dd></div>
+         <div><dt>Confidence · database</dt><dd :title="dossier.confidence||undefined">{{confidenceLabel(dossier.confidence)||'Not recorded'}}</dd></div>
+         <div><dt>Data status</dt><dd :title="dossier.dataStatus||undefined">{{dataStatusLabel(dossier.dataStatus)||'Not recorded'}}</dd></div>
         </dl>
        </section>
        <section aria-labelledby="nfq-dossier-sources">
@@ -777,7 +778,7 @@ function select(id:string):void{
          </ContextHelp>
         </div>
         <dl v-if="dossier" class="identity-grid nfq-supporting-fields">
-         <div><dt>Source summary</dt><dd>{{dossier.sourceSummary||'Not recorded'}}</dd></div>
+         <div><dt>Source summary</dt><dd :title="dossier.sourceSummary||undefined">{{sourceSummaryLabel(dossier.sourceSummary)||'Not recorded'}}</dd></div>
          <div><dt>ClinVar</dt><dd><a v-if="clinVarVariationUrl(dossier.clinvarId)" :href="clinVarVariationUrl(dossier.clinvarId)!" target="_blank" rel="noopener noreferrer">Open ClinVar record ↗</a><span v-else>{{dossier.clinvarId?'Identifier not recognized':'Not recorded'}}</span></dd></div>
          <div><dt>Validation entries</dt><dd>{{dossier.validationCount??'Not recorded'}}</dd></div>
          <div><dt>Latest validation</dt><dd>{{dossier.lastValidatedAt||'Not recorded'}}</dd></div>
@@ -793,7 +794,7 @@ function select(id:string):void{
         <ContextHelp label="About source comparison" title="Scope of source comparison"><p>Descriptions are shown side by side. They are not normalized, ranked or independently adjudicated; differences in clinical condition, scope and review status may explain apparent agreement or conflict.</p><p>{{evidenceComparison.interpretation}}</p></ContextHelp>
         <dl class="identity-grid">
          <div><dt>NeumuacFQ · recorded determination</dt><dd>{{evidenceComparison.localClaim||'Not recorded'}}</dd></div>
-         <div><dt>Local source summary</dt><dd>{{evidenceComparison.localSource||'Not recorded'}}</dd></div>
+         <div><dt>Local source summary</dt><dd>{{sourceSummaryLabel(evidenceComparison.localSource)||'Not recorded'}}</dd></div>
          <div><dt>NCBI ClinVar · germline aggregate</dt><dd>{{evidenceComparison.externalClaim||'Not returned'}}</dd></div>
          <div><dt>External review status</dt><dd>{{evidenceComparison.externalReview||'Not returned'}}</dd></div>
          <div><dt>Linked local references</dt><dd>{{evidenceComparison.referencesCount}} recorded</dd></div>
