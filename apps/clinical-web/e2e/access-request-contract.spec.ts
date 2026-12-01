@@ -25,19 +25,20 @@ test('outside researcher requests access: validated, sent anonymously, nothing g
  await expect(page).toHaveURL(/#\/request-access$/);
  const form=page.getByTestId('request-access');
  await page.getByTestId('request-access-send').click();
- await expect(form.locator('[aria-invalid="true"]')).toHaveCount(4);
+ // Name, email and institution are required; the research purpose is optional (Dec 2026).
+ await expect(form.locator('[aria-invalid="true"]')).toHaveCount(3);
+ await expect(form.getByLabel(/^Research purpose/)).not.toHaveAttribute('aria-invalid','true');
  await expect(calls.filter(c=>c.path.endsWith('nfq_access_request_submit'))).toHaveLength(0);
  await form.getByLabel(/^Full name/).fill('Ana Ruiz');
  await form.getByLabel(/^Institutional email/).fill('Ana.Ruiz@Uni.EDU');
  await form.getByLabel(/^Institution$/).fill('Universidad de Santiago');
  await form.getByLabel(/^ORCID iD/).fill('0000-0002-1825-0097');
  await form.getByText('Propose corrections').click();
- await form.getByLabel(/^Research purpose/).fill('Comparing modulator response of class II CFTR variants in our regional cohort.');
  await page.getByTestId('request-access-send').click();
  await expect(page.getByTestId('request-access-done')).toBeVisible();
  const sent=calls.filter(c=>c.path.endsWith('nfq_access_request_submit'));
  expect(sent).toHaveLength(1);
- expect(sent[0]!.body).toMatchObject({p_email:'ana.ruiz@uni.edu',p_capability:'contribute',p_orcid:'0000-0002-1825-0097',p_website:''});
+ expect(sent[0]!.body).toMatchObject({p_email:'ana.ruiz@uni.edu',p_capability:'contribute',p_orcid:'0000-0002-1825-0097',p_website:'',p_purpose:null});
 });
 
 test('usage measurement off: a visitor browser makes one config check and records nothing',async({page})=>{

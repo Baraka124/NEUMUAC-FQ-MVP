@@ -59,6 +59,15 @@ export function studyQueries(names:readonly string[]):{clinical:string;functiona
   functional:n+' AND CFTR[tiab] AND (organoid*[tiab] OR "Fischer rat"[tiab] OR FRT[tiab] OR "in vitro"[tiab] OR Ussing[tiab] OR "nasal epithelial"[tiab] OR "bronchial epithelial"[tiab] OR theratyp*[tiab] OR "forskolin-induced swelling"[tiab] OR "clinical, functional"[tiab])'+EXCLUDE
  };
 }
+/** Quoted names PubMed could not find in its phrase index (esearch warninglist / errorlist). */
+export function phrasesNotFound(esearchresult:unknown):string[]{
+ const r=isObj(esearchresult)?esearchresult:{};
+ const out:string[]=[];
+ for(const box of [r.warninglist,r.errorlist])if(isObj(box))for(const k of ['quotedphrasesnotfound','phrasesnotfound']){
+  const v=box[k];if(Array.isArray(v))for(const x of v)if(typeof x==='string'&&x.length<=80)out.push(x.replace(/^"|"$/g,''));
+ }
+ return out;
+}
 export function cdnaKey(p:string|null|undefined):string|null{
  const s=(p??'').toLowerCase().replace(/\s+/g,'').replace(/^.*?(c\.)/,'$1').replace(/(del|dup)[acgt]+$/,'$1');
  return s.startsWith('c.')?s:null;
@@ -137,16 +146,21 @@ export async function checkVariantSources(input:SourceCheckInput,opts:{transport
   const s=await get('esearch.fcgi',{db:'pubmed',term,retmax:String(pool),sort:'relevance'});
   const r=isObj(s)&&isObj(s.esearchresult)?s.esearchresult:{};
   const ids=Array.isArray(r.idlist)?r.idlist.filter((x):x is string=>typeof x==='string'&&/^\d{1,12}$/.test(x)):[];
-  return {ids,total:Number(r.count)||0};
+  return {ids,total:Number(r.count)||0,missing:phrasesNotFound(r)};
  }
  const c=await search(q.clinical);
  const f=await search(q.functional);
+ // PubMed ignores quoted names missing from its phrase index (so the counts already exclude
+ // them) but shows a warning when the same query is opened; the link carries only the names it matched.
+ const missing=new Set([...c.missing,...f.missing].map(x=>x.toLowerCase()));
+ const matched=names.filter(n=>!missing.has(n.toLowerCase()));
+ const link=matched.length&&matched.length<names.length?studyQueries(matched):q;
  const all=[...new Set([...c.ids,...f.ids])];
  let studies:VerifiedStudy[]=[];
  if(all.length){await wait(spacing);studies=decodeStudies(await get('esummary.fcgi',{db:'pubmed',id:all.join(',')}),all);}
  const pick=(ids:string[])=>ids.map(id=>studies.find(s=>s.pmid===id)).filter((s):s is VerifiedStudy=>!!s);
  return Object.freeze({retrievedAt:new Date().toISOString(),names:Object.freeze(names),clinvar,
-  clinical:Object.freeze({total:c.total,items:Object.freeze(rankClinical(pick(c.ids)).slice(0,perSet)),query:q.clinical}),
-  functional:Object.freeze({total:f.total,items:Object.freeze(rankFunctional(pick(f.ids.filter(id=>!c.ids.includes(id)))).slice(0,perSet)),query:q.functional})});
+  clinical:Object.freeze({total:c.total,items:Object.freeze(rankClinical(pick(c.ids)).slice(0,perSet)),query:link.clinical}),
+  functional:Object.freeze({total:f.total,items:Object.freeze(rankFunctional(pick(f.ids.filter(id=>!c.ids.includes(id)))).slice(0,perSet)),query:link.functional})});
 }
 export const pubmedSearchUrl=(query:string)=>'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(query);

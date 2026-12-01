@@ -39,7 +39,7 @@ test('14H146 footer is anchored to viewport bottom on a short research page in b
    expect(box!.height).toBeLessThanOrEqual(95);
    const background=await footer.evaluate(node=>getComputedStyle(node).backgroundColor);
    expect(background).not.toBe('rgba(0, 0, 0, 0)');
-   if(theme==='midnight')expect(background).toBe('rgb(12, 20, 34)');
+   if(theme==='midnight')expect(background).toBe('rgb(12, 31, 48)');
    await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
   }
  }
@@ -55,15 +55,15 @@ test('14H146 Daylight/Midnight consistency survives navigation and context-help 
   await page.goto('/#'+path);
   await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
   const backgrounds=await page.locator('.workspace-frame, .page-footer').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).backgroundColor));
-  expect(backgrounds[0]).toBe('rgb(5, 9, 26)');
-  expect(backgrounds[1]).toBe('rgb(12, 20, 34)');
+  expect(backgrounds[0]).toBe('rgb(9, 26, 41)');
+  expect(backgrounds[1]).toBe('rgb(12, 31, 48)');
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
  await page.goto('/#/governance');
  await page.locator('.nfq-context-help summary').click();
  const panel=page.locator('.nfq-context-help-panel');
  await expect(panel).toBeVisible();
- expect(await panel.evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(15, 29, 48)');
+ expect(await panel.evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(16, 39, 58)');
  await expect(page.locator('.nfq-context-help-title')).toHaveCSS('color','rgb(238, 245, 255)');
  await page.keyboard.press('Escape');
  await expect(panel).toBeHidden();
@@ -76,7 +76,7 @@ test('14H146 Daylight/Midnight consistency survives navigation and context-help 
  await page.getByTestId('nfq-research-theme-switch').click();
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','light');
  const lightFooter=await page.locator('.page-footer').evaluate(el=>getComputedStyle(el).backgroundColor);
- expect(lightFooter).not.toBe('rgb(12, 20, 34)');
+ expect(lightFooter).not.toBe('rgb(12, 31, 48)');
 });
 
 test('14H146 phone Governance keeps live theme surfaces consistent in drawer and help',async({page})=>{
@@ -85,10 +85,10 @@ test('14H146 phone Governance keeps live theme surfaces consistent in drawer and
   await page.setViewportSize({width,height:844});
   await page.goto('/#/governance');
   await expect(page.getByRole('heading',{name:'Governance',exact:true})).toBeVisible();
-  expect(await page.locator('.nfq-gov-access').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(15, 29, 48)');
+  expect(await page.locator('.nfq-gov-access').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(16, 39, 58)');
   await page.locator('.nfq-context-help summary').click();
   await expect(page.locator('.nfq-context-help-panel')).toBeVisible();
-  expect(await page.locator('.nfq-context-help-panel').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(15, 29, 48)');
+  expect(await page.locator('.nfq-context-help-panel').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(16, 39, 58)');
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Workspaces',exact:true}).click();
   const nav=page.getByRole('navigation',{name:'Mobile workspaces'});

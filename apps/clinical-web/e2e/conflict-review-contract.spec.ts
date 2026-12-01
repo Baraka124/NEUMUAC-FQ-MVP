@@ -137,7 +137,7 @@ test('14H147 Midnight source-preparation surface and scoped links remain compact
   await page.goto('/#/reports?variant=18');
   const review=page.getByTestId('nfq-unresolved-review');
   await expect(review).toBeVisible();
-  expect(await review.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(15, 29, 48)');
+  expect(await review.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 39, 58)');
   await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
@@ -225,10 +225,10 @@ test('14H148 expanded traceability controls retain the original Midnight and mob
   const trace=page.getByTestId('nfq-traceability');
   await expect(trace).toBeVisible();
   await trace.locator('summary').click();
-  expect(await trace.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(17, 31, 51)');
+  expect(await trace.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(19, 43, 63)');
   const input=page.getByTestId('nfq-trace-locator');
   const color=await input.evaluate(el=>getComputedStyle(el).backgroundColor);
-  expect(color).toBe('rgb(17, 31, 51)');
+  expect(color).toBe('rgb(19, 43, 63)');
   if(width<=760){
    const fontSize=await input.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
    expect(fontSize).toBeGreaterThanOrEqual(16);

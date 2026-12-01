@@ -160,7 +160,7 @@ test('Original chromatic institutional shell stays legible and usable across vie
     const channels=background.match(/\d+/g)?.slice(0,3).map(Number)||[];
     expect(channels).toHaveLength(3);
     // 14H137A: original index.html navy (#0c1422), intentionally replacing Clinical Mineral graphite.
-    expect(channels).toEqual([12,20,34]);
+    expect(channels).toEqual([12,31,48]);
     await expect(page.getByRole('navigation',{name:'Workspaces'})).toBeVisible();
   }else{
     // The overview is now reached from the outer entry; assert mobile
@@ -1156,7 +1156,7 @@ test('14H137A original blue signature and calm research controls preserve deskto
  expect(await frame.evaluate(el=>getComputedStyle(el).getPropertyValue('--nfq-signature-electric').trim())).toBe('#2979ff');
  const sidebar=page.getByRole('complementary',{name:'Application navigation'});
  await expect(sidebar).toBeVisible();
- expect(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(12, 20, 34)');
+ expect(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(12, 31, 48)');
  const control=page.getByRole('button',{name:'Copy view link'});
  await expect(control).toBeVisible();
  const style=await control.evaluate(el=>{
@@ -1189,19 +1189,19 @@ test('14H137B original midnight workspace persists across scientific views and r
  await expect(switcher).toHaveAttribute('aria-pressed','false');
  await switcher.click();
  await expect(frame).toHaveAttribute('data-nfq-theme','midnight');
- await expect(page.locator('.workspace-frame')).toHaveCSS('background-color','rgb(5, 9, 26)');
- await expect(page.locator('.institution-header')).toHaveCSS('background-color','rgb(12, 20, 34)');
+ await expect(page.locator('.workspace-frame')).toHaveCSS('background-color','rgb(9, 26, 41)');
+ await expect(page.locator('.institution-header')).toHaveCSS('background-color','rgb(12, 31, 48)');
  await expect(page.getByRole('heading',{name:'CFTR variant research',exact:true})).toHaveCSS('color','rgb(238, 245, 255)');
  await expect(switcher).toHaveAttribute('aria-label','Switch to light theme');
  await page.goto('/#/variants');
  await expect(frame).toHaveAttribute('data-nfq-theme','midnight');
- await expect(page.locator('.record-rail')).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(page.locator('.record-rail')).toHaveCSS('background-color','rgb(16, 39, 58)');
  await page.goto('/#/genotype');
  await expect(page.getByRole('heading',{name:'Variant comparison'})).toHaveCSS('color','rgb(238, 245, 255)');
  await page.goto('/#/evidence');
  await expect(page.getByRole('heading',{name:'Evidence & provenance'})).toHaveCSS('color','rgb(238, 245, 255)');
  await page.goto('/#/helios');
- await expect(page.locator('.helios-panel')).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(page.locator('.helios-panel')).toHaveCSS('background-color','rgb(16, 39, 58)');
  await expect(page.getByTestId('helios-status-banner')).toContainText('Read-only preparation');
  await page.goto('/#/admin');
  await expect(page.locator('.research-admin')).toHaveCSS('color','rgb(238, 245, 255)');
@@ -1224,11 +1224,11 @@ test('14H137B mobile midnight switch stays in navigation and never steals clinic
  await expect(nav).toBeVisible();
  await nav.getByRole('button',{name:'Switch to midnight theme'}).click();
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
- await expect(nav).toHaveCSS('background-color','rgb(12, 20, 34)');
+ await expect(nav).toHaveCSS('background-color','rgb(12, 31, 48)');
  await nav.getByRole('link',{name:'Evidence & Curation'}).click();
  await expect(nav).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Evidence & provenance'})).toBeVisible();
- await expect(page.locator('.workspace-frame')).toHaveCSS('background-color','rgb(5, 9, 26)');
+ await expect(page.locator('.workspace-frame')).toHaveCSS('background-color','rgb(9, 26, 41)');
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  await page.getByRole('button',{name:/workspaces/i}).click();
  await page.getByRole('navigation',{name:'Mobile workspaces'})
@@ -1298,8 +1298,8 @@ test('14H137C quiet overview search is legible in midnight and returns to daylig
  const panel=page.locator('.nfq-home-discovery');
  const input=page.getByRole('searchbox',{name:'Search CFTR variants'});
  const button=page.getByRole('search',{name:'Search CFTR variants'}).getByRole('button',{name:'Search variants'});
- await expect(panel).toHaveCSS('background-color','rgb(15, 29, 48)');
- await expect(input).toHaveCSS('background-color','rgb(17, 31, 51)');
+ await expect(panel).toHaveCSS('background-color','rgb(16, 39, 58)');
+ await expect(input).toHaveCSS('background-color','rgb(19, 43, 63)');
  await expect(button).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(button).toHaveCSS('color','rgb(150, 190, 255)');
  await page.getByRole('button',{name:'Switch to light theme'}).click();
@@ -1344,7 +1344,7 @@ test('14H137C2 research shell preserves compact navigation, accessible launcher 
  await page.getByTestId('nfq-research-theme-switch').click();
  await expect(frame).toHaveAttribute('data-nfq-theme','midnight');
  await expect(launcher).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
- await expect(page.locator('.sidebar')).toHaveCSS('background-color','rgb(12, 20, 34)');
+ await expect(page.locator('.sidebar')).toHaveCSS('background-color','rgb(12, 31, 48)');
  await page.getByRole('button',{name:'Switch to light theme'}).click();
  for(const width of [1024,820,768]){
   await page.setViewportSize({width,height:850});
@@ -1442,11 +1442,11 @@ test('14H137C3 filtered variant rail retains all scientific preferences in origi
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
  const search=page.locator('.variant-page .discovery-input');
  const filter=page.locator('.variant-filter-trigger');
- await expect(search).toHaveCSS('background-color','rgb(17, 31, 51)');
+ await expect(search).toHaveCSS('background-color','rgb(19, 43, 63)');
  await expect(filter).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await filter.click();
  const panel=page.getByRole('region',{name:'Search preferences'});
- await expect(panel).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(panel).toHaveCSS('background-color','rgb(16, 39, 58)');
  await panel.locator('#class-filter').selectOption('I');
  await panel.locator('#subtype-filter').selectOption('exceptional');
  await panel.locator('#response-filter').selectOption('eti-responsive');

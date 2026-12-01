@@ -90,7 +90,7 @@ test('read-only report is contained and Midnight-accurate on phone and desktop',
   await expect(page.locator('.nfq-audit-chronology')).toBeVisible();
   await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
   const picker=await page.locator('.nfq-audit-picker').evaluate(el=>getComputedStyle(el).backgroundColor);
-  expect(picker).toBe('rgb(15, 29, 48)');
+  expect(picker).toBe('rgb(16, 39, 58)');
   const search=page.getByRole('searchbox',{name:'Recorded name or variant ID'});
   const height=await search.evaluate(el=>parseFloat(getComputedStyle(el).height));
   expect(height).toBeGreaterThanOrEqual(40);

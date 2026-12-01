@@ -7,12 +7,12 @@ const main=readFileSync(new URL('../main.ts',import.meta.url),'utf8');
 const tokens=readFileSync(new URL('../design-tokens.css',import.meta.url),'utf8');
 describe('E02 clinical precision controls',()=>{
  it('preserves the original institutional sidebar and canvas after the E01 correction',()=>{
-  expect(e01).toContain('--ed-side:#0c1422;');
+  expect(e01).toContain('--ed-side:#0c1f30;');
   expect(e01).toContain('--ed-canvas:#f4f5f7;');
   // Sidebar and canvas now resolve through the design tokens, which keep the original values.
   expect(e01).toContain('background:var(--nfq-side)!important');
   expect(e01).toContain('background:var(--nfq-canvas)!important');
-  expect(tokens).toContain('--nfq-side:#0c1422;');
+  expect(tokens).toContain('--nfq-side:#0c1f30;');
   expect(tokens).toContain('--nfq-canvas:#f4f5f7;');
  });
  it('loads after E01 and avoids mutations to domain/therapy code',()=>{

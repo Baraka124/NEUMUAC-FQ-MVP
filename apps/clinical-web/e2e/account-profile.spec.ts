@@ -330,10 +330,10 @@ test('14H137C5 administrator invitation composer restores focus and never bypass
  expect(posts).toBe(0);
  await page.getByTestId('nfq-research-theme-switch').click();
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
- await expect(panel).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(panel).toHaveCSS('background-color','rgb(16, 39, 58)');
  await launch.click();
  await expect(panel.getByLabel('Recipient email')).toBeFocused();
- await expect(panel.getByLabel('Recipient email')).toHaveCSS('background-color','rgb(17, 31, 51)');
+ await expect(panel.getByLabel('Recipient email')).toHaveCSS('background-color','rgb(19, 43, 63)');
  await expect(composer.getByRole('button',{name:'Send invitation'})).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  expect(posts).toBe(0);
 });
@@ -370,10 +370,10 @@ test('14H137C5 administrator role editor stays accessible and quiet across deskt
  await page.goto('/#/admin');
  const people=page.getByTestId('admin-people-access');
  await page.getByTestId('nfq-research-theme-switch').click();
- await expect(people).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(people).toHaveCSS('background-color','rgb(16, 39, 58)');
  await people.getByRole('button',{name:'Manage research permissions for guest@example.org'}).click();
  const inspector=people.getByTestId('admin-role-management');
- await expect(inspector.getByLabel('Account ID')).toHaveCSS('background-color','rgb(17, 31, 51)');
+ await expect(inspector.getByLabel('Account ID')).toHaveCSS('background-color','rgb(19, 43, 63)');
  await expect(inspector.locator('.nfq-save-role')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(inspector.getByRole('button',{name:'Save permission'})).toBeDisabled();
 });
@@ -408,7 +408,7 @@ test('14H137C5 contextual research access help stays above mobile workspace cont
  await page.keyboard.press('Escape');
  await summary.click();
  await expect(note).toBeVisible();
- await expect(note).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(note).toHaveCSS('background-color','rgb(16, 39, 58)');
  await page.keyboard.press('Escape');
  await expect(summary).toBeFocused();
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
@@ -561,7 +561,7 @@ test('14H139 verified administrator keeps original Midnight panels and bounded a
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
  const readiness=page.locator('.admin-readiness').first();
  await expect(readiness).toBeVisible();
- await expect.poll(()=>readiness.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(15, 29, 48)');
+ await expect.poll(()=>readiness.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 39, 58)');
  const people=page.getByTestId('admin-people-access');
  await expect(people).toBeVisible();
  const accountSearch=people.locator('.nfq-roster-search');
@@ -569,11 +569,11 @@ test('14H139 verified administrator keeps original Midnight panels and bounded a
  const searchBounds=await accountSearch.boundingBox();
  expect(searchBounds).not.toBeNull();
  expect(searchBounds!.width).toBeLessThanOrEqual(442);
- await expect.poll(()=>accountSearch.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(17, 31, 51)');
+ await expect.poll(()=>accountSearch.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(19, 43, 63)');
  await people.getByRole('button',{name:'Manage research permissions for guest@example.org'}).click();
  const form=people.getByTestId('admin-role-management').locator('.nfq-role-management-form');
  await expect(form).toBeVisible();
- await expect.poll(()=>form.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(17, 31, 51)');
+ await expect.poll(()=>form.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(19, 43, 63)');
  // No role or identity mutation is necessary to verify presentation.
  await expect(people.getByRole('button',{name:'Save permission'})).toBeDisabled();
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);

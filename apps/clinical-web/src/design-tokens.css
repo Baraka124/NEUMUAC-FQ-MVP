@@ -18,7 +18,7 @@
  --nfq-paper:#ffffff;
  --nfq-sunken:#eaeef3;
  --nfq-hover:#f2f5fa;
- --nfq-side:#0c1422;
+ --nfq-side:#0c1f30;
  --nfq-side-raised:#16233a;
 
  --nfq-ink:#14233c;
@@ -62,17 +62,19 @@
 
 html:has(.app-frame[data-nfq-theme="midnight"]),
 .app-frame[data-nfq-theme="midnight"]{
- --nfq-canvas:#05091a;
- --nfq-paper:#0f1d30;
- --nfq-sunken:#0b1626;
- --nfq-hover:#182b45;
+ /* Dec 2026: surfaces moved from near-black indigo (#05091a/#0f1d30) to the logo navy, the same
+    family as the public pages; every text token keeps WCAG AA (≥4.5:1) on canvas, paper and hover. */
+ --nfq-canvas:#091a29;
+ --nfq-paper:#10273a;
+ --nfq-sunken:#0d2233;
+ --nfq-hover:#1a364d;
 
  --nfq-ink:#eef5ff;
  --nfq-ink-2:#b1c3dc;
  --nfq-ink-3:#95aac7;
 
- --nfq-line:#22344d;
- --nfq-line-strong:#324a6a;
+ --nfq-line:#23405a;
+ --nfq-line-strong:#34536f;
 
  --nfq-accent-text:#96beff;
  --nfq-accent-deep:#c3d8ff;

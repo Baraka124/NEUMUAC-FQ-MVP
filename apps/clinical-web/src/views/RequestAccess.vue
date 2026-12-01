@@ -82,8 +82,8 @@ async function send(){
     <label v-for="c in (['read','contribute','review'] as Capability[])" :key="c" :class="{on:form.capability===c}"><input v-model="form.capability" type="radio" name="capability" :value="c"/>{{T.caps[c]}}</label>
     <small>{{T.capNote}}</small>
    </fieldset>
-   <label class="nfq-ra-purpose" :class="{bad:errors.purpose}"><span>{{T.purpose}}</span>
-    <textarea v-model="form.purpose" rows="4" :maxlength="PURPOSE_MAX" :aria-invalid="!!errors.purpose" aria-describedby="nfq-ra-purpose-help" :placeholder="T.purposeHint" required></textarea>
+   <label class="nfq-ra-purpose" :class="{bad:errors.purpose}"><span>{{T.purpose}} <em>({{T.optional}})</em></span>
+    <textarea v-model="form.purpose" rows="4" :maxlength="PURPOSE_MAX" :aria-invalid="!!errors.purpose" aria-describedby="nfq-ra-purpose-help" :placeholder="T.purposeHint"></textarea>
    </label>
    <small id="nfq-ra-purpose-help" class="nfq-ra-err" :class="{bad:errors.purpose}">{{errors.purpose??(form.purpose.trim().length+' / '+PURPOSE_MAX)}}</small>
    <!-- Spam trap: hidden from people and assistive technology. -->

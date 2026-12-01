@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {checkVariantSources,cdnaKey,decodeClinVarSummary,reportNames,studyQueries} from './liveSourceCheck';
+import {checkVariantSources,cdnaKey,decodeClinVarSummary,phrasesNotFound,reportNames,studyQueries} from './liveSourceCheck';
 
 const i507={legacyName:'I507del',proteinName:'p.Ile507del',cdnaName:'c.1519_1521del',aliases:['I506del','c.1516_1518delATC','[delta]I507'],clinvarVariationId:null};
 const clinvar={result:{uids:['7106','999'],
@@ -59,5 +59,22 @@ describe('clinical usefulness ranking',()=>{
  it('puts patient-derived functional models first',()=>{
   const r=rankFunctional([st('1','Chemistry of chimeras',2025,['Journal Article']),st('2','Rectal organoid response',2019,['Journal Article']),st('3','Nasal epithelial theratyping',2023,['Journal Article'])]);
   expect(r.map(x=>x.pmid)).toEqual(['3','2','1']);
+ });
+ it('drops names PubMed could not phrase-match from the See all link, not from the search',async()=>{
+  expect(phrasesNotFound({warninglist:{quotedphrasesnotfound:['"c.3717+12191C>T"'],phrasesnotfound:[]}})).toEqual(['c.3717+12191C>T']);
+  expect(phrasesNotFound({count:'1'})).toEqual([]);
+  const v={legacyName:'3849+10kbC->T',proteinName:null,cdnaName:'c.3717+12191C>T',aliases:['3850-2477C->T'],clinvarVariationId:7166};
+  const transport=(async(url:string)=>{
+   const u=new URL(url);const db=u.searchParams.get('db');
+   const body=db==='clinvar'?{result:{uids:[]}}
+    :u.pathname.endsWith('esearch.fcgi')?{esearchresult:{count:'8',idlist:[],warninglist:{quotedphrasesnotfound:['"c.3717+12191C>T"','"3850-2477C->T"']}}}
+    :{result:{uids:[]}};
+   return new Response(JSON.stringify(body),{status:200});
+  }) as unknown as typeof fetch;
+  const r=await checkVariantSources(v,{transport,spacingMs:0});
+  expect(r.clinical.total).toBe(8);
+  expect(r.clinical.query).toContain('"3849+10kbC->T"[tiab]');
+  expect(r.clinical.query).not.toContain('c.3717+12191C>T');
+  expect(r.functional.query).not.toContain('3850-2477C->T');
  });
 });

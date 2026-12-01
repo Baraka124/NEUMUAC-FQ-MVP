@@ -137,6 +137,13 @@ const selected=ref<RealVariant|null>(null);
 const detailNotice=ref('');
 const savedOpen=ref(false);
 const savedNotice=ref('');
+// Save/remove confirmations are transient: announced, then cleared so they never sit under an
+// unrelated panel ("removed" next to an empty saved list). Failures stay until the next action.
+let savedNoticeTimer:ReturnType<typeof setTimeout>|undefined;
+function flashSavedNotice(text:string):void{
+ savedNotice.value=text;clearTimeout(savedNoticeTimer);
+ savedNoticeTimer=setTimeout(()=>{if(savedNotice.value===text)savedNotice.value='';},4000);
+}
 const shareNotice=ref('');
 function bookmarkStorage():Storage|null{try{return typeof window==='undefined'?null:window.localStorage;}catch{return null;}}
 const savedIds=ref<readonly string[]>(readSavedVariantIds(bookmarkStorage()));
@@ -149,7 +156,7 @@ function changeSavedVariant(id:string):void{
  const outcome=toggleSavedVariant(bookmarkStorage(),id);
  if(!outcome){savedNotice.value='This browser could not update the saved worklist. No change was recorded.';return;}
  savedIds.value=outcome.ids;
- savedNotice.value=outcome.saved?'Variant saved on this browser.':'Variant removed from saved worklist.';
+ flashSavedNotice(outcome.saved?'Variant saved on this browser.':'Variant removed from saved worklist.');
 }
 async function copyVariantLink():Promise<void>{
  const id=selected.value?.id;
@@ -444,7 +451,7 @@ watch([emptyReason,()=>search.value.trim()],([reason,term])=>{
   }catch{if(!abort.signal.aborted){resolution.value=null;resolutionState.value='idle';}}
  },300);
 });
-onUnmounted(()=>{clearTimeout(resolveTimer);resolveAbort?.abort();});
+onUnmounted(()=>{clearTimeout(resolveTimer);clearTimeout(savedNoticeTimer);resolveAbort?.abort();});
 async function resolveSearch():Promise<void>{
  exactRequest?.abort();
  const run=++exactSequence;
@@ -1209,8 +1216,10 @@ function select(id:string):void{
  position:static!important;grid-row:auto;align-self:stretch;transform:none!important;margin-block:0!important;
 }
 .variant-page .record-rail .nfq-batch-toggle{white-space:normal;position:static!important;transform:none!important;align-self:stretch}
-/* Batch lookup takes the full second row, so no button is left orphaned beside an empty cell. */
+/* Batch lookup takes the full second row, so no button is left orphaned beside an empty cell.
+   Signed in, My session is the fourth control: Batch lookup and My session share the second row (2×2). */
 .variant-page .record-rail .discovery-utility-row .nfq-batch-toggle{grid-column:1 / -1}
+.variant-page .record-rail .discovery-utility-row:has(.nfq-session-toggle) .nfq-batch-toggle{grid-column:auto}
 @media(max-width:380px){
  .variant-page .record-rail .discovery-utility-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .variant-page .record-rail .discovery-utility-row .nfq-batch-toggle{font-size:11px!important}
