@@ -4,6 +4,7 @@ import brandLockupLight from './assets/brand/neumuacfq-lockup-light.png';
 import brandMark from './assets/brand/neumuacfq-mark.png';
 import BetaBadge from './components/BetaBadge.vue';
 import TestModeTag from './components/TestModeTag.vue';
+import AccountMenu from './components/AccountMenu.vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import DocumentPreview from './components/DocumentPreview.vue';
@@ -257,6 +258,7 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
         <button type="button" class="workspace-launcher-trigger" ref="launcherTrigger" :aria-expanded="launcherOpen" aria-haspopup="dialog" @click="openLauncher" :aria-label="t('shell.openSwitcher')"><svg class="nfq-phone-launcher-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>{{t('shell.switchWs')}}</span><kbd>Ctrl K</kbd></button>
         <div class="nfq-header-right">
           <TestModeTag/>
+          <div class="nfq-pref-group" role="group" :aria-label="t('shell.appearance')">
           <button type="button" class="nfq-theme-switch" data-testid="nfq-research-theme-switch"
             :aria-label="researchTheme==='light'?t('shell.toMidnight'):t('shell.toLight')"
             :title="researchTheme==='light'?'Switch to midnight scientific workspace':'Switch to light scientific workspace'"
@@ -270,15 +272,13 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
             <span class="nfq-theme-switch-label">{{researchTheme==='light'?t('shell.midnight'):t('shell.daylight')}}</span>
           </button>
         <button type="button" class="nfq-lang-switch" data-testid="nfq-language-switch" :lang="locale==='es'?'en':'es'" :aria-label="t('lang.switchLabel')" :title="t('lang.switchLabel')" @click="switchLanguage"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="nfq-theme-switch-label">{{t('lang.switch')}}</span></button>
+          </div>
         <div class="header-environment" :class="{ 'preview-environment': !sourceConfigured }" role="status">
           <span class="environment-dot" aria-hidden="true"></span>
           <template v-if="!sourceConfigured"><span>{{t('shell.sourcePending')}}</span></template>
           <template v-else-if="authController?.state.phase==='signed-in'">
-           <RouterLink class="nfq-header-profile-link" :to="workspaceTarget('/admin')" :aria-label="t('shell.openProfile')">
-            <span class="nfq-header-profile-mark" aria-hidden="true">FQ</span>
-            <span class="nfq-header-profile-copy"><strong>{{t('shell.myProfile')}}</strong><small>{{sidebarAccessSummary}}</small></span>
-           </RouterLink>
-           <button type="button" class="nfq-header-signout" :aria-label="t('shell.signOut')" @click="authController.signOut()"><svg class="nfq-phone-signout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M13 8l4 4-4 4M8 12h9"/></svg><span class="nfq-signout-copy">Sign out</span></button>
+           <AccountMenu :email="authController.state.email" :summary="sidebarAccessSummary" :profile-to="workspaceTarget('/admin')"
+            :profile-label="t('shell.myProfile')" :open-label="t('shell.openProfile')" :sign-out-label="t('shell.signOut')" @sign-out="authController.signOut()"/>
           </template>
           <RouterLink v-else-if="authController" to="/sign-in">{{t('shell.signIn')}}</RouterLink>
           <span v-else>{{t('shell.publicAccess')}}</span>
