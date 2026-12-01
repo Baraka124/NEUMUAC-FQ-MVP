@@ -4,6 +4,8 @@
 // On phones: logo, then the form, then the context.
 import {RouterLink} from 'vue-router';
 import lockupLight from '../assets/brand/neumuacfq-lockup-light.png';
+import mark from '../assets/brand/neumuacfq-mark.png';
+import BetaBadge from './BetaBadge.vue';
 withDefaults(defineProps<{wide?:boolean;backLabel?:string;backTo?:string;labelledby?:string}>(),{wide:false,backLabel:'Back to home',backTo:'/'});
 </script>
 
@@ -12,8 +14,12 @@ withDefaults(defineProps<{wide?:boolean;backLabel?:string;backTo?:string;labelle
   <aside class="nfq-s3-side">
    <header class="nfq-entry-header nfq-signin-masthead">
     <RouterLink to="/" class="nfq-entry-logo" aria-label="neumuacFQ home">
-     <img :src="lockupLight" alt="neumuacFQ" width="646" height="160"/>
+     <picture>
+      <source media="(max-width:420px)" :srcset="mark"/>
+      <img :src="lockupLight" alt="neumuacFQ" width="1234" height="156"/>
+     </picture>
     </RouterLink>
+    <BetaBadge tone="dark"/>
    </header>
    <div class="nfq-signin-context"><slot name="context"/></div>
    <footer class="nfq-entry-footer nfq-signin-footer"><span>neumuacFQ · CFTR research</span><RouterLink :to="backTo">{{backLabel}}</RouterLink></footer>

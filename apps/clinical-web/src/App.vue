@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BetaBadge from './components/BetaBadge.vue';
+import TestModeTag from './components/TestModeTag.vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import DocumentPreview from './components/DocumentPreview.vue';
@@ -168,7 +170,7 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
       <div class="nfq-sidebar-brand-row">
       <RouterLink class="wordmark" to="/workspace" aria-label="NeumuacFQ overview" title="NeumuacFQ overview">
         <span class="wordmark-icon" aria-hidden="true"><img src="/brand/neumuacfq-icon.png" alt="" @error="($event.target as HTMLImageElement).style.display='none'"/></span>
-        <span v-if="!sidebarCollapsed" class="wordmark-text"><strong>neumuacFQ</strong><small>{{t('shell.brandTag')}}</small></span>
+        <span v-if="!sidebarCollapsed" class="wordmark-text"><strong>neumuacFQ</strong><small>{{t('shell.brandTag')}}</small><BetaBadge tone="dark"/></span>
       </RouterLink>
       <button class="sidebar-toggle" type="button" aria-controls="primary-workspace-nav"
         :aria-expanded="!sidebarCollapsed"
@@ -245,9 +247,10 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
           <span class="nfq-editorial-crumb-divider" aria-hidden="true">/</span>
           <span class="nfq-editorial-crumb-current" aria-current="page">{{activeWorkspaceLabel}}</span>
         </div>
-        <RouterLink class="nfq-phone-wordmark" to="/workspace" aria-label="neumuacFQ research overview"><strong>neumuac<span>FQ</span></strong></RouterLink>
+        <RouterLink class="nfq-phone-wordmark" to="/workspace" aria-label="neumuacFQ research overview"><strong>neumuac<span>FQ</span></strong> <BetaBadge tone="theme"/></RouterLink>
         <button type="button" class="workspace-launcher-trigger" ref="launcherTrigger" :aria-expanded="launcherOpen" aria-haspopup="dialog" @click="openLauncher" :aria-label="t('shell.openSwitcher')"><svg class="nfq-phone-launcher-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>{{t('shell.switchWs')}}</span><kbd>Ctrl K</kbd></button>
         <div class="nfq-header-right">
+          <TestModeTag/>
           <button type="button" class="nfq-theme-switch" data-testid="nfq-research-theme-switch"
             :aria-label="researchTheme==='light'?t('shell.toMidnight'):t('shell.toLight')"
             :title="researchTheme==='light'?'Switch to midnight scientific workspace':'Switch to light scientific workspace'"

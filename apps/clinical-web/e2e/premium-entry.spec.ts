@@ -14,7 +14,7 @@ test('14H150 original brand painting stays entirely within the masthead on deskt
   await expect.poll(()=>logo.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(100);
   const bounds=await logo.evaluate((img:HTMLImageElement)=>{
    const header=img.closest('.nfq-portal-masthead')!;
-   const imgBox=img.getBoundingClientRect(),headerBox=header.getBoundingClientRect(),brandBox=img.parentElement!.getBoundingClientRect();
+   const imgBox=img.getBoundingClientRect(),headerBox=header.getBoundingClientRect(),brandBox=img.closest('.nfq-portal-brand')!.getBoundingClientRect();
    const canvas=document.createElement('canvas');
    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
    const context=canvas.getContext('2d',{willReadFrequently:true})!;
@@ -49,7 +49,8 @@ test('14H150 original brand painting stays entirely within the masthead on deskt
   expect(bounds.painted.bottom).toBeLessThanOrEqual(bounds.brand.bottom+1);
   expect(bounds.painted.left).toBeGreaterThanOrEqual(bounds.brand.left-1);
   expect(bounds.painted.right).toBeLessThanOrEqual(bounds.brand.right+1);
-  expect(bounds.painted.right-bounds.painted.left).toBeGreaterThan(width<=420?72:width<=760?98:115);
+  // Original logo (Dec 2026): the mark alone on phones (≤420px), the full lockup above.
+  expect(bounds.painted.right-bounds.painted.left).toBeGreaterThan(width<=420?48:width<=760?98:115);
   const signIn=page.getByTestId('entry-sign-in');
   await expect(signIn).toBeVisible();
   const logoMiddle=(bounds.painted.top+bounds.painted.bottom)/2;

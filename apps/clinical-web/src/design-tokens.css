@@ -56,6 +56,10 @@
  --nfq-print-line:#e2e7ee;--nfq-print-brand:#2979ff;--nfq-print-link:#2b66bb;--nfq-print-zebra:#f6f8fb;
  --nfq-print-note:#eef4ff;--nfq-print-caution-soft:#fdf3e6;--nfq-print-caution:#a15c07;
  --nfq-print-shadow:rgba(20,35,60,.14);--nfq-print-scrim:rgba(5,9,26,.55);
+ /* Display face of the original NeumuacFQ page (headings); text stays IBM Plex Sans. */
+ --nfq-font-display:'Syne','IBM Plex Sans',system-ui,sans-serif;
+ /* Beta badge (same in both themes): the logo teal. */
+ --nfq-beta-ink:#3fd0c9;--nfq-beta-ink-light:#0f7c80;--nfq-beta-line:rgba(63,208,201,.45);--nfq-beta-fill:rgba(63,208,201,.08);
  /* Public landing hero (same in both themes): flat brand navy and teal from the logo. */
  --nfq-hero:#0b1f30;--nfq-hero-2:#12293c;--nfq-hero-text:#f3f7fa;--nfq-hero-muted:#a7b8c7;--nfq-hero-line:#243b50;--nfq-hero-teal:#3fd0c9;
 }

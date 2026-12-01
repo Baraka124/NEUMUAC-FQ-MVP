@@ -1,0 +1,34 @@
+/* Brand and display typography (1 Dec 2026): the original NeumuacFQ logo and its display face, Syne.
+   Loaded last. The horizontal lockup is 7.9 : 1, so headers size it by height and switch to the mark
+   alone on phones (the <picture> source); Syne is reserved for display headings, Plex for text. */
+.nfq-brand-row{display:flex;align-items:center;gap:12px;min-width:0}
+:is(.nfq-portal-brand,.nfq-entry-logo){display:inline-flex;align-items:center}
+:is(.nfq-portal-brand,.nfq-entry-logo) picture{display:contents}
+.nfq-entry-surface.nfq-l2 :is(.nfq-portal-brand,.nfq-entry-logo) img{height:44px}
+.nfq-entry-surface.nfq-s3 .nfq-signin-masthead{gap:12px;justify-content:flex-start}
+.nfq-entry-surface.nfq-s3 .nfq-entry-logo img{height:44px}
+@media(max-width:900px){.nfq-entry-surface.nfq-s3 .nfq-entry-logo img{height:32px}}
+@media(max-width:760px){.nfq-entry-surface.nfq-l2 :is(.nfq-portal-brand,.nfq-entry-logo) img{height:32px}}
+@media(max-width:420px){
+ .nfq-entry-surface.nfq-l2 :is(.nfq-portal-brand,.nfq-entry-logo) img,
+ .nfq-entry-surface.nfq-s3 .nfq-entry-logo img{height:34px}
+}
+.app-frame .wordmark-text .nfq-beta{align-self:flex-start;margin-top:6px}
+.app-frame .nfq-phone-wordmark .nfq-beta{margin-left:6px;vertical-align:middle}
+
+/* Display headings */
+.app-frame .page h1,
+.app-frame .variant-page .variant-heading h1,
+.app-frame .nfq-evidence-heading h1,
+.app-frame .nfq-gov-header h1,
+.app-frame .helios-head h1{font-family:var(--nfq-font-display)!important;font-weight:700!important;letter-spacing:-.015em!important}
+.nfq-entry-surface.nfq-l2 .nfq-portal-intro h1,
+.nfq-entry-surface.nfq-l2 .nfq-l2-proof h2,
+.nfq-entry-surface.nfq-l2 .nfq-portal-index h2,
+.nfq-entry-surface.nfq-l2 .nfq-l2-card h2,
+.nfq-entry-surface.nfq-s3 .nfq-signin-context h2,
+.nfq-entry-surface.nfq-s3 .nfq-access-heading h1,
+.nfq-entry-surface.nfq-s3 .nfq-login-card>h1{font-family:var(--nfq-font-display);font-weight:700;letter-spacing:-.015em}
+.nfq-entry-surface.nfq-l2 .nfq-portal-intro h1{font-size:clamp(30px,2.9vw,42px);line-height:1.12}
+/* Beta badge following the workspace theme: teal on Midnight (the scoped default is the light-page teal). */
+.app-frame[data-nfq-theme="midnight"] .nfq-beta[data-tone="theme"]{color:var(--nfq-beta-ink)}
