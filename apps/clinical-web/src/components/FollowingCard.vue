@@ -30,7 +30,7 @@ const STATUS:Record<string,string>={all_agree:'Sources agree',catalogue_only:'Ca
    </div>
    <button v-if="newTotal" type="button" data-testid="following-mark-seen" @click="markAllSeen">Mark all as seen</button>
   </header>
-  <p v-if="state==='loading'" role="status" class="nfq-follow-muted">Loading…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-follow-muted">Loading…</p>
   <p v-else-if="state==='error'" class="nfq-follow-muted">Followed variants could not be loaded.</p>
   <p v-else-if="!items.length" class="nfq-follow-muted">You don't follow any variant yet. Open a variant and choose <strong>Follow</strong>.</p>
   <ul v-else>

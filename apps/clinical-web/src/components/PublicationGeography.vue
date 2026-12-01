@@ -27,7 +27,7 @@ async function retrieve(){
   <p>Explore resolved author institutions for a public publication DOI. Affiliation is not a study recruitment location, variant distribution, or proof of evidence relevance.</p>
   <form @submit.prevent="retrieve"><label>Publication DOI<input v-model="input" maxlength="200" placeholder="10.…" autocomplete="off"/></label><button :disabled="!valid||state==='loading'">Retrieve affiliations</button></form>
   <p class="source-note">Only the entered public DOI is sent to OpenAlex. No patient or account data is requested.</p>
-  <p v-if="state==='loading'" role="status">Retrieving publication metadata…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading">Retrieving publication metadata…</p>
   <p v-else-if="state==='error'" role="alert">Publication source unavailable or identity could not be verified. Retry or verify the DOI.</p>
   <template v-else-if="result">
    <h3>{{result.title}}</h3><a :href="'https://doi.org/'+result.doi" target="_blank" rel="noopener noreferrer">{{result.doi}}</a>

@@ -367,7 +367,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
      <div class="nfq-welcome-mark" aria-hidden="true">FQ</div>
      <div>
       <h2>Research account</h2>
-      <p v-if="phase==='checking'" role="status">Checking your research session…</p>
+      <p v-if="phase==='checking'" role="status" class="nfq-loading">Checking your research session…</p>
       <p v-else-if="phase==='error'" role="alert">The research session could not be verified. Scientific operations remain unavailable.</p>
       <p v-else>Sign in to see your verified professional profile and assigned research capabilities.</p>
       <div class="admin-session-actions">
@@ -442,7 +442,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
        <span aria-hidden="true">↻</span>
       </button>
      </form>
-     <p v-if="rosterPhase==='loading'" role="status" class="nfq-directory-feedback">Checking registered accounts…</p>
+     <p v-if="rosterPhase==='loading'" role="status" class="nfq-loading nfq-directory-feedback">Checking registered accounts…</p>
      <p v-else-if="rosterPhase==='error'" role="alert" class="nfq-directory-feedback">{{rosterMessage}}</p>
      <p v-else-if="rosterPhase==='ready'&&!rosterRows.length" role="status" class="nfq-directory-feedback">No accounts match this search.</p>
      <div v-if="rosterPhase==='ready'&&rosterRows.length" class="nfq-people-results" role="list" aria-label="FQ registered accounts">

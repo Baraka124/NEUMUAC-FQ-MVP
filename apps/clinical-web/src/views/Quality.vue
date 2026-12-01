@@ -29,7 +29,7 @@ function report(){if(q.value)openPreview(validationReport(q.value));}
    </div>
    <button v-if="q" type="button" class="nfq-q-btn" data-testid="quality-report" @click="report">Validation report · PDF</button>
   </header>
-  <p v-if="state==='loading'" role="status">Loading the latest measurement…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading">Loading the latest measurement…</p>
   <p v-else-if="state==='error'" role="alert">Quality metrics could not be loaded.</p>
   <template v-else-if="q">
    <section class="nfq-q-kpis" aria-label="Headline measures">

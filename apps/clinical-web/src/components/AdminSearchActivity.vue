@@ -79,7 +79,7 @@ const more=computed(()=>!!page.value&&items.value.length<page.value.total);
   </header>
 
   <p v-if="notice" role="status" class="nfq-sa-notice">{{notice}}</p>
-  <p v-if="state==='loading'" role="status" class="nfq-sa-muted">Loading search activity…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-sa-muted">Loading search activity…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-sa-muted">Search activity could not be loaded. <button type="button" class="nfq-sa-link" @click="load">Retry</button></p>
 
   <template v-else-if="settings">

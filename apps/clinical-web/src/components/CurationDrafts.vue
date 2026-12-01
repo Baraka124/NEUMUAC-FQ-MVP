@@ -61,7 +61,7 @@ async function dismiss(d:CurationDraft){
   </div>
   <p v-if="state==='ready'" class="nfq-cd-muted">{{CATEGORY_NOTE[category]}}</p>
   <p v-if="notice" role="status" class="nfq-cd-notice">{{notice}}</p>
-  <p v-if="state==='loading'" role="status" class="nfq-cd-muted">Loading drafts…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-cd-muted">Loading drafts…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-cd-muted">Drafts could not be loaded. <button type="button" class="nfq-cd-link" @click="load()">Retry</button></p>
   <p v-else-if="!drafts.length" class="nfq-cd-muted">No open drafts. The bot writes new ones after each monthly source refresh.</p>
   <ol v-else class="nfq-cd-list">

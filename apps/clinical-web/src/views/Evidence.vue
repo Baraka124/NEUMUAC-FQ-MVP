@@ -171,7 +171,7 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
    <label for="evidence-search">Find a source or reference</label>
    <div class="nfq-science-search-line"><input id="evidence-search" v-model="query" type="search" placeholder="Title, source or PMID" @input="page=0"/><button v-if="query" type="button" class="nfq-science-clear" @click="query='';page=0">Clear search</button></div>
   </div>
-  <p v-if="loading" role="status">Loading current references…</p>
+  <p v-if="loading" role="status" class="nfq-loading">Loading current references…</p>
   <p v-else-if="error" role="alert" class="empty-result">{{error}}</p>
   <p v-else role="status" class="evidence-results-count">{{rows.length}} recorded {{rows.length===1?'reference':'references'}} on page {{page+1}}</p>
   <p v-if="!loading&&!error&&!rows.length" class="empty-result">{{page>0?'No references on this page. Return to the previous page.':focusId?'No reference links recorded for this variant in the accessible catalog.':'No recorded source links match this search.'}}</p>
@@ -284,7 +284,7 @@ watch([query,page,focusId,invalidVariantScope],()=>{exportNotice.value='';});
       </div>
       <button v-if="supportedPubMedId(item.pmid)" type="button" :disabled="pubmedCheck?.phase==='loading'" @click="inspectPubMed(item)">{{pubmedCheck?.refId===item.id&&pubmedCheck.phase==='ready'?'Refresh PubMed types':'Check PubMed publication types'}}</button>
       <p v-else class="nfq-evidence-caution">No supported recorded PMID is available for this reference.</p>
-      <p v-if="pubmedCheck?.refId===item.id&&pubmedCheck.phase==='loading'" role="status">Checking the recorded PMID with NCBI…</p>
+      <p v-if="pubmedCheck?.refId===item.id&&pubmedCheck.phase==='loading'" role="status" class="nfq-loading">Checking the recorded PMID with NCBI…</p>
       <p v-else-if="pubmedCheck?.refId===item.id&&pubmedCheck.phase==='error'" role="alert">PubMed metadata unavailable. No study classification was inferred.</p>
       <div v-else-if="pubmedCheck?.refId===item.id&&pubmedCheck.phase==='ready'" class="nfq-pubmed-metadata" role="status">
        <strong>PubMed publication types · NCBI</strong>

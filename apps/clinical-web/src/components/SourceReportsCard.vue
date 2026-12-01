@@ -40,7 +40,7 @@ const when=(r:ReportSummary)=>shortDate(r.generatedAt.slice(0,10));
    <button v-if="props.canRequest" type="button" :disabled="requesting" data-testid="source-report-request" @click="request">Run a new report</button>
   </div>
   <p v-if="notice" role="status" class="nfq-src-muted">{{notice}}</p>
-  <p v-if="state==='loading'" role="status" class="nfq-src-muted">Loading reports…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-src-muted">Loading reports…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-src-muted">Reports could not be loaded. <button type="button" class="nfq-src-link" @click="load">Retry</button></p>
   <p v-else-if="!latest" class="nfq-src-muted">No report has been produced yet.</p>
   <template v-else>

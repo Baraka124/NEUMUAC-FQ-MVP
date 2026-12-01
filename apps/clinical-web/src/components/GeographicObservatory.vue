@@ -184,7 +184,7 @@ function openSelectedDetail(){
     <p class="geo-insight-intro">{{selectedRegion?'Administrative region selected.':'Select a region on the map or by name.'}}</p>
     <section class="geo-research-activity" aria-label="Geographic research search activity" data-testid="geo-research-activity">
      <div class="geo-research-title"><strong>Research search activity</strong><span v-if="activityState==='available'">Historical · aggregate</span></div>
-     <p v-if="activityState==='checking'" role="status" class="geo-research-muted">Checking research activity…</p>
+     <p v-if="activityState==='checking'" role="status" class="nfq-loading geo-research-muted">Checking research activity…</p>
      <p v-else-if="activityState==='restricted'" class="geo-research-muted">Available to verified research members only. <RouterLink v-if="authController?.state.phase!=='signed-in'" to="/sign-in">Sign in</RouterLink></p>
      <p v-else-if="activityState==='unavailable'" role="status" class="geo-research-muted">Research activity cannot be verified from the source right now. <button type="button" class="geo-clear-selection" @click="refreshRevision++">Retry source</button></p>
      <p v-else-if="activityState==='empty'" class="geo-research-muted">{{props.variantId?'No publishable aggregate for this variant.':'No publishable regional aggregates were returned.'}}</p>

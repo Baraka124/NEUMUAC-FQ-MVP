@@ -38,7 +38,7 @@ function view(){const r=result.value;if(r?.content)openPreview({...r.content,sta
    <label for="nfq-verify-code">Verification code</label>
    <div><input id="nfq-verify-code" v-model="input" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-JKLM" maxlength="14"/><button type="submit">Verify</button></div>
   </form>
-  <p v-if="state==='loading'" role="status">Checking…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading">Checking…</p>
   <p v-else-if="state==='invalid'" role="alert">A code has three groups of four letters or digits, for example ABCD-EFGH-JKLM.</p>
   <p v-else-if="state==='missing'" role="alert" data-testid="verify-missing">No document was issued with this code. The PDF was not produced by neumuacFQ, or the code was mistyped.</p>
   <p v-else-if="state==='error'" role="alert">The verification service could not be reached.</p>

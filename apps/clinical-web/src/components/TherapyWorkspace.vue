@@ -99,7 +99,7 @@ onUnmounted(()=>active?.abort());
     <p>Recorded categories are research data, not treatment recommendations. An individual treatment decision requires clinical interpretation of the full genotype and evidence.</p>
    </ContextHelp>
   </div>
-  <p v-if="loading" role="status" class="nfq-therapy-state">Loading modulator responses…</p>
+  <p v-if="loading" role="status" class="nfq-loading nfq-therapy-state">Loading modulator responses…</p>
   <div v-if="error" role="alert" class="nfq-therapy-error"><span>{{error}}</span><button type="button" @click="retry++">Retry</button></div>
   <p v-else-if="!source" role="status" class="nfq-therapy-state">Modulator responses unavailable.</p>
   <div v-if="profile" class="nfq-therapy-profile">
@@ -154,7 +154,7 @@ onUnmounted(()=>active?.abort());
       </div>
       <template v-if="therapy.id==='ETI'">
        <section class="nfq-response-section" aria-label="ETI evidence details">
-        <p v-if="legacyLoading" role="status" class="nfq-therapy-state">Loading technical fields…</p>
+        <p v-if="legacyLoading" role="status" class="nfq-loading nfq-therapy-state">Loading technical fields…</p>
         <div v-else-if="legacyError" role="alert" class="nfq-therapy-error"><span>{{legacyError}}</span><button type="button" @click="emit('retryLegacy')">Retry</button></div>
         <template v-else-if="legacyEti">
          <details class="nfq-therapy-technical">

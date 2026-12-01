@@ -56,7 +56,7 @@ const pendingInvite=(r:AccessRequest)=>r.status==='approved'&&!r.invitation&&!r.
    </div>
   </header>
   <p v-if="notice" role="status" class="nfq-arq-notice">{{notice}}</p>
-  <p v-if="state==='loading'" role="status" class="nfq-arq-muted">Loading requests…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-arq-muted">Loading requests…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-arq-muted">Requests could not be loaded. <button type="button" class="nfq-arq-link" @click="load">Retry</button></p>
   <p v-else-if="!items.length" class="nfq-arq-muted">{{filter==='pending'?'No pending requests.':'No requests yet.'}}</p>
   <ol v-else class="nfq-arq-list">

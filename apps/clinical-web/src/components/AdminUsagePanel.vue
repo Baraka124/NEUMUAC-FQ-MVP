@@ -39,7 +39,7 @@ async function saveRetention(){if(s.value)await change(s.value.enabled);}
    </div>
    <span v-if="s" class="nfq-usage-state" :data-on="s.enabled" data-testid="admin-usage-state">{{s.enabled?'On':'Off'}}</span>
   </header>
-  <p v-if="state==='loading'" role="status" class="nfq-usage-muted">Checking…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-usage-muted">Checking…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-usage-muted">The setting could not be read. <button type="button" class="nfq-usage-link" @click="load">Retry</button></p>
   <template v-else-if="s">
    <dl class="nfq-usage-facts">

@@ -96,7 +96,7 @@ watch(()=>[props.snapshot.snapshotSha256,props.adjudications] as const,()=>cance
     @click="open=!open">{{open?'Close review':'Inspect study overlap'}}</button>
   </header>
   <div v-if="open" class="nfq-adj-body">
-   <p v-if="state==='loading'" role="status">Checking the current approved study-adjudication register…</p>
+   <p v-if="state==='loading'" role="status" class="nfq-loading">Checking the current approved study-adjudication register…</p>
    <div v-else-if="state==='failed'||adjudications===null" role="status">
     <strong>Adjudication verification unavailable.</strong>
     <p>The analysis protocol must not interpret these sources as independently adjudicated.</p>

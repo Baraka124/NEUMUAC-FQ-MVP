@@ -39,7 +39,7 @@ onMounted(async()=>{
   <section class="nfq-login-card nfq-desk-cb" data-testid="desk-callback">
    <h1 id="nfq-desk-title">{{!outcome?'Signing you in':success?(outcome==='linked'?'neumDESK connected':'Signed in'):'Sign-in not completed'}}</h1>
    <div class="nfq-desk-progress" :class="{'is-done':success,'is-stopped':outcome&&!success}" aria-hidden="true"><span/></div>
-   <p v-if="!outcome" role="status" class="nfq-s3-note">Checking the confirmation from neumDESK…</p>
+   <p v-if="!outcome" role="status" class="nfq-loading nfq-s3-note">Checking the confirmation from neumDESK…</p>
    <template v-else>
     <p role="status" data-testid="desk-callback-outcome" :class="success?'nfq-s3-note':'nfq-s3-alert'">{{OUTCOME_TEXT[outcome]}}<span v-if="outcome==='signed_in'"> Opening your workspace…</span></p>
     <p class="nfq-signin-request">

@@ -46,7 +46,7 @@ const when=(d:string)=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',mon
  <section class="nfq-cw" aria-labelledby="nfq-cw-title" data-testid="curation-worklist">
   <h2 id="nfq-cw-title">Curation worklist</h2>
   <p class="nfq-cw-lead">What to curate next: searches that found no recorded variant, and the unclassified variants people look up most.</p>
-  <p v-if="state==='loading'" role="status" class="nfq-cw-muted">Loading worklist…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-cw-muted">Loading worklist…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-cw-muted">The worklist could not be loaded. <button type="button" @click="load">Retry</button></p>
   <template v-else-if="data">
    <p v-if="form.done" role="status" class="nfq-cw-ok">{{form.done}}</p>

@@ -215,7 +215,7 @@ const identityLine=computed(()=>[props.variant.proteinName,props.variant.cdnaNam
      <strong>Pending corrections <span v-if="queue.length">({{queue.length}})</span></strong>
      <button type="button" :disabled="busy||loading" @click="refreshQueue">Refresh</button>
     </div>
-    <p v-if="loading" role="status" class="nfq-curation-note">Loading the authorized queue…</p>
+    <p v-if="loading" role="status" class="nfq-loading nfq-curation-note">Loading the authorized queue…</p>
     <p v-if="queueNotice" role="alert" class="nfq-curation-note">{{queueNotice}}</p>
     <p v-else-if="!loading&&!queue.length" class="nfq-curation-note">No pending corrections for this variant.</p>
     <ul v-if="queue.length" class="nfq-curation-items">
