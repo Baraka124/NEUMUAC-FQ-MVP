@@ -35,12 +35,14 @@ const sidebarAccessSummary=computed(()=>{locale.value;return t(('persona.'+perso
 function workspaceTarget(path:string){return connectedResearchDestination(path,{path:route.path,fullPath:route.fullPath,query:route.query});}
 function goToShortcut(path:string){closeLauncher();void router.push(workspaceTarget(path));}
 const isHome = computed(() => route.path==='/workspace');
+// One stable name for the account link once signed in; the page itself carries the role-specific title.
+const accountLinkLabel=computed(()=>persona.value==='public'?accountWorkspaceTitle.value:t('shell.myProfile'));
 const activeWorkspaceLabel=computed(()=>{
  if(route.path==='/admin')return accountWorkspaceTitle.value;
  if(route.path.startsWith('/variants/'))return t('shell.variantDossier');
  return availableSections.value.find(item=>item.path===route.path)?.name??t('shell.researchWorkspace');
 });
-const isOuterEntry = computed(() => route.path==='/' || route.path==='/sign-in' || route.path==='/activate' || route.path==='/recover' || route.path==='/request-access');
+const isOuterEntry = computed(() => route.path==='/' || route.path==='/sign-in' || route.path==='/activate' || route.path==='/recover' || route.path==='/request-access' || route.path==='/desk-callback');
 const researchTheme=ref<ResearchTheme>('light');
 function switchResearchTheme():void{
  researchTheme.value=nextResearchTheme(researchTheme.value);
@@ -217,15 +219,15 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
           <span v-if="!sidebarCollapsed" class="nav-name">{{ section.name }}</span>
         </RouterLink>
       </nav>
-      <RouterLink class="staff-access-link" :to="workspaceTarget('/admin')" :aria-label="accountWorkspaceTitle"
-        :title="sidebarCollapsed ? accountWorkspaceTitle : undefined">
+      <RouterLink class="staff-access-link" :to="workspaceTarget('/admin')" :aria-label="accountLinkLabel"
+        :title="sidebarCollapsed ? accountLinkLabel : undefined">
         <svg class="nav-glyph" viewBox="0 0 24 24" width="21" height="21" fill="none"
           stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path v-if="persona==='administrator'" d="M12 3 19 6v5c0 5-3.5 8.3-7 10-3.5-1.7-7-5-7-10V6l7-3Z"/>
           <template v-else><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></template>
           <path v-if="persona==='administrator'" d="M9 12h6m-3-3v6"/>
         </svg>
-        <span v-if="!sidebarCollapsed" class="staff-link-name">{{accountWorkspaceTitle}} <span aria-hidden="true">→</span></span>
+        <span v-if="!sidebarCollapsed" class="staff-link-name">{{accountLinkLabel}} <span aria-hidden="true">→</span></span>
       </RouterLink>
       <div v-if="!sidebarCollapsed" class="sidebar-base">
         <span class="sidebar-rule" aria-hidden="true"></span>
@@ -286,7 +288,7 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
         <RouterLink v-for="section in availableSections" :key="section.path" :to="workspaceTarget(section.path)" @click="closeNavigation">
           {{ section.name }}
         </RouterLink>
-        <RouterLink class="mobile-admin-link" :to="workspaceTarget('/admin')" @click="closeNavigation">{{accountWorkspaceTitle}}</RouterLink>
+        <RouterLink class="mobile-admin-link" :to="workspaceTarget('/admin')" @click="closeNavigation">{{accountLinkLabel}}</RouterLink>
         <div class="nfq-mobile-theme-row">
           <span>{{t('shell.appearance')}}</span>
           <button type="button" class="nfq-mobile-theme-switch"

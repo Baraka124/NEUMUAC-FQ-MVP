@@ -32,3 +32,10 @@
 .nfq-entry-surface.nfq-l2 .nfq-portal-intro h1{font-size:clamp(30px,2.9vw,42px);line-height:1.12}
 /* Beta badge following the workspace theme: teal on Midnight (the scoped default is the light-page teal). */
 .app-frame[data-nfq-theme="midnight"] .nfq-beta[data-tone="theme"]{color:var(--nfq-beta-ink)}
+/* neumDESK hand-off: a thin indeterminate bar while the confirmation is checked, solid when done. */
+.nfq-entry-surface.nfq-s3 .nfq-desk-progress{position:relative;height:3px;margin:4px 0 18px;border-radius:3px;background:var(--nfq-line);overflow:hidden}
+.nfq-entry-surface.nfq-s3 .nfq-desk-progress span{position:absolute;inset:0 auto 0 0;width:38%;border-radius:3px;background:var(--nfq-beta-ink-light);animation:nfq-desk-slide 1.3s ease-in-out infinite}
+.nfq-entry-surface.nfq-s3 .nfq-desk-progress.is-done span{width:100%;animation:none}
+.nfq-entry-surface.nfq-s3 .nfq-desk-progress.is-stopped span{width:100%;animation:none;background:var(--nfq-warning)}
+@keyframes nfq-desk-slide{0%{transform:translateX(-100%)}100%{transform:translateX(270%)}}
+@media (prefers-reduced-motion:reduce){.nfq-entry-surface.nfq-s3 .nfq-desk-progress span{animation:none;width:100%;opacity:.55}}

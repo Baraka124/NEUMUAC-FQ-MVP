@@ -33,6 +33,8 @@ const queuePhase=ref<'not-connected'|'sign-in-required'|'loading'|'access-denied
  queueSource?'loading':'not-connected'
 );
 const queueOffset=ref(0);
+// The legacy decision queue is optional; members who already work the live findings queues are not shown its "Not connected" placeholder.
+const showLegacyQueueState=computed(()=>!!queueSource||!canReadFindings.value);
 const availableReviews=computed(()=>queuePage.value?.items??[]);
 const selectedReview=computed(()=>availableReviews.value.find(item=>item.decisionId===selectedReviewId.value)??null);
 const queueStatus=computed(()=>{
@@ -99,8 +101,8 @@ const areas=[
   <div class="helios-current" role="status" data-testid="helios-status-banner">
    <span class="helios-status-dot" aria-hidden="true"></span>
    <span>{{canReadFindings?(canReviewFindings?'Findings review':'Findings · read only'):'Read-only preparation'}}</span>
-   <span class="helios-status-sep" aria-hidden="true">·</span>
-   <span>{{queueSource?queueStatus.label:reviewPresentation.label}}</span>
+   <template v-if="showLegacyQueueState"><span class="helios-status-sep" aria-hidden="true">·</span>
+   <span>{{queueSource?queueStatus.label:reviewPresentation.label}}</span></template>
   </div>
   <section class="helios-panel" aria-label="Helios scientific workspaces">
    <div class="helios-area-nav" role="group" aria-label="Helios review areas">
@@ -127,7 +129,7 @@ const areas=[
     <EvidenceReviewQueue v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <CurationWorklist v-if="area.id==='queue'&&canReadFindings" :can-decide="canReviewFindings"/>
     <HeliosFindings v-if="area.id==='queue'&&canReadFindings&&findingsClient" :client="findingsClient" :can-review="canReviewFindings" @decided="historyKey++"/>
-    <div v-if="area.id==='queue'" class="helios-read-state" role="status" data-testid="helios-review-read-state">{{queueSource?queueStatus.detail:reviewPresentation.detail}}</div>
+    <div v-if="area.id==='queue'&&showLegacyQueueState" class="helios-read-state" role="status" data-testid="helios-review-read-state">{{queueSource?queueStatus.detail:reviewPresentation.detail}}</div>
     <template v-if="area.id==='queue' && availableReviews.length">
      <div class="helios-proposal-list">
       <button v-for="review in availableReviews" :key="review.decisionId" type="button"
