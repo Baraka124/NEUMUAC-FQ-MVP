@@ -23,7 +23,7 @@ async function mock(page:Page,persona:Persona){
   const fn=path.split('/rpc/')[1];
   if(fn)calls.push({fn,body:JSON.parse(route.request().postData()||'{}')});
   let data:unknown=[];
-  if(path.endsWith('/nfq_research_memberships'))data=[{user_id:id,role:persona,revoked_at:null}];
+  if(path.endsWith('/nfq_research_memberships'))data=[{user_id:id,role:persona,revoked_at:null,searches_are_tests:persona==='administrator'}];
   if(path.endsWith('/nfq_professional_profiles'))data=[{display_name:'María García',staff_type:'biomedical_engineer',department:'Pulmonology',research_group:'neumACt',research_line:null,source_verified_at:'2026-11-06T08:00:00Z'}];
   if(path.endsWith('/auth/v1/user'))data=user;
   if(fn==='nfq_my_searches')data=mine;
@@ -44,6 +44,8 @@ test('administrator: geography switch and removal send nothing before an explici
  await page.goto('/#/admin');
  const panel=page.getByTestId('admin-search-activity');
  await expect(panel).toBeVisible();
+ // Searches marked as tests: a constant reminder in the header.
+ await expect(page.getByTestId('test-mode-tag')).toBeVisible();
  await expect(panel.getByTestId('search-geography')).toContainText('Off. No location is stored');
  await expect(panel.getByTestId('monitored-search')).toHaveCount(2);
  await expect(panel.getByTestId('monitored-search').nth(0)).toContainText('Public visitor');
@@ -69,6 +71,7 @@ test('member: My searches groups visits, opens a visit PDF, and shows no adminis
  const mySearches=page.getByTestId('my-searches');
  await expect(mySearches).toBeVisible();
  await expect(page.getByTestId('admin-search-activity')).toHaveCount(0);
+ await expect(page.getByTestId('test-mode-tag')).toHaveCount(0);
  await expect(mySearches.locator('.nfq-ms-visit')).toHaveCount(2);
  await expect(mySearches.locator('.nfq-ms-visit').first()).toContainText('2 searches · 2 variants');
  await expect(mySearches).toContainText('searched as deltaF508 1');

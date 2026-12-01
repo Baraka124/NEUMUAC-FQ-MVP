@@ -54,9 +54,12 @@ test('dedicated sign-in shares the clean research entrance without artificial il
   await expect(page.locator('.nfq-signin-masthead img')).toHaveCount(1);
   const logo=await page.locator('.nfq-signin-masthead img').boundingBox();
   expect(logo).not.toBeNull();
-  // The shared horizontal lockup (646×160) at its natural ratio, tall enough to read on phones.
-  expect(logo!.height).toBeGreaterThanOrEqual(width<=420?28:32);
-  expect(Math.abs(logo!.width/logo!.height-646/160)).toBeLessThan(0.08);
+  // Original NeumuacFQ logo (Dec 2026): the horizontal lockup (1234×156) at its natural ratio; on phones
+  // (≤420px) the mark alone, which is what holds at that size. Tall enough to read either way.
+  expect(logo!.height).toBeGreaterThanOrEqual(28);
+  const ratio=logo!.width/logo!.height;
+  if(width<=420)expect(ratio).toBeLessThan(2.4);
+  else expect(Math.abs(ratio-1234/156)).toBeLessThan(0.12);
   await expect(page.getByRole('link',{name:'Reset password'})).toHaveAttribute('href','#/recover');
   await expect(page.getByRole('link',{name:/Continue without signing in/})).toHaveAttribute('href','#/variants');
   const presentation=await card.evaluate(el=>{

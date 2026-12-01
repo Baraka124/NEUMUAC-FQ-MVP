@@ -71,10 +71,10 @@ test('14H139 original PNG assets fill their intended brand slots without replace
   renderedWidth:el.getBoundingClientRect().width,
   objectFit:getComputedStyle(el).objectFit
  }));
- // Landing v3: the horizontal lockup at 52px tall (646×160 → ~210px wide);
+ // Original NeumuacFQ lockup (Dec 2026) at 44px tall (1234×156 → ~348px wide);
  // 14H150 premium-entry checks actual ink bounds.
- expect(publicSize.renderedWidth).toBeGreaterThan(180);
- expect(publicSize.renderedWidth).toBeLessThan(230);
+ expect(publicSize.renderedWidth).toBeGreaterThan(330);
+ expect(publicSize.renderedWidth).toBeLessThan(370);
  expect(publicSize.objectFit).toBe('contain');
  await page.setViewportSize({width:1366,height:900});
  await page.goto('/#/workspace');

@@ -4,6 +4,8 @@
 import {computed,onMounted,ref} from 'vue';
 import {RouterLink,useRouter} from 'vue-router';
 import lockup from '../assets/brand/neumuacfq-lockup-light.png';
+import mark from '../assets/brand/neumuacfq-mark.png';
+import BetaBadge from '../components/BetaBadge.vue';
 import {configuredQuality,pct,type QualitySnapshot} from '../services/quality';
 
 const router=useRouter();
@@ -39,9 +41,15 @@ const TOOLS=[
   <div class="nfq-portal-landing nfq-entry-surface nfq-l2">
     <div class="nfq-l2-hero">
       <header class="nfq-portal-masthead">
-        <RouterLink to="/" class="nfq-portal-brand" aria-label="neumuacFQ home">
-          <img :src="lockup" alt="neumuacFQ · CFTR evidence, connected." width="646" height="160"/>
-        </RouterLink>
+        <div class="nfq-brand-row">
+          <RouterLink to="/" class="nfq-portal-brand" aria-label="neumuacFQ home">
+            <picture>
+              <source media="(max-width:420px)" :srcset="mark"/>
+              <img :src="lockup" alt="neumuacFQ · Precision medicine" width="1234" height="156"/>
+            </picture>
+          </RouterLink>
+          <BetaBadge tone="dark"/>
+        </div>
         <div class="nfq-portal-masthead-right">
           <RouterLink to="/verify" class="nfq-portal-header-quiet">Verify a PDF</RouterLink>
           <RouterLink to="/sign-in" class="nfq-portal-header-link" data-testid="entry-sign-in">Sign in <span aria-hidden="true">→</span></RouterLink>

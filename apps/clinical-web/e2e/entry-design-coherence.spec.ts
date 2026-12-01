@@ -60,8 +60,9 @@ test('real-entry layouts maintain readable hierarchy without horizontal clipping
     const s=getComputedStyle(title);
     return {font:s.fontFamily,color:s.color};
    });
-   // v3: one sans display face. Landing headline on the navy hero; sign-in heading in ink on white.
-   expect(labels.font).toMatch(/IBM Plex Sans/);
+   // Dec 2026: Syne, the display face of the original NeumuacFQ page (Plex stays for text).
+   // Landing headline on the navy hero; sign-in heading in ink on white.
+   expect(labels.font).toMatch(/^"?Syne"?,/);
    expect(labels.color).toBe(route==='/#/'?'rgb(243, 247, 250)':'rgb(21, 43, 64)');
   }
  }
