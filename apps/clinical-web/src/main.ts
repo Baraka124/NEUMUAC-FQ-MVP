@@ -3,6 +3,7 @@ import {createPinia} from 'pinia';
 import App from './App.vue';
 import {createClinicalRouter} from './router';
 import './design-tokens.css';
+import './fonts.css';
 import './styles.css';
 import './ultra-system.css';
 import './modulator-intelligence.css';

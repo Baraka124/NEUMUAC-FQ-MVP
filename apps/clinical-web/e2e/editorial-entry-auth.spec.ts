@@ -14,6 +14,7 @@ test('public entry remains a compact gateway at every breakpoint',async({page})=
   await expect(page.getByRole('link',{name:/Explore public research/})).toHaveAttribute('href','#/workspace');
   await expect(page.getByTestId('entry-sign-in')).toHaveAttribute('href','#/sign-in');
   await expect(page.getByRole('link',{name:'sign in with neumDESK'})).toHaveAttribute('href','#/sign-in');
+  await page.evaluate(()=>document.fonts.ready);
   const layout=await page.locator('.nfq-portal-intro h1').evaluate(el=>{
    const css=getComputedStyle(el),r=el.getBoundingClientRect();
    return {size:parseFloat(css.fontSize),lines:r.height/parseFloat(css.lineHeight)};
