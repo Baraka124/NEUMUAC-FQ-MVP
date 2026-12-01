@@ -57,7 +57,7 @@ const sets=computed(()=>result.value?[
     <button v-if="phase!=='loading'" type="button" class="nfq-sc-refresh" @click="run">Refresh</button>
    </header>
 
-   <p v-if="phase==='loading'" role="status" class="nfq-sc-muted">Checking ClinVar and PubMed…</p>
+   <p v-if="phase==='loading'" role="status" class="nfq-loading nfq-sc-muted">Checking ClinVar and PubMed…</p>
    <p v-else-if="phase==='error'" role="alert" class="nfq-sc-error">{{error}} <button type="button" @click="run">Try again</button></p>
 
    <template v-else-if="result">

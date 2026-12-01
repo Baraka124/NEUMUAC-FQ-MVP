@@ -93,7 +93,7 @@ const open=(h:LiteratureHit)=>h.status==='open'||h.status==='background';
   </div>
   <p v-if="state==='ready'&&!compact&&status!=='any'" class="nfq-lw-muted">{{STATUS_NOTE[status]}}</p>
   <p v-if="notice" role="status" class="nfq-lw-notice">{{notice}}</p>
-  <p v-if="state==='loading'" role="status" class="nfq-lw-muted">Loading papers…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-lw-muted">Loading papers…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-lw-muted">Papers could not be loaded. <button type="button" class="nfq-lw-link" @click="load()">Retry</button></p>
   <p v-else-if="!items.length" class="nfq-lw-muted">{{compact?'No new papers since the watch started.':'Nothing here. The watch runs on the 3rd of each month.'}}</p>
   <ol v-else class="nfq-lw-list">

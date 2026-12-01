@@ -30,7 +30,7 @@ const fmt=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?
    <input :id="'nfq-asof-'+variantId" v-model="date" type="date" :max="today"/>
    <button type="submit">Show</button>
   </form>
-  <p v-if="state==='loading'" role="status" class="nfq-asof-muted">Loading…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-asof-muted">Loading…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-asof-muted">The record history could not be loaded.</p>
   <template v-else-if="result">
    <p class="nfq-asof-line" data-testid="variant-as-of-versions">{{versionsLine(result.versions)||'No data versions were held at that moment.'}}</p>

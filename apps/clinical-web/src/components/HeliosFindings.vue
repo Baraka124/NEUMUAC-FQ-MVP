@@ -112,7 +112,7 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
    <button v-for="[t,n] in typeCounts" :key="t" type="button" :aria-pressed="itemType===t" @click="itemType=t">{{label(t)}} · {{n}}</button>
   </div>
   <p v-if="actionMessage" class="hf-message" role="status">{{actionMessage}}</p>
-  <p v-if="phase==='loading'" role="status">Loading findings…</p>
+  <p v-if="phase==='loading'" role="status" class="nfq-loading">Loading findings…</p>
   <p v-else-if="phase==='empty'" role="status">No findings in this view.</p>
   <p v-else-if="phase==='error'" role="alert">{{message}}</p>
 

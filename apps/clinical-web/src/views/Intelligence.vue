@@ -76,7 +76,7 @@ onUnmounted(()=>abort?.abort());
    <RouterLink :to="returnToVariant" data-testid="coverage-context-return">← Return to variant dossier</RouterLink>
    <span class="nfq-research-trail-current" aria-current="page">Research coverage</span>
   </nav>
-  <p v-if="loading" role="status">Retrieving the complete live variant and reference-link registers…</p>
+  <p v-if="loading" role="status" class="nfq-loading">Retrieving the complete live variant and reference-link registers…</p>
   <p v-else-if="error" role="alert" class="empty-result">{{error}} <button type="button" @click="refresh">Retry</button></p>
   <template v-else-if="report">
    <div v-if="focusId" class="nfq-variant-scope" role="status"><span>{{focusedRecord?variantDisplayName(focusedRecord.variant):"Variant record not in accessible coverage catalog"}}</span><button type="button" @click="clearScope">All records</button></div>

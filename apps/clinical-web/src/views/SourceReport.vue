@@ -37,7 +37,7 @@ async function downloadReportPdf(){
 
 <template>
  <div class="nfq-sr-page">
-  <p v-if="state==='loading'" role="status">Loading report…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading">Loading report…</p>
   <p v-else-if="state==='error'" role="alert">{{message}}</p>
   <article v-else-if="report" class="nfq-mdt-report nfq-sr" data-testid="source-report">
    <header class="nfq-sr-head">

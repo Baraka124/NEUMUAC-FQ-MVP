@@ -28,7 +28,7 @@ async function lookup(){
    <button type="button" :disabled="!selected||state==='loading'" @click="lookup">Retrieve public evidence</button>
   </div>
   <p v-if="ids.length" class="pop-note">Retrieval sends only the selected public rs identifier to Ensembl, without account credentials.</p>
-  <p v-if="state==='loading'" role="status">Retrieving source observations…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading">Retrieving source observations…</p>
   <p v-else-if="state==='error'" role="alert">The source could not be retrieved or verified. Retry the lookup.</p>
   <p v-else-if="state==='empty'" role="status">No supported Phase 3 observations returned; absence of data is not a zero frequency.</p>
   <div v-else-if="state==='available'" class="pop-table">

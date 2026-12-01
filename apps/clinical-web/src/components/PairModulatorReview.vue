@@ -85,7 +85,7 @@ onUnmounted(()=>active?.abort());
     <p>A rule match is not a current regulatory indication, clinical response prediction or prescription decision.</p>
    </ContextHelp></div>
   </div>
-  <p v-if="phase==='loading'" class="pair-drugs-status" role="status">Loading therapy evidence for both variants…</p>
+  <p v-if="phase==='loading'" class="nfq-loading pair-drugs-status" role="status">Loading therapy evidence for both variants…</p>
   <div v-else-if="phase==='error'" role="alert" class="pair-drugs-status">Therapy research data could not be loaded. <button type="button" @click="attempts++">Retry</button></div>
   <p v-else-if="phase==='unavailable'" role="status" class="pair-drugs-status">Therapy research data is unavailable for the selected pair.</p>
   <template v-else>

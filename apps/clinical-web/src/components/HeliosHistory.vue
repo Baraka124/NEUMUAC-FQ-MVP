@@ -27,7 +27,7 @@ const words=(v:string|null)=>v?v.replace(/_/g,' ').toLowerCase():'—';
 
 <template>
  <div class="hh" data-testid="helios-history">
-  <p v-if="phase==='loading'" role="status">Loading history…</p>
+  <p v-if="phase==='loading'" role="status" class="nfq-loading">Loading history…</p>
   <p v-else-if="phase==='error'" role="alert">{{message}}</p>
   <template v-else>
    <section aria-label="Calibration">

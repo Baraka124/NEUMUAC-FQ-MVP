@@ -665,7 +665,7 @@ function select(id:string):void{
      </nav>
     </div>
     <article id="nfq-variant-identity" tabindex="-1" class="record-overview" aria-labelledby="selected-title">
-     <p v-if="detailBusy" role="status">Loading record…</p>
+     <p v-if="detailBusy" role="status" class="nfq-loading">Loading record…</p>
      <template v-else-if="selected">
       <p v-if="detailNotice" role="status" class="nfq-detail-notice">{{detailNotice}} <button type="button" @click="loadDetail(selected.id)">Retry full record</button></p>
       <div class="nfq-dossier-primary">
@@ -759,7 +759,7 @@ function select(id:string):void{
       <div v-show="scientificDetailsOpen" id="nfq-secondary-science" class="nfq-dossier-expanded">
        <section aria-labelledby="nfq-dossier-classification">
         <h3 id="nfq-dossier-classification" class="nfq-dossier-group-title">Classification</h3>
-        <p v-if="!dossier&&!dossierError" class="rail-caption" role="status">Loading classification fields…</p>
+        <p v-if="!dossier&&!dossierError" class="nfq-loading rail-caption" role="status">Loading classification fields…</p>
         <dl v-if="dossier" class="identity-grid nfq-supporting-fields">
          <div><dt>Subtype</dt><dd>{{dossier.subtype||'Not recorded'}}</dd></div>
          <div><dt>Determination · database</dt><dd>{{dossier.recordedDetermination||'Not recorded'}}</dd></div>
@@ -831,7 +831,7 @@ function select(id:string):void{
       </div>
       <button v-if="evidenceReady&&linkedEvidence.length" class="disclosure-button" type="button" :aria-expanded="showReferences" aria-controls="variant-reference-list" @click="showReferences=!showReferences"><span>{{showReferences?'Hide':'Show'}} references · {{previewEvidence.length}}{{linkedEvidence.length>previewEvidence.length?' of '+linkedEvidence.length:''}} recorded links</span><span aria-hidden="true">{{showReferences?'−':'+'}}</span></button>
       <p v-if="evidenceError" role="alert" class="rail-caption">{{evidenceError}}</p>
-      <p v-else-if="!evidenceReady" role="status" class="rail-caption">Loading recorded references…</p>
+      <p v-else-if="!evidenceReady" role="status" class="nfq-loading rail-caption">Loading recorded references…</p>
       <p v-else-if="!linkedEvidence.length" class="rail-caption">No source links returned from this register; published evidence has not been assessed.</p>
       <div v-if="evidenceReady&&previewEvidence.length" id="variant-reference-list" v-show="showReferences">
        <ul class="variant-evidence-list">
@@ -855,7 +855,7 @@ function select(id:string):void{
        <span>Recorded chronology</span><span aria-hidden="true">{{historyOpen?'−':'+'}}</span>
       </button>
       <div v-if="historyOpen" id="variant-research-history" data-testid="variant-history-panel">
-       <p v-if="historyLoading" role="status">Loading recorded history…</p>
+       <p v-if="historyLoading" role="status" class="nfq-loading">Loading recorded history…</p>
        <p v-else-if="historyError" role="alert">{{historyError}}</p>
        <p v-else-if="researchHistory&&!researchChronology" role="alert">The recorded history is inconsistent and cannot be placed in a reliable chronology.</p>
        <template v-else-if="researchChronology">

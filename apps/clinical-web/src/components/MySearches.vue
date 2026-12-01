@@ -35,7 +35,7 @@ const pdfHistory=()=>openPreview(searchHistoryDocument(visits.value,'history',pr
     Full history PDF
    </button>
   </header>
-  <p v-if="state==='loading'" role="status" class="nfq-ms-muted">Loading your searches…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-ms-muted">Loading your searches…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-ms-muted">Your searches could not be loaded. <button type="button" class="nfq-ms-link" @click="load">Retry</button></p>
   <p v-else-if="!visits.length" class="nfq-ms-muted">No variant searches yet. Searches you make while signed in appear here.</p>
   <ol v-else class="nfq-ms-visits">

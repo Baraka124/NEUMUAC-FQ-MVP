@@ -160,7 +160,7 @@ function exportCsv():void{
    <RouterLink to="/variants">Browse the variant register <span aria-hidden="true">→</span></RouterLink>
   </div>
   <p v-if="phase==='not-connected'" role="alert" class="nfq-audit-feedback">{{configurationIssue||'The read-only research connection has not been configured.'}}</p>
-  <p v-if="phase==='loading'" role="status" class="nfq-audit-loading">Retrieving the variant and its recorded history…</p>
+  <p v-if="phase==='loading'" role="status" class="nfq-loading nfq-audit-loading">Retrieving the variant and its recorded history…</p>
   <p v-if="phase==='no-record'" role="status" class="nfq-audit-feedback">No accessible variant matches this record ID. <RouterLink to="/variants">Search the live register</RouterLink>.</p>
 
   <template v-if="variant">

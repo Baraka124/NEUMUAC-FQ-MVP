@@ -57,7 +57,7 @@ const pubmed=(p:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+p+'/';
  <section class="nfq-er" aria-labelledby="nfq-er-title" data-testid="evidence-review-queue">
   <h2 id="nfq-er-title">Evidence review</h2>
   <p class="nfq-er-lead">Every reference needs a reviewer's decision before it counts as evidence, including those added by bots. The PubMed check only reads titles and abstracts: a variant reported only in full-text tables shows as not named.</p>
-  <p v-if="state==='loading'" role="status" class="nfq-er-muted">Loading review queue…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-er-muted">Loading review queue…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-er-muted">The review queue could not be loaded. <button type="button" @click="load">Retry</button></p>
   <template v-else>
    <p v-if="form.done" role="status" class="nfq-er-ok">{{form.done}}</p>

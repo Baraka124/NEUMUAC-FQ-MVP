@@ -62,3 +62,11 @@
 .app-frame .nfq-pref-group>:is(.nfq-theme-switch,.nfq-lang-switch){border:0!important;border-radius:0!important;height:32px!important;min-height:32px!important}
 .app-frame .nfq-pref-group>.nfq-lang-switch{border-left:1px solid var(--nfq-line)!important}
 @media (max-width:760px){.app-frame .nfq-pref-group{display:none}}
+/* Loading states: the status sentence stays (screen readers, tests), and two quiet placeholder
+   lines shimmer under it so a panel never collapses to one line of grey text while it fills. */
+.nfq-loading{position:relative;padding-bottom:34px!important}
+.nfq-loading::before,.nfq-loading::after{content:"";position:absolute;left:0;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--nfq-sunken) 0%,var(--nfq-hover) 50%,var(--nfq-sunken) 100%);background-size:200% 100%;animation:nfq-shimmer 1.4s ease-in-out infinite}
+.nfq-loading::before{bottom:18px;width:min(100%,420px)}
+.nfq-loading::after{bottom:3px;width:min(68%,280px)}
+@keyframes nfq-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.nfq-loading::before,.nfq-loading::after{animation:none}}

@@ -40,7 +40,7 @@ onUnmounted(()=>active?.abort());
   </div>
   <div v-if="open" id="drug-register-content">
    <p class="drug-register-caption">Original EU rule register and safety references · recorded data</p>
-   <p v-if="loading" role="status" class="drug-register-state">Loading reference records…</p>
+   <p v-if="loading" role="status" class="nfq-loading drug-register-state">Loading reference records…</p>
    <div v-else-if="error" role="alert" class="drug-register-state"><span>{{error}}</span> <button type="button" @click="load">Retry</button></div>
    <template v-else-if="register">
     <div class="drug-register-list">

@@ -35,7 +35,7 @@ const mismatch=(i:SourceChangeItem)=>!!i.catalogueValue&&!!i.newValue&&i.catalog
  <section class="nfq-scq" aria-labelledby="nfq-scq-title" data-testid="source-changes-queue">
   <h2 id="nfq-scq-title">Official source changes</h2>
   <p class="nfq-scq-lead">CFTR2 releases and ClinVar updates are checked every month. Changes affecting catalogue variants appear here; the catalogue is never changed automatically.</p>
-  <p v-if="state==='loading'" role="status" class="nfq-scq-muted">Loading source changes…</p>
+  <p v-if="state==='loading'" role="status" class="nfq-loading nfq-scq-muted">Loading source changes…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-scq-muted">Source changes could not be loaded. <button type="button" @click="load">Retry</button></p>
   <template v-else>
    <p v-if="notice" role="status" class="nfq-scq-muted">{{notice}}</p>

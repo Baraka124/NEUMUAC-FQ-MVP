@@ -114,7 +114,7 @@ function refreshMembership():void{
    <p v-if="readiness.sourceReview!=='eligible'" class="nfq-gov-empty" data-testid="governance-review-restricted">
     An active, verified reviewer or administrator assignment is required to request source-review records.
    </p>
-   <p v-else-if="reviewPhase==='loading'" class="nfq-gov-empty" role="status">Checking the authorized source-review register…</p>
+   <p v-else-if="reviewPhase==='loading'" class="nfq-loading nfq-gov-empty" role="status">Checking the authorized source-review register…</p>
    <p v-else-if="reviewPhase==='unavailable'" class="nfq-gov-empty" role="alert">{{reviewMessage}}</p>
    <p v-else-if="reviewPhase==='empty'" class="nfq-gov-empty" role="status">The accessible submitted-proposal page returned no pending records.</p>
    <template v-else-if="reviewPhase==='ready'">

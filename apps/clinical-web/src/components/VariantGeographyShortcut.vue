@@ -89,7 +89,7 @@ onUnmounted(()=>{
    </header>
    <div class="nfq-geo-shortcut-data" data-testid="variant-geographic-research-activity">
     <span class="nfq-geo-shortcut-overline">Historical search activity · Spain</span>
-    <p v-if="activityState==='checking'" class="nfq-geo-shortcut-state" role="status">Checking authorized research records…</p>
+    <p v-if="activityState==='checking'" class="nfq-loading nfq-geo-shortcut-state" role="status">Checking authorized research records…</p>
     <p v-else-if="activityState==='restricted'" class="nfq-geo-shortcut-state">
      Verified research membership required. <RouterLink v-if="authController?.state.phase!=='signed-in'" to="/sign-in" @click="close()">Sign in</RouterLink>
     </p>

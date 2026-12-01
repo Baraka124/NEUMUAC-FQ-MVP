@@ -145,7 +145,7 @@ onUnmounted(()=>{active?.abort();pubmedAbort?.abort();});
    <p v-if="phase==='restricted'" role="status" class="nfq-acquisition-status">
     Active research membership is required to work with source acquisition records.
    </p>
-   <p v-else-if="phase==='loading'" role="status" class="nfq-acquisition-status">Retrieving the complete source inventory…</p>
+   <p v-else-if="phase==='loading'" role="status" class="nfq-loading nfq-acquisition-status">Retrieving the complete source inventory…</p>
    <p v-else-if="phase==='failed'" role="status" class="nfq-acquisition-status">
     The source worklist could not be verified. No incomplete or synthetic inventory is displayed.
     <button type="button" @click="refresh">Retry</button>
