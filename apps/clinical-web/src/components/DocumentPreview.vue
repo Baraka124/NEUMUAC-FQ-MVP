@@ -9,7 +9,7 @@ import {configuredReproducibility,fetchDataVersions,issueDocument,versionsLine,v
 import {authController} from '../services/authSession';
 import {researcherRole} from '../services/researchRole';
 
-const iconSrc=import.meta.env.BASE_URL+'brand/neumuacfq-icon.png';
+import lockupSrc from '../assets/brand/neumuacfq-lockup.png';
 const dialog=ref<HTMLDialogElement|null>(null);
 const busy=ref(false);
 const status=ref('');
@@ -85,7 +85,7 @@ const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
    <div class="nfq-doc-canvas">
     <article class="nfq-doc-page" :class="{landscape}">
      <div class="nfq-doc-head">
-      <div class="nfq-doc-brand"><img :src="iconSrc" alt="" width="22" height="22"/><span><strong>neumuacFQ</strong><small>CFTR variant research</small></span></div>
+      <div class="nfq-doc-brand"><img :src="lockupSrc" alt="neumuacFQ" width="1234" height="156"/></div>
       <div class="nfq-doc-headright"><span>{{doc.kind}}</span><small>Generated {{generated}}</small></div>
      </div>
      <h1>{{doc.title}}</h1>
@@ -143,7 +143,7 @@ const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
  max-width:794px;margin:0 auto;background:var(--nfq-print-paper);color:var(--ink);border-radius:4px;box-shadow:0 12px 36px var(--nfq-print-shadow);padding:clamp(20px,5vw,56px) clamp(18px,5vw,60px) 34px;font-size:13px;line-height:1.5}
 .nfq-doc-page.landscape{max-width:1123px}
 .nfq-doc-head{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--brand);margin-bottom:26px}
-.nfq-doc-brand{display:flex;align-items:center;gap:8px}
+.nfq-doc-brand{display:flex;align-items:center}.nfq-doc-brand img{display:block;width:auto;height:24px;max-width:100%}
 .nfq-doc-brand span,.nfq-doc-headright{display:flex;flex-direction:column}
 .nfq-doc-brand strong{font-size:14px}
 .nfq-doc-brand small,.nfq-doc-headright small{font-size:10.5px;color:var(--ink3)}
