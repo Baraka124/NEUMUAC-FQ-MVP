@@ -3,46 +3,44 @@ import {expect,test} from '@playwright/test';
 /* Visual geometry contracts for the real public gateway and dedicated sign-in
  * route. CI has no configured Supabase: never manufacture an authenticated
  * session or claim a login flow works without the actual backend.
+ * Landing v3 (Dec 2026): sign-in is one dedicated page; the landing links to it.
  */
-test('public entry remains a compact editorial gateway at every breakpoint',async({page})=>{
+test('public entry remains a compact gateway at every breakpoint',async({page})=>{
  for(const width of [320,390,768,1024,1366]){
   await page.setViewportSize({width,height:900});
   await page.goto('/#/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Research tools'})).toBeVisible();
   await expect(page.getByRole('link',{name:/Explore public research/})).toHaveAttribute('href','#/workspace');
-  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+  await expect(page.getByTestId('entry-sign-in')).toHaveAttribute('href','#/sign-in');
+  await expect(page.getByRole('link',{name:'sign in with neumDESK'})).toHaveAttribute('href','#/sign-in');
   const layout=await page.locator('.nfq-portal-intro h1').evaluate(el=>{
    const css=getComputedStyle(el),r=el.getBoundingClientRect();
-   return {font:css.fontFamily,size:parseFloat(css.fontSize),lines:r.height/parseFloat(css.lineHeight)};
+   return {size:parseFloat(css.fontSize),lines:r.height/parseFloat(css.lineHeight)};
   });
   expect(layout.size).toBeLessThanOrEqual(62);
   if(width>=1024)expect(layout.lines).toBeLessThanOrEqual(2.5);
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
 });
-test('inline research sign-in is an integrated panel, not a tinted card',async({page})=>{
- for(const width of [390,768,1366]){
+test('landing sign-in opens the dedicated page with neumDESK first and email second',async({page})=>{
+ for(const width of [390,1366]){
   await page.setViewportSize({width,height:900});
   await page.goto('/#/');
-  await page.getByRole('button',{name:'Sign in',exact:true}).click();
-  const card=page.locator('#nfq-portal-account');
+  await page.getByTestId('entry-sign-in').click();
+  await expect(page).toHaveURL(/#\/sign-in$/);
+  const card=page.locator('.nfq-login-card');
   await expect(card.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
-  await expect(card.getByRole('status')).toContainText('Account sign-in is not configured');
-  await expect(card.getByRole('link',{name:'Reset password'})).toHaveAttribute('href','#/recover');
-  const computed=await card.evaluate(el=>{
-   const s=getComputedStyle(el),r=el.getBoundingClientRect();
-   return {bg:s.backgroundColor,shadow:s.boxShadow,top:parseFloat(s.borderTopWidth),
-    left:parseFloat(s.borderLeftWidth),width:r.width};
-  });
-  expect(computed.bg).toBe('rgba(0, 0, 0, 0)');
-  expect(computed.shadow).toBe('none');
-  expect(computed.width).toBeLessThanOrEqual(392);
-  expect(computed.left).toBe(0);
-  expect(computed.top).toBe(0);
+  const desk=card.getByTestId('signin-desk');
+  await expect(desk).toBeVisible();
+  await expect(desk).toContainText('Continue with neumDESK');
+  await expect(card.locator('.nfq-s3-desk p')).toContainText('neumDESK email matches a neumuacFQ research account');
+  await expect(card.locator('.nfq-s3-or')).toHaveText('or with your email');
+  // neumDESK is offered before the email form, in reading order as well as visually.
+  const order=await card.evaluate(el=>{const d=el.querySelector('[data-testid="signin-desk"]')!,f=el.querySelector('.nfq-account-form')!;
+   return !!(d.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)&&d.getBoundingClientRect().top<f.getBoundingClientRect().top;});
+  expect(order).toBe(true);
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
-  await page.getByRole('button',{name:/Return to research tools/}).click();
-  await expect(page.getByRole('navigation',{name:'Research tools'})).toBeVisible();
  }
 });
 test('dedicated sign-in shares the clean research entrance without artificial illustration',async({page})=>{
@@ -55,8 +53,7 @@ test('dedicated sign-in shares the clean research entrance without artificial il
   await expect(page.locator('.nfq-signin-masthead img')).toHaveCount(1);
   const logo=await page.locator('.nfq-signin-masthead img').boundingBox();
   expect(logo).not.toBeNull();
-  // Landing v2: the shared horizontal lockup (646×160) at its natural ratio,
-  // tall enough to read the wordmark on phones.
+  // The shared horizontal lockup (646×160) at its natural ratio, tall enough to read on phones.
   expect(logo!.height).toBeGreaterThanOrEqual(width<=420?28:32);
   expect(Math.abs(logo!.width/logo!.height-646/160)).toBeLessThan(0.08);
   await expect(page.getByRole('link',{name:'Reset password'})).toHaveAttribute('href','#/recover');
@@ -67,16 +64,24 @@ test('dedicated sign-in shares the clean research entrance without artificial il
   });
   expect(presentation.bg).toBe('rgba(0, 0, 0, 0)');
   expect(presentation.shadow).toBe('none');
-  expect(presentation.width).toBeLessThanOrEqual(392);
+  if(width>=1024)expect(presentation.width).toBeLessThanOrEqual(360);
   const visual=await stage.evaluate(el=>getComputedStyle(el).backgroundImage);
   expect(visual).toBe('none');
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
 });
-test('auth form optics stay compact when the real service is absent in CI',async({page})=>{
- await page.goto('/#/');
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- const host=page.locator('#nfq-portal-account');
+test('the account column says only what an account actually adds',async({page})=>{
+ await page.setViewportSize({width:1366,height:900});
+ await page.goto('/#/sign-in');
+ const ctx=page.locator('.nfq-signin-context');
+ await expect(ctx.getByRole('heading',{name:'What an account adds'})).toBeVisible();
+ await expect(ctx.locator('.nfq-s3-adds li strong')).toHaveText(['Follow variants','Issue verifiable PDFs','Propose corrections']);
+ await expect(ctx.getByRole('link',{name:/Explore public research/})).toHaveAttribute('href','#/workspace');
+});
+test('auth form optics stay consistent when the real service is absent in CI',async({page})=>{
+ await page.setViewportSize({width:1366,height:900});
+ await page.goto('/#/sign-in');
+ const host=page.locator('.nfq-login-card');
  await expect(host.getByRole('status')).toContainText('Account sign-in is not configured');
  // Test-only static controls exercise the authored CSS; these are not
  // connected to an auth service and cannot submit credentials.
@@ -85,19 +90,20 @@ test('auth form optics stay compact when the real service is absent in CI',async
   form.className='nfq-account-fields';
   form.setAttribute('aria-hidden','true');
   const input=document.createElement('input');input.type='email';
-  const submit=document.createElement('button');submit.type='button';submit.textContent='Sign in';
+  const submit=document.createElement('button');submit.textContent='Sign in';
   submit.setAttribute('type','submit');submit.disabled=true;
   form.append(input,submit);el.append(form);
   const i=getComputedStyle(input),b=getComputedStyle(submit);
-  const result={inputHeight:input.getBoundingClientRect().height,
-   inputBackground:i.backgroundColor,buttonWidth:submit.getBoundingClientRect().width,
-   buttonHeight:submit.getBoundingClientRect().height,
-   buttonBackground:b.backgroundColor};
+  const desk=el.querySelector('[data-testid="signin-desk"]')!.getBoundingClientRect();
+  const result={inputHeight:input.getBoundingClientRect().height,inputBackground:i.backgroundColor,
+   buttonWidth:submit.getBoundingClientRect().width,deskWidth:desk.width,
+   buttonHeight:submit.getBoundingClientRect().height,buttonBackground:b.backgroundColor};
   form.remove();return result;
  });
- expect(layout.inputHeight).toBeLessThanOrEqual(44);
+ expect(layout.inputHeight).toBeLessThanOrEqual(48);
  expect(layout.inputBackground).toBe('rgb(255, 255, 255)');
- expect(layout.buttonWidth).toBeLessThan(210);
- expect(layout.buttonHeight).toBeLessThanOrEqual(44);
+ // Both ways in are the same full width.
+ expect(Math.abs(layout.buttonWidth-layout.deskWidth)).toBeLessThanOrEqual(1);
+ expect(layout.buttonHeight).toBeLessThanOrEqual(52);
  expect(layout.buttonBackground).not.toBe('rgba(0, 0, 0, 0)');
 });

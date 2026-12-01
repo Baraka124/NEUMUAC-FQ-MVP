@@ -21,15 +21,8 @@ test('public landing and both sign-in states use one navy/cool-white entry palet
  expect(publicTokens.background).toBe('rgb(255, 255, 255)');
  expect(publicTokens.ink).toBe('#152b40');
  expect(publicTokens.action).toBe('#193b53');
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- expect(await tokens()).toEqual(publicTokens);
- await expect(page.locator('#nfq-portal-account .nfq-access-panel')).toHaveCount(1);
- const inline=await page.locator('#nfq-portal-account').evaluate(el=>({
-  bg:getComputedStyle(el).backgroundColor,
-  borderLeft:getComputedStyle(el).borderLeftWidth
- }));
- expect(inline.bg).toBe('rgba(0, 0, 0, 0)');
- expect(parseFloat(inline.borderLeft)).toBe(0);
+ // Landing v3: Sign in is a link to the dedicated page (no inline panel).
+ await expect(page.locator('#nfq-portal-account')).toHaveCount(0);
  await page.goto('/#/sign-in');
  expect(await tokens()).toEqual(publicTokens);
  await expect(page.locator('.nfq-login-card .nfq-access-panel')).toHaveCount(1);
@@ -43,23 +36,15 @@ test('public landing and both sign-in states use one navy/cool-white entry palet
  expect(dedicated.shadow).toBe('none');
 });
 test('one shared account panel preserves labels, help, recovery and public access',async({page})=>{
- await page.goto('/#/');
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- const inline=page.locator('#nfq-portal-account .nfq-access-panel');
- await expect(inline.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
- await expect(inline.getByText('Authorized accounts only')).toBeVisible();
- await expect(inline.getByRole('link',{name:'Reset password'})).toHaveAttribute('href','#/recover');
- await inline.locator('.nfq-context-help summary').click();
- await expect(inline.getByRole('note',{name:'Research account access'})).toBeVisible();
- await page.keyboard.press('Escape');
- await inline.getByRole('button',{name:'Return to research tools'}).click();
- await expect(page.getByRole('navigation',{name:'Research tools'})).toBeVisible();
  await page.goto('/#/sign-in');
  const dedicated=page.locator('.nfq-login-card .nfq-access-panel');
  await expect(dedicated.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
  await expect(dedicated.getByText('Authorized accounts only')).toBeVisible();
  await expect(dedicated.getByRole('link',{name:'Reset password'})).toHaveAttribute('href','#/recover');
  await expect(dedicated.getByRole('link',{name:'Continue without signing in'})).toHaveAttribute('href','#/variants');
+ await dedicated.locator('.nfq-context-help summary').click();
+ await expect(dedicated.getByRole('note',{name:'Research account access'})).toBeVisible();
+ await page.keyboard.press('Escape');
 });
 test('real-entry layouts maintain readable hierarchy without horizontal clipping',async({page})=>{
  for(const width of [320,390,768,1024,1366]){
@@ -71,19 +56,19 @@ test('real-entry layouts maintain readable hierarchy without horizontal clipping
    await expect(logo).toHaveCount(1);
    await expect(logo).toBeVisible();
    const labels=await page.locator('.nfq-entry-surface').evaluate(el=>{
-    const title=el.querySelector<HTMLElement>('.nfq-portal-intro h1, .nfq-access-heading h1, .nfq-signin-context h2')!;
+    const title=el.querySelector<HTMLElement>('.nfq-portal-intro h1, .nfq-access-heading h1')!;
     const s=getComputedStyle(title);
     return {font:s.fontFamily,color:s.color};
    });
-   expect(labels.font).toMatch(/Iowan Old Style|Baskerville|Georgia/);
-   expect(labels.color).toBe('rgb(21, 43, 64)');
+   // v3: one sans display face. Landing headline on the navy hero; sign-in heading in ink on white.
+   expect(labels.font).toMatch(/IBM Plex Sans/);
+   expect(labels.color).toBe(route==='/#/'?'rgb(243, 247, 250)':'rgb(21, 43, 64)');
   }
  }
 });
 test('shared auth form controls are not tinted, oversized or falsely interactive',async({page})=>{
- await page.goto('/#/');
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- const panel=page.locator('#nfq-portal-account .nfq-access-panel');
+ await page.goto('/#/sign-in');
+ const panel=page.locator('.nfq-login-card .nfq-access-panel');
  await expect(panel.getByRole('status')).toContainText('Account sign-in is not configured');
  // CI has no auth provider. A temporary inert DOM fixture checks the real
  // CSS without submitting credentials or creating a simulated logged-in user.
@@ -103,10 +88,11 @@ test('shared auth form controls are not tinted, oversized or falsely interactive
  });
  expect(optics.inputBackground).toBe('rgb(255, 255, 255)');
  expect(optics.inputColor).toBe('rgb(21, 43, 64)');
- expect(optics.inputHeight).toBeLessThanOrEqual(44);
+ expect(optics.inputHeight).toBeLessThanOrEqual(48);
  expect(optics.buttonBackground).toBe('rgb(25, 59, 83)');
- expect(optics.buttonWidth).toBeLessThan(185);
- expect(optics.buttonHeight).toBeLessThanOrEqual(44);
+ // v3: the email submit spans the form, like the neumDESK button above it.
+ expect(optics.buttonWidth).toBeGreaterThan(250);
+ expect(optics.buttonHeight).toBeLessThanOrEqual(48);
  expect(optics.labelColor).toBe('rgb(73, 93, 113)');
 });
 
@@ -142,12 +128,8 @@ test('capture desktop and phone editorial entrance compositions for optical revi
  for(const width of [390,1366]){
   await page.setViewportSize({width,height:900});
   await page.goto('/#/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await page.screenshot({path:info.outputPath(`entry-qa-${project}-${width}-public.png`),fullPage:true,animations:'disabled'});
-  await page.getByRole('button',{name:'Sign in',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
-  await addInertForm();
-  await page.screenshot({path:info.outputPath(`entry-qa-${project}-${width}-inline-form-visual-fixture.png`),fullPage:true,animations:'disabled'});
   await page.goto('/#/sign-in');
   await expect(page.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
   await addInertForm();
@@ -156,25 +138,20 @@ test('capture desktop and phone editorial entrance compositions for optical revi
 });
 
 
-test('optical reading alignment is consistent and mobile sign-in is not buried',async({page})=>{
+test('sign-in is centred on desktop and not buried on phones',async({page})=>{
  await page.setViewportSize({width:1366,height:900});
- await page.goto('/#/');
- // Landing v2: the reading column starts (kicker) at the same height as the
- // sign-in page's account heading; the tool directory now sits below the fold.
- const start=await page.locator('.nfq-portal-intro .nfq-portal-kicker').boundingBox();
- expect(start).not.toBeNull();
  await page.goto('/#/sign-in');
- const access=await page.locator('.nfq-access-heading').boundingBox();
- expect(access).not.toBeNull();
- expect(Math.abs(start!.y-access!.y)).toBeLessThanOrEqual(60);
+ const card=await page.locator('.nfq-login-card').boundingBox();
+ expect(card).not.toBeNull();
+ expect(Math.abs(card!.y+card!.height/2-450)).toBeLessThanOrEqual(80);
  await page.setViewportSize({width:390,height:900});
  await page.goto('/#/');
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- const account=await page.locator('#nfq-portal-account').boundingBox();
- expect(account).not.toBeNull();
- expect(account!.y).toBeLessThan(270);
- await expect(page.getByRole('link',{name:/Explore public research/})).toBeVisible();
+ await page.getByTestId('entry-sign-in').click();
+ const desk=await page.getByTestId('signin-desk').boundingBox();
+ expect(desk).not.toBeNull();
+ expect(desk!.y).toBeLessThan(300);
  await expect(page.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
+ await expect(page.getByRole('link',{name:/Explore public research/})).toBeAttached();
 });
 
 
@@ -188,6 +165,8 @@ test('logo has generous optical space and no decorative rules dominate the entry
     const brand=mast.querySelector<HTMLElement>('.nfq-portal-brand,.nfq-entry-logo')!;
     const img=brand.querySelector<HTMLImageElement>('img')!;
     const main=root.querySelector<HTMLElement>('.nfq-portal-content,.nfq-signin-main')!;
+    // The logo aligns with the column it heads: the hero content, or the sign-in context column.
+    const column=root.querySelector<HTMLElement>('.nfq-portal-content,.nfq-signin-context')!;
     const footer=root.querySelector<HTMLElement>('.nfq-portal-footer,.nfq-signin-footer')!;
     const notice=root.querySelector<HTMLElement>('.nfq-portal-research-notice');
     const b=mast.getBoundingClientRect(),l=brand.getBoundingClientRect(),image=img.getBoundingClientRect(),
@@ -199,7 +178,7 @@ test('logo has generous optical space and no decorative rules dominate the entry
       noticeTop:n?parseFloat(n.borderTopWidth):0,
       brandTop:l.top-b.top,brandBottom:b.bottom-l.bottom,
       logoWidth:image.width,logoLeft:l.left,
-      contentLeft:m.left+parseFloat(getComputedStyle(main).paddingLeft),
+      contentLeft:column.getBoundingClientRect().left+parseFloat(getComputedStyle(column).paddingLeft),
       canvas:getComputedStyle(root).backgroundColor,
       mainBackground:getComputedStyle(main).backgroundColor};
    });
