@@ -3,7 +3,7 @@ import {track} from '../services/usage';
 // On-demand verification: confirms the variant in ClinVar and retrieves studies that name it
 // in their PubMed title or abstract, live from NCBI. Nothing is stored.
 import {computed,onBeforeUnmount,ref,watch} from 'vue';
-import {checkVariantSources,pubmedSearchUrl,SourceCheckError,type SourceCheckInput,type SourceCheckResult,type StudySet} from '../services/liveSourceCheck';
+import {checkVariantSources,pubmedSearchUrl,RECENT_YEARS,SourceCheckError,type SourceCheckInput,type SourceCheckResult,type StudySet} from '../services/liveSourceCheck';
 import {GRADE_LABEL,DESIGN_LABEL} from '../domain/evidenceGrade';
 import {stars,shortDate} from '../domain/sourceVerdict';
 import {phaseLabel,searchTrials,STATUS_LABEL,TrialSearchError,type TrialSearch} from '../services/liveTrials';
@@ -40,6 +40,8 @@ const sets=computed(()=>result.value?[
  {key:'clinical',title:'Clinical studies',note:'Trials, cohorts, case reports and reviews of people with this variant',set:result.value.clinical},
  {key:'functional',title:'Functional & modulator studies',note:'Patient-derived organoids, nasal/bronchial cells, FRT and other CFTR function models',set:result.value.functional}
 ] as {key:string;title:string;note:string;set:StudySet}[]:[]);
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function sinceLabel(d:string){const [y,m]=d.split('/');return MONTHS[Number(m)-1]+' '+y;}
 </script>
 
 <template>
@@ -87,10 +89,14 @@ const sets=computed(()=>result.value?[
 
     <section v-for="s in sets" :key="s.key" class="nfq-sc-studies" :data-testid="'sc-'+s.key">
      <div class="nfq-sc-studies-head">
-      <h4>{{s.title}} <span>{{s.set.total}} naming {{variantName}}</span></h4>
-      <a v-if="s.set.total" :href="pubmedSearchUrl(s.set.query)" target="_blank" rel="noopener noreferrer">See all in PubMed</a>
+      <h4>{{s.title}} <span>{{s.set.total}} naming {{variantName}}{{s.set.since?' since '+sinceLabel(s.set.since):''}}</span></h4>
+      <span class="nfq-sc-links">
+       <a v-if="s.set.total" :href="pubmedSearchUrl(s.set.query)" target="_blank" rel="noopener noreferrer">See all in PubMed</a>
+       <a v-if="s.set.since" :href="pubmedSearchUrl(s.set.allQuery)" target="_blank" rel="noopener noreferrer">All years</a>
+      </span>
      </div>
-     <p class="nfq-sc-muted">{{s.note}}. Only papers that name the variant in their title or abstract.</p>
+     <p class="nfq-sc-muted">{{s.note}}. Only papers that name the variant in their title or abstract, newest first<template v-if="s.set.since">, from the last {{RECENT_YEARS}} years</template>.</p>
+     <p v-if="!s.set.since&&s.set.items.length" class="nfq-sc-muted" data-testid="sc-older">No papers from the last {{RECENT_YEARS}} years; these are the newest older ones.</p>
      <p v-if="!s.set.items.length" class="nfq-sc-muted">None found.</p>
      <ol v-else>
       <li v-for="st in s.set.items" :key="st.pmid">
@@ -172,4 +178,5 @@ const sets=computed(()=>result.value?[
 .nfq-sc-grade[data-grade="moderate"]{color:var(--nfq-accent-text)}
 .nfq-sc-foot{margin:12px 0 0;font-size:11.5px;color:var(--nfq-ink-3)}
 @media (max-width:700px){.nfq-sc-checks{grid-template-columns:1fr}.nfq-sc-panel{padding:14px}}
+.nfq-sc-links{display:inline-flex;gap:14px;flex-wrap:wrap}
 </style>

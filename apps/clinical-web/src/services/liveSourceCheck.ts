@@ -25,7 +25,16 @@ export interface VerifiedStudy{
  readonly pmid:string;readonly title:string;readonly journal:string|null;readonly year:number|null;
  readonly publicationTypes:readonly string[];readonly grade:EvidenceClassification;readonly url:string;
 }
-export interface StudySet{readonly total:number;readonly items:readonly VerifiedStudy[];readonly query:string}
+/** `since` is the start of the recent window (YYYY/MM/DD); null means no recent paper exists and the
+ *  set falls back to the newest older ones. `allQuery` searches every year, for the PubMed link. */
+export interface StudySet{readonly total:number;readonly items:readonly VerifiedStudy[];readonly query:string;readonly since:string|null;readonly allQuery:string}
+/** Clinical knowledge moves on and new studies build on earlier ones, so the live check reads the last 5 years. */
+export const RECENT_YEARS=5;
+export function recentSince(now:Date,years=RECENT_YEARS):string{
+ const d=new Date(Date.UTC(now.getUTCFullYear()-years,now.getUTCMonth(),now.getUTCDate()));
+ return d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+String(d.getUTCDate()).padStart(2,'0');
+}
+export const withinWindow=(term:string,since:string)=>term+' AND ("'+since+'"[dp] : "3000"[dp])';
 export interface SourceCheckResult{
  readonly retrievedAt:string;readonly names:readonly string[];
  readonly clinvar:ClinVarIdentity|null;readonly clinical:StudySet;readonly functional:StudySet;
@@ -110,16 +119,16 @@ export function decodeStudies(payload:unknown,ids:readonly string[]):VerifiedStu
 const GRADE_RANK:Record<string,number>={high:0,moderate:1,low:2,very_low:3,ungraded:4,not_graded:5};
 const DESIGN_RANK:Record<string,number>={randomized_trial:0,systematic_review:1,clinical_trial:2,observational:3,case_report:4};
 const PATIENT_MODEL=/organoid|nasal|bronchial|airway epithel|theratyp|rectal|intestinal|patient-derived|primary/i;
-/** Clinical: strongest design first, then newest. */
+/** Clinical: newest first; within the same year, the strongest design first. */
 export function rankClinical(items:readonly VerifiedStudy[]):VerifiedStudy[]{
- return [...items].sort((a,b)=>(GRADE_RANK[a.grade.grade]-GRADE_RANK[b.grade.grade])||((DESIGN_RANK[a.grade.design]??9)-(DESIGN_RANK[b.grade.design]??9))||((b.year??0)-(a.year??0)));
+ return [...items].sort((a,b)=>((b.year??0)-(a.year??0))||(GRADE_RANK[a.grade.grade]-GRADE_RANK[b.grade.grade])||((DESIGN_RANK[a.grade.design]??9)-(DESIGN_RANK[b.grade.design]??9)));
 }
-/** Functional: patient-derived models first (closest to the individual), then newest. */
+/** Functional: newest first; within the same year, patient-derived models (closest to the individual) first. */
 export function rankFunctional(items:readonly VerifiedStudy[]):VerifiedStudy[]{
- return [...items].sort((a,b)=>(Number(!PATIENT_MODEL.test(a.title))-Number(!PATIENT_MODEL.test(b.title)))||((b.year??0)-(a.year??0)));
+ return [...items].sort((a,b)=>((b.year??0)-(a.year??0))||(Number(!PATIENT_MODEL.test(a.title))-Number(!PATIENT_MODEL.test(b.title))));
 }
 const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-export async function checkVariantSources(input:SourceCheckInput,opts:{transport?:typeof fetch;signal?:AbortSignal;spacingMs?:number;perSet?:number;pool?:number}={}):Promise<SourceCheckResult>{
+export async function checkVariantSources(input:SourceCheckInput,opts:{transport?:typeof fetch;signal?:AbortSignal;spacingMs?:number;perSet?:number;pool?:number;now?:Date}={}):Promise<SourceCheckResult>{
  const transport=opts.transport??fetch,spacing=opts.spacingMs??380,perSet=opts.perSet??8,pool=opts.pool??20;
  const names=reportNames(input);
  if(!names.length)throw new SourceCheckError('This record has no searchable variant name.');
@@ -141,15 +150,25 @@ export async function checkVariantSources(input:SourceCheckInput,opts:{transport
  }
  const clinvar=clinvarIds.length?decodeClinVarSummary(await get('esummary.fcgi',{db:'clinvar',id:clinvarIds.join(',')}),cdna):null;
  const q=studyQueries(names);
+ const since=recentSince(opts.now??new Date());
  async function search(term:string){
   await wait(spacing);
-  const s=await get('esearch.fcgi',{db:'pubmed',term,retmax:String(pool),sort:'relevance'});
+  // Newest first. Inside the window every paper is current, so date order is the useful order.
+  const s=await get('esearch.fcgi',{db:'pubmed',term,retmax:String(pool),sort:'pub_date'});
   const r=isObj(s)&&isObj(s.esearchresult)?s.esearchresult:{};
   const ids=Array.isArray(r.idlist)?r.idlist.filter((x):x is string=>typeof x==='string'&&/^\d{1,12}$/.test(x)):[];
   return {ids,total:Number(r.count)||0,missing:phrasesNotFound(r)};
  }
- const c=await search(q.clinical);
- const f=await search(q.functional);
+ // Recent window first; a rare variant with nothing in the window falls back to its newest older papers
+ // (one extra search, only when needed), so the panel never goes blank for a variant that has literature.
+ async function windowed(term:string){
+  const recent=await search(withinWindow(term,since));
+  if(recent.total>0)return {...recent,since:since as string|null};
+  const all=await search(term);
+  return {...all,since:null as string|null,missing:[...recent.missing,...all.missing]};
+ }
+ const c=await windowed(q.clinical);
+ const f=await windowed(q.functional);
  // PubMed ignores quoted names missing from its phrase index (so the counts already exclude
  // them) but shows a warning when the same query is opened; the link carries only the names it matched.
  const missing=new Set([...c.missing,...f.missing].map(x=>x.toLowerCase()));
@@ -159,8 +178,9 @@ export async function checkVariantSources(input:SourceCheckInput,opts:{transport
  let studies:VerifiedStudy[]=[];
  if(all.length){await wait(spacing);studies=decodeStudies(await get('esummary.fcgi',{db:'pubmed',id:all.join(',')}),all);}
  const pick=(ids:string[])=>ids.map(id=>studies.find(s=>s.pmid===id)).filter((s):s is VerifiedStudy=>!!s);
+ const shown=(term:string,w:string|null)=>w?withinWindow(term,w):term;
  return Object.freeze({retrievedAt:new Date().toISOString(),names:Object.freeze(names),clinvar,
-  clinical:Object.freeze({total:c.total,items:Object.freeze(rankClinical(pick(c.ids)).slice(0,perSet)),query:link.clinical}),
-  functional:Object.freeze({total:f.total,items:Object.freeze(rankFunctional(pick(f.ids.filter(id=>!c.ids.includes(id)))).slice(0,perSet)),query:link.functional})});
+  clinical:Object.freeze({total:c.total,items:Object.freeze(rankClinical(pick(c.ids)).slice(0,perSet)),query:shown(link.clinical,c.since),since:c.since,allQuery:link.clinical}),
+  functional:Object.freeze({total:f.total,items:Object.freeze(rankFunctional(pick(f.ids.filter(id=>!c.ids.includes(id)))).slice(0,perSet)),query:shown(link.functional,f.since),since:f.since,allQuery:link.functional})});
 }
 export const pubmedSearchUrl=(query:string)=>'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(query);
