@@ -39,3 +39,21 @@
 .nfq-entry-surface.nfq-s3 .nfq-desk-progress.is-stopped span{width:100%;animation:none;background:var(--nfq-warning)}
 @keyframes nfq-desk-slide{0%{transform:translateX(-100%)}100%{transform:translateX(270%)}}
 @media (prefers-reduced-motion:reduce){.nfq-entry-surface.nfq-s3 .nfq-desk-progress span{animation:none;width:100%;opacity:.55}}
+/* Signature lockup in the sidebar (replaces the icon + typed name). Expanded: the lockup fills the
+   rail beside the collapse control, with the Beta badge under it.
+   Collapsed: the emblem only. Both rails are navy in either theme, so the light lockup is used. */
+@media (min-width:761px){
+ .app-frame:not(.sidebar-collapsed) .sidebar .nfq-sidebar-brand-row{align-items:flex-end;gap:8px}
+ .app-frame:not(.sidebar-collapsed) .sidebar .nfq-sidebar-brand-row>.wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:9px!important;min-height:0!important}
+ .app-frame .sidebar .wordmark-icon{border:0!important;background:transparent!important;border-radius:0!important}
+ .app-frame .sidebar .wordmark-icon.is-lockup{position:static;flex:none;width:100%!important;height:auto!important;min-width:0;overflow:visible}
+ .app-frame .sidebar .wordmark-icon.is-lockup img{position:static;inset:auto;transform:none;display:block;width:100%;max-width:100%;height:auto;max-height:none}
+ .app-frame .sidebar .wordmark>.nfq-beta{margin:0}
+ .app-frame.sidebar-collapsed .sidebar .wordmark-icon{flex:0 0 44px;width:44px!important;height:36px!important;overflow:visible}
+ .app-frame.sidebar-collapsed .sidebar .wordmark-icon img{position:static;inset:auto;transform:none;width:44px;height:auto;max-height:36px}
+}
+/* Phone header: the dark-ink lockup on Daylight, the light lockup on Midnight. */
+.app-frame .nfq-phone-lockup{display:block;height:20px;width:auto;max-width:100%;min-width:0;object-fit:contain;object-position:left center}
+.app-frame .nfq-phone-lockup.nfq-on-dark{display:none}
+.app-frame[data-nfq-theme="midnight"] .nfq-phone-lockup.nfq-on-light{display:none}
+.app-frame[data-nfq-theme="midnight"] .nfq-phone-lockup.nfq-on-dark{display:block}

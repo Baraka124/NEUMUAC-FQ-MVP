@@ -11,6 +11,8 @@ import {saveBlob} from './save';
 import interRegularUrl from '../assets/fonts/Inter-Regular.ttf?url';
 import interSemiBoldUrl from '../assets/fonts/Inter-SemiBold.ttf?url';
 import interItalicUrl from '../assets/fonts/Inter-Italic.ttf?url';
+import lockupUrl from '../assets/brand/neumuacfq-lockup.png';
+const LOCKUP_W=150,LOCKUP_RATIO=156/1234;
 import {DEFAULT_FOOTNOTE,plain,safeFilename,type Block,type ExportDocument,type Inline,type MetaItem,type Span} from './model';
 
 export interface PdfAssets{readonly regular:Uint8Array;readonly semibold:Uint8Array;readonly italic:Uint8Array;readonly logo?:Uint8Array|null}
@@ -44,9 +46,9 @@ class Layout{
 
  letterhead(){
   const top=this.H-M.top+14;let x=M.x;
-  if(this.logo){this.page.drawImage(this.logo,{x,y:top-16,width:20,height:20});x+=27;}
-  this.text('neumuacFQ',x,top-5,this.f.semibold,11.5,C.ink);
-  this.text('CFTR variant research',x,top-16,this.f.regular,7.5,C.ink3);
+  // The signature lockup (1234×156) is the letterhead; the plain name is only a fallback if the image fails.
+  if(this.logo)this.page.drawImage(this.logo,{x,y:top-19,width:LOCKUP_W,height:LOCKUP_W*LOCKUP_RATIO});
+  else this.text('neumuacFQ',x,top-5,this.f.semibold,11.5,C.ink);
   const right=this.doc.kind.toUpperCase();
   this.text(right,this.W-M.x-this.width(right,this.f.semibold,7.5),top-5,this.f.semibold,7.5,C.brand);
   const when='Generated '+fmtDate(this.doc.generatedAt);
@@ -56,8 +58,10 @@ class Layout{
  }
  runningHeader(){
   const top=this.H-M.top+14;
-  const left='neumuacFQ · '+this.doc.title;
-  this.text(truncate(left,this,this.f.semibold,8,this.contentW*0.7),M.x,top-6,this.f.semibold,8,C.ink2);
+  let x=M.x;
+  if(this.logo){const w=74;this.page.drawImage(this.logo,{x,y:top-8,width:w,height:w*LOCKUP_RATIO});x+=w+10;}
+  const left=(this.logo?'':'neumuacFQ · ')+this.doc.title;
+  this.text(truncate(left,this,this.f.semibold,8,this.contentW*0.7-(x-M.x)),x,top-6,this.f.semibold,8,C.ink2);
   const r=this.doc.kind;this.text(r,this.W-M.x-this.width(r,this.f.regular,8),top-6,this.f.regular,8,C.ink3);
   this.rule(top-13,C.lineStrong,0.6);
   this.y=top-34;
@@ -283,18 +287,17 @@ export async function renderPdf(doc:ExportDocument,assets:PdfAssets):Promise<Uin
 let assetCache:Promise<PdfAssets>|null=null;
 export function loadPdfAssets():Promise<PdfAssets>{
  return assetCache??=(async()=>{
-  const base=import.meta.env.BASE_URL;
   const get=async(u:string)=>{const r=await fetch(u,{cache:'force-cache'});if(!r.ok)throw new Error('Font unavailable');return new Uint8Array(await r.arrayBuffer());};
   const [regular,semibold,italic]=await Promise.all([interRegularUrl,interSemiBoldUrl,interItalicUrl].map(get));
-  return {regular:regular!,semibold:semibold!,italic:italic!,logo:await smallLogo(base+'brand/neumuacfq-icon.png')};
+  return {regular:regular!,semibold:semibold!,italic:italic!,logo:await lockupImage(lockupUrl)};
  })().catch(e=>{assetCache=null;throw e;});
 }
-/** The original brand image is never modified: it is downscaled in memory for embedding. */
-async function smallLogo(src:string):Promise<Uint8Array|null>{
+/** The signature lockup is never modified: it is downscaled in memory (aspect kept) for embedding. */
+async function lockupImage(src:string):Promise<Uint8Array|null>{
  try{
   const img=new Image();img.decoding='async';img.src=src;await img.decode();
-  const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');if(!ctx)return null;
-  ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,96,96);
+  const c=document.createElement('canvas');c.width=900;c.height=Math.round(900*img.naturalHeight/img.naturalWidth);const ctx=c.getContext('2d');if(!ctx)return null;
+  ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,c.width,c.height);
   const blob=await new Promise<Blob|null>(res=>c.toBlob(res,'image/png'));
   return blob?new Uint8Array(await blob.arrayBuffer()):null;
  }catch{return null;}
