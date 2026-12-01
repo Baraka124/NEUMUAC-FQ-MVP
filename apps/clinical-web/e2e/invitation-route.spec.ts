@@ -14,7 +14,8 @@ test('non-invitation token-looking fragments never expose activation credentials
 
 test('password recovery is available without public registration',async({page})=>{
  await page.goto('/#/recover');
- await expect(page.getByRole('heading',{name:'Account password recovery'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Reset your password'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Password recovery'})).toBeVisible();
  await expect(page.getByLabel('Research email')).toBeVisible();
  await expect(page.getByRole('button',{name:'Send recovery email'})).toBeDisabled();
 });

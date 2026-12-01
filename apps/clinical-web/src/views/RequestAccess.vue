@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import lockup from '../assets/brand/neumuacfq-lockup.png';
 // Public access request for researchers outside the department. Grants nothing:
 // an administrator reviews it, and approval arrives as an emailed invitation.
 import {computed,nextTick,reactive,ref} from 'vue';
@@ -7,6 +6,7 @@ import {RouterLink,useRoute} from 'vue-router';
 import {locale} from '../i18n';
 import {AccessRequestError,configuredAccessRequestSubmit,PURPOSE_MAX,validateAccessRequest,type AccessRequestInput,type Capability} from '../services/accessRequests';
 import {track} from '../services/usage';
+import EntrySplit from '../components/EntrySplit.vue';
 
 const submit=configuredAccessRequestSubmit();
 const es=computed(()=>locale.value==='es');
@@ -20,7 +20,8 @@ const T=computed(()=>es.value?{
  done:'Solicitud recibida',doneText:'Si se aprueba, recibirás una invitación en el correo indicado. No necesitas hacer nada más.',
  back:'Volver al inicio',signin:'¿Ya tienes cuenta? Iniciar sesión',offline:'El servicio de solicitudes no está configurado.',
  caps:{read:'Consultar y exportar',contribute:'Proponer correcciones',review:'Revisión científica'} as Record<Capability,string>,
- capNote:'Los permisos los asigna un administrador; la solicitud no los concede.'
+ capNote:'Los permisos los asigna un administrador; la solicitud no los concede.',
+ steps:[{t:'Envías esta solicitud',d:'Nombre, institución y para qué necesitas la cuenta.'},{t:'Un administrador la revisa',d:'La solicitud no concede permisos por sí sola.'},{t:'Recibes una invitación',d:'Si se aprueba, llega a tu correo y eliges tu contraseña.'}]
 }:{
  eyebrow:'CFTR RESEARCH · ACCESS REQUEST',title:'Request access',
  lead:'For researchers outside the CHUAC Pulmonology Department. An administrator reviews every request; if approved, you will receive an invitation by email.',
@@ -31,7 +32,8 @@ const T=computed(()=>es.value?{
  done:'Request received',doneText:'If it is approved, an invitation will arrive at the address you gave. There is nothing else you need to do.',
  back:'Back to home',signin:'Already have an account? Sign in',offline:'The request service is not configured.',
  caps:{read:'Read and export',contribute:'Propose corrections',review:'Scientific review'} as Record<Capability,string>,
- capNote:'Permissions are assigned by an administrator; a request does not grant them.'
+ capNote:'Permissions are assigned by an administrator; a request does not grant them.',
+ steps:[{t:'You send this request',d:'Your name, institution and what you need the account for.'},{t:'An administrator reviews it',d:'A request grants no permissions by itself.'},{t:'You receive an invitation',d:'If approved, it arrives by email and you choose your password.'}]
 });
 const prefill=String(useRoute().query.email??'');
 const form=reactive({fullName:'',email:/^[^\s@]{1,64}@[^\s@]{1,190}$/.test(prefill)?prefill:'',institution:'',position:'',country:'',orcid:'',capability:'read' as Capability,purpose:'',website:''});
@@ -50,57 +52,51 @@ async function send(){
 </script>
 
 <template>
- <div class="nfq-entry-landing nfq-entry-signin nfq-signin-institutional nfq-entry-surface">
-  <header class="nfq-entry-header nfq-signin-masthead">
-   <RouterLink to="/" class="nfq-entry-logo" aria-label="neumuacFQ home"><img :src="lockup" alt="neumuacFQ" /></RouterLink>
-   <RouterLink to="/sign-in" class="nfq-signin-header-link">{{T.signin}}</RouterLink>
-  </header>
-  <main id="main" tabindex="-1" class="nfq-entry-main nfq-signin-main">
-   <section class="nfq-signin-stage nfq-ra-stage" aria-labelledby="nfq-ra-title">
-    <div class="nfq-signin-context nfq-ra-context">
-     <p class="nfq-signin-eyebrow">{{T.eyebrow}}</p>
-     <h2 id="nfq-ra-title">{{T.title}}</h2>
-     <p>{{T.lead}}</p>
-    </div>
-    <section class="nfq-login-card nfq-ra-card" data-testid="request-access">
-     <div v-if="state==='done'" class="nfq-ra-done" role="status" data-testid="request-access-done">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 12.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h3>{{T.done}}</h3><p>{{T.doneText}}</p>
-      <RouterLink to="/">{{T.back}}</RouterLink>
-     </div>
-     <form v-else novalidate @submit.prevent="send">
-      <div class="nfq-ra-grid">
-       <div class="nfq-ra-field"><label :class="{bad:errors.fullName}"><span>{{T.name}}</span><input v-model="form.fullName" autocomplete="name" maxlength="120" :aria-invalid="!!errors.fullName" :aria-describedby="errors.fullName?'nfq-ra-err-fullName':undefined" required/></label><small v-if="errors.fullName" :id="'nfq-ra-err-fullName'" class="nfq-ra-err">{{errors.fullName}}</small></div>
-       <div class="nfq-ra-field"><label :class="{bad:errors.email}"><span>{{T.email}}</span><input v-model="form.email" type="email" autocomplete="email" maxlength="254" :aria-invalid="!!errors.email" :aria-describedby="errors.email?'nfq-ra-err-email':undefined" required/></label><small v-if="errors.email" :id="'nfq-ra-err-email'" class="nfq-ra-err">{{errors.email}}</small></div>
-       <div class="nfq-ra-field"><label :class="{bad:errors.institution}"><span>{{T.institution}}</span><input v-model="form.institution" autocomplete="organization" maxlength="160" :aria-invalid="!!errors.institution" :aria-describedby="errors.institution?'nfq-ra-err-institution':undefined" required/></label><small v-if="errors.institution" :id="'nfq-ra-err-institution'" class="nfq-ra-err">{{errors.institution}}</small></div>
-       <div class="nfq-ra-field"><label><span>{{T.position}} <em>({{T.optional}})</em></span><input v-model="form.position" autocomplete="organization-title" maxlength="120"/></label></div>
-       <div class="nfq-ra-field"><label><span>{{T.country}} <em>({{T.optional}})</em></span><input v-model="form.country" autocomplete="country-name" maxlength="80"/></label></div>
-       <div class="nfq-ra-field"><label :class="{bad:errors.orcid}"><span>{{T.orcid}} <em>({{T.optional}})</em></span><input v-model="form.orcid" inputmode="numeric" placeholder="0000-0000-0000-0000" maxlength="19" :aria-invalid="!!errors.orcid" :aria-describedby="errors.orcid?'nfq-ra-err-orcid':undefined"/></label><small v-if="errors.orcid" :id="'nfq-ra-err-orcid'" class="nfq-ra-err">{{errors.orcid}}</small></div>
-      </div>
-      <fieldset class="nfq-ra-caps">
-       <legend>{{T.capability}}</legend>
-       <label v-for="c in (['read','contribute','review'] as Capability[])" :key="c" :class="{on:form.capability===c}"><input v-model="form.capability" type="radio" name="capability" :value="c"/>{{T.caps[c]}}</label>
-       <small>{{T.capNote}}</small>
-      </fieldset>
-      <label class="nfq-ra-purpose" :class="{bad:errors.purpose}"><span>{{T.purpose}}</span>
-       <textarea v-model="form.purpose" rows="4" :maxlength="PURPOSE_MAX" :aria-invalid="!!errors.purpose" aria-describedby="nfq-ra-purpose-help" :placeholder="T.purposeHint" required></textarea>
-      </label>
-      <small id="nfq-ra-purpose-help" class="nfq-ra-err" :class="{bad:errors.purpose}">{{errors.purpose??(form.purpose.trim().length+' / '+PURPOSE_MAX)}}</small>
-      <!-- Spam trap: hidden from people and assistive technology. -->
-      <div class="nfq-ra-trap" aria-hidden="true"><label>Website<input v-model="form.website" tabindex="-1" autocomplete="off"/></label></div>
-      <p class="nfq-ra-privacy">{{T.privacy}}</p>
-      <p v-if="message" role="alert" class="nfq-ra-alert">{{message}}</p>
-      <button type="submit" class="nfq-ra-send" :disabled="state==='sending'" data-testid="request-access-send">{{state==='sending'?T.sending:T.send}}</button>
-     </form>
-    </section>
-   </section>
-  </main>
-  <footer class="nfq-entry-footer nfq-signin-footer"><span>neumuacFQ · CFTR research</span><RouterLink to="/">{{T.back}}</RouterLink></footer>
- </div>
+ <EntrySplit wide labelledby="nfq-ra-title" :back-label="T.back">
+  <template #context>
+   <p class="nfq-signin-eyebrow">{{T.eyebrow}}</p>
+   <h2 id="nfq-ra-title">{{T.title}}</h2>
+   <p class="nfq-s3-lead">{{T.lead}}</p>
+   <ol class="nfq-s3-adds">
+    <li v-for="(x,i) in T.steps" :key="x.t"><span class="nfq-s3-n" aria-hidden="true">0{{i+1}}</span><div><strong>{{x.t}}</strong><p>{{x.d}}</p></div></li>
+   </ol>
+   <p class="nfq-s3-open"><RouterLink to="/sign-in">{{T.signin}} <span aria-hidden="true">→</span></RouterLink></p>
+  </template>
+ <section class="nfq-login-card nfq-ra-card" data-testid="request-access">
+  <div v-if="state==='done'" class="nfq-ra-done" role="status" data-testid="request-access-done">
+   <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 12.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <h3>{{T.done}}</h3><p>{{T.doneText}}</p>
+   <RouterLink to="/">{{T.back}}</RouterLink>
+  </div>
+  <form v-else novalidate @submit.prevent="send">
+   <div class="nfq-ra-grid">
+    <div class="nfq-ra-field"><label :class="{bad:errors.fullName}"><span>{{T.name}}</span><input v-model="form.fullName" autocomplete="name" maxlength="120" :aria-invalid="!!errors.fullName" :aria-describedby="errors.fullName?'nfq-ra-err-fullName':undefined" required/></label><small v-if="errors.fullName" :id="'nfq-ra-err-fullName'" class="nfq-ra-err">{{errors.fullName}}</small></div>
+    <div class="nfq-ra-field"><label :class="{bad:errors.email}"><span>{{T.email}}</span><input v-model="form.email" type="email" autocomplete="email" maxlength="254" :aria-invalid="!!errors.email" :aria-describedby="errors.email?'nfq-ra-err-email':undefined" required/></label><small v-if="errors.email" :id="'nfq-ra-err-email'" class="nfq-ra-err">{{errors.email}}</small></div>
+    <div class="nfq-ra-field"><label :class="{bad:errors.institution}"><span>{{T.institution}}</span><input v-model="form.institution" autocomplete="organization" maxlength="160" :aria-invalid="!!errors.institution" :aria-describedby="errors.institution?'nfq-ra-err-institution':undefined" required/></label><small v-if="errors.institution" :id="'nfq-ra-err-institution'" class="nfq-ra-err">{{errors.institution}}</small></div>
+    <div class="nfq-ra-field"><label><span>{{T.position}} <em>({{T.optional}})</em></span><input v-model="form.position" autocomplete="organization-title" maxlength="120"/></label></div>
+    <div class="nfq-ra-field"><label><span>{{T.country}} <em>({{T.optional}})</em></span><input v-model="form.country" autocomplete="country-name" maxlength="80"/></label></div>
+    <div class="nfq-ra-field"><label :class="{bad:errors.orcid}"><span>{{T.orcid}} <em>({{T.optional}})</em></span><input v-model="form.orcid" inputmode="numeric" placeholder="0000-0000-0000-0000" maxlength="19" :aria-invalid="!!errors.orcid" :aria-describedby="errors.orcid?'nfq-ra-err-orcid':undefined"/></label><small v-if="errors.orcid" :id="'nfq-ra-err-orcid'" class="nfq-ra-err">{{errors.orcid}}</small></div>
+   </div>
+   <fieldset class="nfq-ra-caps">
+    <legend>{{T.capability}}</legend>
+    <label v-for="c in (['read','contribute','review'] as Capability[])" :key="c" :class="{on:form.capability===c}"><input v-model="form.capability" type="radio" name="capability" :value="c"/>{{T.caps[c]}}</label>
+    <small>{{T.capNote}}</small>
+   </fieldset>
+   <label class="nfq-ra-purpose" :class="{bad:errors.purpose}"><span>{{T.purpose}}</span>
+    <textarea v-model="form.purpose" rows="4" :maxlength="PURPOSE_MAX" :aria-invalid="!!errors.purpose" aria-describedby="nfq-ra-purpose-help" :placeholder="T.purposeHint" required></textarea>
+   </label>
+   <small id="nfq-ra-purpose-help" class="nfq-ra-err" :class="{bad:errors.purpose}">{{errors.purpose??(form.purpose.trim().length+' / '+PURPOSE_MAX)}}</small>
+   <!-- Spam trap: hidden from people and assistive technology. -->
+   <div class="nfq-ra-trap" aria-hidden="true"><label>Website<input v-model="form.website" tabindex="-1" autocomplete="off"/></label></div>
+   <p class="nfq-ra-privacy">{{T.privacy}}</p>
+   <p v-if="message" role="alert" class="nfq-ra-alert">{{message}}</p>
+   <button type="submit" class="nfq-ra-send" :disabled="state==='sending'" data-testid="request-access-send">{{state==='sending'?T.sending:T.send}}</button>
+  </form>
+ </section>
+ </EntrySplit>
 </template>
 
 <style scoped>
-.nfq-signin-stage.nfq-ra-stage{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
 .nfq-login-card.nfq-ra-card{max-width:620px;width:100%}
 .nfq-ra-card form{width:100%;max-width:none}
 .nfq-ra-purpose,.nfq-ra-purpose textarea,.nfq-ra-send{width:100%;box-sizing:border-box}
