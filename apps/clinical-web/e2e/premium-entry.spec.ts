@@ -50,7 +50,7 @@ test('14H150 original brand painting stays entirely within the masthead on deskt
   expect(bounds.painted.left).toBeGreaterThanOrEqual(bounds.brand.left-1);
   expect(bounds.painted.right).toBeLessThanOrEqual(bounds.brand.right+1);
   expect(bounds.painted.right-bounds.painted.left).toBeGreaterThan(width<=420?72:width<=760?98:115);
-  const signIn=page.getByRole('button',{name:/Sign in/});
+  const signIn=page.getByTestId('entry-sign-in');
   await expect(signIn).toBeVisible();
   const logoMiddle=(bounds.painted.top+bounds.painted.bottom)/2;
   const buttonMiddle=await signIn.evaluate(el=>{const b=el.getBoundingClientRect();return (b.top+b.bottom)/2});
@@ -63,7 +63,7 @@ test('14H150 editorial landing keeps all five tools, calm CTA and functional sig
  for(const width of [320,390,760,1366]){
   await page.setViewportSize({width,height:900});
   await page.goto('/#/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   const rows=page.locator('.nfq-portal-index-link');
   await expect(rows).toHaveCount(5);
   await expect(page.getByRole('link',{name:/Variant records/})).toHaveAttribute('href','#/variants');
@@ -75,10 +75,9 @@ test('14H150 editorial landing keeps all five tools, calm CTA and functional sig
   const nav=page.locator('.nfq-portal-masthead');
   const headerHeight=await nav.evaluate(el=>el.getBoundingClientRect().height);
   expect(headerHeight).toBeLessThanOrEqual(116);
-  const signIn=page.getByRole('button',{name:/Sign in/});
-  await signIn.click();
+  await page.getByTestId('entry-sign-in').click();
   await expect(page.getByRole('heading',{name:'Research sign-in'})).toBeVisible();
-  await page.getByRole('button',{name:/Return to research tools/}).click();
+  await page.goBack();
   await expect(rows).toHaveCount(5);
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }

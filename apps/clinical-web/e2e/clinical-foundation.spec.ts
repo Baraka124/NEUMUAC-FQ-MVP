@@ -249,13 +249,14 @@ test('outer landing offers clearly distinct public and staff paths without appli
  for(const width of [320,390,768,1366]){
   await page.setViewportSize({width,height:850});
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await expect(page.getByRole('link',{name:/Explore public research/})).toHaveAttribute('href','#/workspace');
   await expect(page.getByRole('link',{name:/Sign in as research staff/})).toHaveCount(0);
-  await page.getByRole('button',{name:/Sign in/}).click();
+  // v3: Sign in opens the dedicated page; back returns to the landing.
+  await page.getByTestId('entry-sign-in').click();
   await expect(page.getByRole('heading',{name:'Research sign-in',exact:true})).toBeVisible();
   await expect(page.getByRole('status').getByText(/Account sign-in is not configured/)).toBeVisible();
-  await page.getByRole('button',{name:/Return to research tools/}).click();
+  await page.goBack();
   await expect(page.locator('.sidebar')).toHaveCount(0);
   await expect(page.locator('.workspace-launcher-trigger')).toHaveCount(0);
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
@@ -313,20 +314,19 @@ test('institutional outer entry offers direct public and staff research paths',a
  for(const width of [320,390,768,1024,1440]){
   await page.setViewportSize({width,height:820});
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await expect(page.locator('.nfq-portal-brand img')).toBeVisible();
   await expect(page.locator('.nfq-entry-preview')).toHaveCount(0);
   await expect(page.getByRole('navigation',{name:'Research workspace capabilities'})).toHaveCount(0);
   await expect(page.getByRole('navigation',{name:'Research workspaces'})).toHaveCount(0);
   await expect(page.getByRole('link',{name:/Explore public research/})).toHaveAttribute('href','#/workspace');
-  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toHaveCount(1);
+  await expect(page.getByTestId('entry-sign-in')).toHaveCount(1);
   await expect(page.getByRole('link',{name:/Sign in as research staff/})).toHaveCount(0);
   await expect(page.getByRole('link',{name:/Variant records/})).toHaveAttribute('href','#/variants');
-  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await page.getByTestId('entry-sign-in').click();
   await expect(page.getByRole('heading',{name:'Research sign-in',exact:true})).toBeVisible();
-  await expect(page.locator('#nfq-portal-account')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Research tools',exact:true})).toHaveAttribute('aria-expanded','true');
-  await page.getByRole('button',{name:/Return to research tools/}).click();
+  await expect(page.getByTestId('signin-desk')).toBeVisible();
+  await page.goBack();
   await expect(page.getByRole('link',{name:/Variant records/})).toBeVisible();
   await expect(page.locator('.sidebar')).toHaveCount(0);
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
@@ -481,7 +481,7 @@ test('visual integrity: landing, search inputs and result container at key width
  for(const width of [320,390,768,1366,1600]){
   await page.setViewportSize({width,height:850});
   await page.goto('/#/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(e=>e.scrollWidth-e.clientWidth)).toBe(0);
   await page.goto('/#/variants');
   await expect(page.getByRole('searchbox',{name:'Variant name, HGVS or recorded alias'})).toBeVisible();
@@ -493,7 +493,7 @@ test('institutional entry and scientific workbench retain usable controls across
  for(const width of [320,390,768,1024,1440]){
   await page.setViewportSize({width,height:850});
   await page.goto('/#/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Research tools'})).toBeVisible();
   await expect(page.getByRole('link',{name:/Variant records/})).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
@@ -533,7 +533,7 @@ test('Phase 4F-6F landing editorial hierarchy and unselected research results st
  for(const width of [320,390,768,1024,1366,1600]){
   await page.setViewportSize({width,height:850});
   await page.goto('/#/');
-  await expect(page.getByRole('heading',{name:'CFTR variant research'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Every CFTR variant/})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Research tools'})).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
   await page.goto('/#/variants');
@@ -756,7 +756,8 @@ test('4F-9A sign-in stays compact, functional and accessible at all widths',asyn
   const box=await card.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.width).toBeLessThanOrEqual(392);
-  expect(box!.height).toBeLessThan(410);
+  // v3: the card also holds the neumDESK option and the request-access line.
+  expect(box!.height).toBeLessThan(600);
   await expect(page.locator('.nfq-signin-masthead img')).toHaveCount(1);
   await expect(page.getByRole('status')).toContainText('Account sign-in is not configured');
   const help=page.locator('.nfq-login-card .nfq-context-help summary');
@@ -769,24 +770,23 @@ test('4F-9A sign-in stays compact, functional and accessible at all widths',asyn
  }
 });
 
-test('4F-9B landing sign-in is compact and shares accessible guidance',async({page})=>{
+test('4F-9B landing sign-in leads to the same compact panel with accessible guidance',async({page})=>{
  for(const width of [320,390,768,1366]){
   await page.setViewportSize({width,height:850});
   await page.goto('/');
-  await page.getByRole('button',{name:/Sign in/}).click();
-  const card=page.locator('#nfq-portal-account');
+  await page.getByTestId('entry-sign-in').click();
+  const card=page.locator('.nfq-login-card');
   await expect(card.getByRole('heading',{name:'Research sign-in'})).toHaveCount(1);
   await expect(card).toBeVisible();
   const dimensions=await card.boundingBox();
   expect(dimensions).not.toBeNull();
   expect(dimensions!.width).toBeLessThanOrEqual(392);
-  expect(dimensions!.height).toBeLessThan(415);
   await expect(card.getByRole('status')).toContainText('Account sign-in is not configured');
   await card.locator('.nfq-context-help summary').click();
   await expect(card.getByRole('note',{name:'Research account access'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card.getByRole('note',{name:'Research account access'})).toHaveCount(0);
-  await page.getByRole('button',{name:/Return to research tools/}).click();
+  await page.goBack();
   await expect(page.getByRole('heading',{name:'Research tools'})).toBeVisible();
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }

@@ -26,6 +26,7 @@ const emit=defineEmits<{(event:'close'):void}>();
    </ContextHelp>
   </div>
 
+  <slot name="before-form"/>
   <ResearchSignInForm :id-prefix="props.idPrefix"/>
 
   <nav class="nfq-access-links" aria-label="Research access options">
