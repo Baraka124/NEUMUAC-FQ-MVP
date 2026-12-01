@@ -192,3 +192,22 @@
 .nfq-entry-surface.nfq-s3 .nfq-login-card{max-width:350px}
 /* A global phone rule forces main{padding-top:8px!important}; the stage carries the spacing instead. */
 @media(max-width:900px){.nfq-entry-surface.nfq-s3 .nfq-signin-stage{padding-top:28px;margin-inline:auto}.nfq-entry-surface.nfq-s3 .nfq-login-card{max-width:none}}
+
+/* ── Account pages on the shared EntrySplit frame (request access, recovery, invitation) ── */
+.nfq-entry-surface.nfq-s3.nfq-s3-wide{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.nfq-entry-surface.nfq-s3.nfq-s3-wide .nfq-signin-stage{max-width:640px}
+.nfq-entry-surface.nfq-s3.nfq-s3-wide .nfq-login-card{max-width:640px}
+.nfq-entry-surface.nfq-s3 .nfq-signin-context>p.nfq-s3-lead{margin:-14px 0 26px;max-width:none;font-size:15px;line-height:1.6;color:var(--nfq-hero-muted)}
+.nfq-entry-surface.nfq-s3 .nfq-login-card>h1{margin:0 0 10px;font-family:'IBM Plex Sans',Inter,system-ui,sans-serif;font-weight:600;font-size:clamp(24px,2.2vw,30px);line-height:1.15;letter-spacing:-.025em;color:var(--entry-ink)}
+.nfq-entry-surface.nfq-s3 .nfq-s3-note{margin:0 0 8px;font-size:14px;line-height:1.6;color:var(--entry-secondary)}
+.nfq-entry-surface.nfq-s3 .nfq-s3-alert{margin:10px 0 0;font-size:13.5px;color:var(--nfq-warning)}
+.nfq-entry-surface.nfq-s3 .nfq-s3-form{display:grid;gap:8px;margin:20px 0 4px}
+.nfq-entry-surface.nfq-s3 .nfq-s3-form label{margin-top:6px;font-size:13px;font-weight:600;color:var(--entry-ink)}
+.nfq-entry-surface.nfq-s3 .nfq-s3-form input{box-sizing:border-box;width:100%;height:48px;padding:0 14px;border:1px solid var(--entry-rule-strong);border-radius:10px;background:var(--entry-paper);color:var(--entry-ink);font:inherit;font-size:15px}
+.nfq-entry-surface.nfq-s3 .nfq-s3-form input:focus-visible{outline:2px solid var(--entry-focus);outline-offset:1px}
+.nfq-entry-surface.nfq-s3 :is(.nfq-s3-form button,.nfq-invite-continue,.nfq-ra-send){display:flex;align-items:center;justify-content:center;width:100%;height:48px;min-height:48px;margin-top:10px;
+ border:0;border-radius:12px;background:var(--entry-action);color:var(--entry-paper);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.nfq-entry-surface.nfq-s3 :is(.nfq-s3-form button,.nfq-invite-continue,.nfq-ra-send):hover:not(:disabled){background:var(--entry-action-hover)}
+.nfq-entry-surface.nfq-s3 :is(.nfq-s3-form button,.nfq-ra-send):disabled{opacity:.55;cursor:not-allowed}
+.nfq-entry-surface.nfq-s3 .nfq-ra-card :is(input:not([type=radio]),textarea){border-radius:10px;min-height:46px}
+@media(max-width:900px){.nfq-entry-surface.nfq-s3.nfq-s3-wide .nfq-login-card{max-width:none}}
