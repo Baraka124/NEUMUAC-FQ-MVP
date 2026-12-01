@@ -1012,7 +1012,7 @@ test('14H140 reconciliation follows the original Midnight surface without filled
  await page.goto('/#/evidence?variant=35');
  const worklist=page.getByTestId('evidence-reconciliation-worklist');
  await expect(worklist).toBeVisible();
- await expect.poll(()=>worklist.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(15, 29, 48)');
+ await expect.poll(()=>worklist.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 39, 58)');
  await worklist.locator('summary').click();
  await expect(worklist).toContainText('DOI · not recorded in every entry');
  await expect.poll(()=>worklist.locator('.nfq-reconciliation-actions button').first()
@@ -1058,7 +1058,7 @@ test('14H143 original Midnight coverage groups and search preserve contrast and 
   await page.goto('/#/intelligence');
   const query=page.getByRole('searchbox',{name:'Find a recorded variant'});
   await expect(query).toBeVisible();
-  await expect(query).toHaveCSS('background-color','rgb(17, 31, 51)');
+  await expect(query).toHaveCSS('background-color','rgb(19, 43, 63)');
   const groups=page.getByRole('navigation',{name:'Documentation coverage groups'});
   await expect(groups.getByRole('button')).toHaveCount(5);
   const selected=groups.getByRole('button',{pressed:true});

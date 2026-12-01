@@ -324,12 +324,12 @@ test('14H149 batch and signed-in session controls are calm, usable and contained
   await page.goto('/#/variants');
   await page.getByTestId('nfq-batch-toggle').click();
   await expect(page.getByTestId('nfq-batch-panel')).toBeVisible();
-  expect(await page.getByTestId('nfq-batch-panel').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(15, 29, 48)');
+  expect(await page.getByTestId('nfq-batch-panel').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 39, 58)');
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
   await page.getByRole('button',{name:'Close batch variant lookup'}).click();
   await page.getByTestId('nfq-session-toggle').click();
   await expect(page.getByTestId('nfq-visit-session')).toBeVisible();
-  expect(await page.getByTestId('nfq-visit-session').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(15, 29, 48)');
+  expect(await page.getByTestId('nfq-visit-session').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 39, 58)');
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
 });

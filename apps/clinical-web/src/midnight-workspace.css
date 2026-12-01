@@ -35,10 +35,10 @@
 /* Midnight semantic tokens: preserve original electric blue/cyan and class colors. */
 .app-frame[data-nfq-theme="midnight"]{
  color-scheme:dark;
- --nfq-night-canvas:#05091a;
- --nfq-night-header:#0c1422;
- --nfq-night-paper:#0f1d30;
- --nfq-night-soft:#111f33;
+ --nfq-night-canvas:#091a29;
+ --nfq-night-header:#0c1f30;
+ --nfq-night-paper:#10273a;
+ --nfq-night-soft:#132b3f;
  --nfq-night-line:rgba(119,157,218,.25);
  --nfq-night-ink:#eef5ff;
  --nfq-night-muted:#abc0dc;

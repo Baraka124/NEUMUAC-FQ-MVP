@@ -61,8 +61,15 @@ describe('access requests',()=>{
  const ok:AccessRequestInput={email:'Ana@Uni.EDU',fullName:'Ana Ruiz',institution:'Universidad X',purpose:'Comparing CFTR class II variant responses in cohort data.',capability:'read',language:'es'};
  it('validates like the database does',()=>{
   expect(validateAccessRequest(ok)).toEqual({});
-  const bad=validateAccessRequest({...ok,email:'nope',purpose:'short',orcid:'1234'});
+  const bad=validateAccessRequest({...ok,email:'nope',purpose:'x'.repeat(1201),orcid:'1234'});
   expect(Object.keys(bad).sort()).toEqual(['email','orcid','purpose']);
+ });
+ it('treats the research purpose as optional: empty is sent as null',async()=>{
+  expect(validateAccessRequest({...ok,purpose:''})).toEqual({});
+  expect(validateAccessRequest({...ok,purpose:'short'})).toEqual({});
+  const {f,calls}=fakeFetch({nfq_access_request_submit:{received:true}});
+  await submitAccessRequest(cfg,{...ok,purpose:'   '},f);
+  expect(JSON.parse(String(calls[0]!.init.body)).p_purpose).toBeNull();
  });
  it('submits normalised fields anonymously and maps rate limits',async()=>{
   const {f,calls}=fakeFetch({nfq_access_request_submit:{received:true}});
@@ -77,6 +84,9 @@ describe('access requests',()=>{
   const row={id:4,email:'ana@uni.edu',fullName:'Ana Ruiz',institution:'Uni',purpose:'p'.repeat(30),capability:'contribute',status:'pending',createdAt:'2026-11-30T10:00:00Z',orcid:'bad',hasAccount:false};
   const list=decodeAccessRequests([row,{...row,capability:'admin'}]);
   expect(list).toHaveLength(1);expect(list[0]!.orcid).toBeNull();
+  // A request without a research purpose (optional since Dec 2026) is kept, with purpose null.
+  const noPurpose=decodeAccessRequests([{...row,purpose:null}]);
+  expect(noPurpose).toHaveLength(1);expect(noPurpose[0]!.purpose).toBeNull();
   const {f,calls}=fakeFetch({nfq_access_request_decide:{id:4}});
   await createAccessRequestAdminClient(cfg,{getAccessToken:async()=>'adm'},f).decide(4,'declined','Out of scope');
   expect(JSON.parse(String(calls[0]!.init.body))).toEqual({p_id:4,p_decision:'declined',p_note:'Out of scope'});

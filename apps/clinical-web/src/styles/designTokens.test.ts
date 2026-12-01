@@ -30,10 +30,10 @@ describe('design tokens', () => {
   })
 
   it('keeps the original institutional sidebar, canvas and brand values', () => {
-    expect(lightBlock).toContain('--nfq-side:#0c1422;')
+    expect(lightBlock).toContain('--nfq-side:#0c1f30;')
     expect(lightBlock).toContain('--nfq-canvas:#f4f5f7;')
     expect(lightBlock).toContain('--nfq-brand:#2979ff;')
-    expect(midnightBlock).toContain('--nfq-canvas:#05091a;')
+    expect(midnightBlock).toContain('--nfq-canvas:#091a29;')
   })
 
   it('does not grow the number of literal colours outside the token file', () => {

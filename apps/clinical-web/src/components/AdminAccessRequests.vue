@@ -66,7 +66,7 @@ const pendingInvite=(r:AccessRequest)=>r.status==='approved'&&!r.invitation&&!r.
      <span>{{[r.position,r.institution,r.country].filter(Boolean).join(' · ')}}</span>
      <span class="nfq-arq-meta">{{r.email}}<template v-if="r.orcid"> · <a :href="'https://orcid.org/'+r.orcid" target="_blank" rel="noopener noreferrer">ORCID {{r.orcid}}</a></template> · {{shortDate(r.createdAt.slice(0,10))}} · {{r.language==='es'?'Español':'English'}}</span>
     </div>
-    <p class="nfq-arq-purpose"><span>Asks for: {{CAPABILITY_LABEL[r.capability]}}</span>{{r.purpose}}</p>
+    <p class="nfq-arq-purpose"><span>Asks for: {{CAPABILITY_LABEL[r.capability]}}</span><template v-if="r.purpose">{{r.purpose}}</template><em v-else>No research purpose given.</em></p>
     <div class="nfq-arq-state">
      <span v-if="r.status!=='pending'" class="nfq-arq-badge" :data-status="r.status">{{r.status}}<template v-if="r.decidedAt"> {{shortDate(r.decidedAt.slice(0,10))}}</template></span>
      <span v-if="r.invitation" class="nfq-arq-badge">invitation {{r.invitation.status}}</span>

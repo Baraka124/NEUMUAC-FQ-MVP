@@ -21,7 +21,7 @@
  --ed-line-strong:#cad5e3;
  --ed-accent:#2b66bb;
  --ed-hover:#f2f5fa;
- --ed-side:#0c1422;
+ --ed-side:#0c1f30;
  --ed-side-text:#dbe5f2;
  --ed-side-muted:#96abc5;
  --ed-text:13px;
@@ -356,22 +356,22 @@
 /* Original Midnight: dark neutral stage, dark panels and quiet cobalt;
    not simply daylight CSS forced over the existing theme. */
 .app-frame[data-nfq-theme="midnight"]{
- --ed-paper:#0f1d30;
- --ed-canvas:#05091a;
+ --ed-paper:#10273a;
+ --ed-canvas:#091a29;
  --ed-ink:#eef5ff;
  --ed-secondary:#b1c3dc;
  --ed-muted:#95aac7;
  --ed-line:rgba(125,155,204,.22);
  --ed-line-strong:rgba(141,172,221,.34);
  --ed-accent:#96beff;
- --ed-hover:#182b45;
+ --ed-hover:#1a364d;
  color:var(--ed-ink);
 }
 .app-frame[data-nfq-theme="midnight"] .workspace-frame{
  background:var(--ed-canvas)!important;color:var(--ed-ink)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .institution-header{
- background:#0c1422!important;border-color:var(--ed-line)!important;
+ background:#0c1f30!important;border-color:var(--ed-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .page-footer{border-color:var(--ed-line)!important;
 }
@@ -385,7 +385,7 @@
  background:var(--ed-paper)!important;border-color:var(--ed-line)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .research-home .nfq-home-search-controls input{
- background:#111f33!important;color:#eef5ff!important;border-color:var(--ed-line-strong)!important;
+ background:#132b3f!important;color:#eef5ff!important;border-color:var(--ed-line-strong)!important;
 }
 .app-frame[data-nfq-theme="midnight"] .evidence-page .evidence-row{
  border-color:var(--ed-line)!important;

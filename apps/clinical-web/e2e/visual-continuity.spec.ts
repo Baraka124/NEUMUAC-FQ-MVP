@@ -46,18 +46,18 @@ test('14H139 Midnight preserves named research and account surfaces',async({page
  });
  await page.goto('/#/workspace');
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
- await expect.poll(()=>surfaceColor(page.locator('.nfq-home-discovery'))).toBe('rgb(15, 29, 48)');
+ await expect.poll(()=>surfaceColor(page.locator('.nfq-home-discovery'))).toBe('rgb(16, 39, 58)');
  await page.goto('/#/variants');
  await page.getByTestId('saved-variants-toggle').click();
  await expect(page.locator('.nfq-saved-panel')).toBeVisible();
- await expect.poll(()=>surfaceColor(page.locator('.nfq-saved-panel'))).toBe('rgb(15, 29, 48)');
+ await expect.poll(()=>surfaceColor(page.locator('.nfq-saved-panel'))).toBe('rgb(16, 39, 58)');
  await page.getByRole('button',{name:'Search help and scientific data limitations'}).click();
  await expect(page.locator('.discovery-help')).toBeVisible();
- await expect.poll(()=>surfaceColor(page.locator('.discovery-help'))).toBe('rgb(15, 29, 48)');
+ await expect.poll(()=>surfaceColor(page.locator('.discovery-help'))).toBe('rgb(16, 39, 58)');
  await page.goto('/#/admin');
  const accountAside=page.locator('.research-entry-aside');
  await expect(accountAside).toBeVisible();
- await expect.poll(()=>surfaceColor(accountAside)).toBe('rgb(15, 29, 48)');
+ await expect.poll(()=>surfaceColor(accountAside)).toBe('rgb(16, 39, 58)');
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });
 
@@ -113,7 +113,7 @@ test('14H139 scientific route sweep maintains responsive surfaces in both themes
     await expect(surface).toBeVisible();
     if(theme==='midnight' && route.path!=='/evidence'){
      await expect.poll(()=>surface.evaluate(el=>getComputedStyle(el).backgroundColor))
-      .toBe('rgb(15, 29, 48)');
+      .toBe('rgb(16, 39, 58)');
     }
     await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
    }
@@ -157,13 +157,13 @@ test('14H143 Midnight secondary search and quiet controls are dark without scien
  await page.goto('/#/evidence');
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
  const sourceSearch=page.getByRole('searchbox',{name:'Find a source or reference'});
- await expect(sourceSearch).toHaveCSS('background-color','rgb(17, 31, 51)');
+ await expect(sourceSearch).toHaveCSS('background-color','rgb(19, 43, 63)');
  await page.goto('/#/genotype');
  await expect(page.getByRole('searchbox',{name:'Search variant 1'}))
-  .toHaveCSS('background-color','rgb(17, 31, 51)');
+  .toHaveCSS('background-color','rgb(19, 43, 63)');
  await page.goto('/#/variants');
  await page.getByRole('button',{name:'Search help and scientific data limitations'}).click();
  await expect(page.locator('.variant-page .discovery-help')).toBeVisible();
- await expect(page.locator('.variant-page .discovery-help')).toHaveCSS('background-color','rgb(15, 29, 48)');
+ await expect(page.locator('.variant-page .discovery-help')).toHaveCSS('background-color','rgb(16, 39, 58)');
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });
