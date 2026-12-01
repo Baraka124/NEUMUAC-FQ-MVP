@@ -67,6 +67,20 @@ test('public anon key remains grandfathered only in archived index after cutover
   }
 });
 
+test('the frozen original is kept as plain text so the public site cannot run it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nfq-archive-txt-'));
+  try {
+    mkdirSync(join(dir, 'legacy'));
+    writeFileSync(join(dir, 'legacy', 'index.1.html.txt'), '<script>const key = "' + token('anon') + '";</script>');
+    writeFileSync(join(dir, 'index.html'), '<div id="app"></div>');
+    const safe = checkNewCredentialLeaks(dir);
+    assert.deepEqual(safe.errors, []);
+    assert.equal(safe.legacyAnonTokenCount, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('production baseline has not changed since Phase 0 architecture audit', () => {
   const report = checkLegacyBaseline();
   assert.deepEqual(report.errors, []);

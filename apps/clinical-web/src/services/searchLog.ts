@@ -1,9 +1,11 @@
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
+import {authController} from './authSession';
 
 /**
  * NFQ-006 — search logging for the curation loop (database function nfq_log_search).
  * Sends only the query text, the exact matched variant id (or none) and a random per-visit
- * id. No IP, location, name or institution. The server also refuses queries without a digit,
+ * id. No IP, location, name or institution. A signed-in member's searches carry their session token so the
+ * database can attribute them (own history; administrators' test searches never count as real activity). The server also refuses queries without a digit,
  * so names are never stored; the client applies the same rule to avoid sending them at all.
  * Each query is sent at most once per visit; failures are silent (logging never blocks search).
  */
@@ -29,7 +31,9 @@ export function searchSessionId(storage:Pick<Storage,'getItem'|'setItem'>|null=t
 
 export interface SearchLogger{record(query:string,matchedVariantId:string|null):void}
 
-export function createSearchLogger(config:ReadOnlyConfig,session:()=>string=()=>searchSessionId(),transport:typeof fetch=fetch):SearchLogger{
+type TokenSource=()=>Promise<string|null>;
+const JWT=/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+export function createSearchLogger(config:ReadOnlyConfig,session:()=>string=()=>searchSessionId(),transport:typeof fetch=fetch,userToken:TokenSource=async()=>null):SearchLogger{
  const sent=new Set<string>();
  const endpoint=new URL('/rest/v1/rpc/nfq_log_search',config.endpoint).toString();
  return {
@@ -40,15 +44,17 @@ export function createSearchLogger(config:ReadOnlyConfig,session:()=>string=()=>
    const key=q.toLowerCase()+'|'+(id??'miss');
    if(sent.has(key))return;
    sent.add(key);
-   void transport(endpoint,{method:'POST',credentials:'omit',cache:'no-store',keepalive:true,
-    headers:{apikey:config.publishableKey,Authorization:'Bearer '+config.publishableKey,'Content-Type':'application/json'},
-    body:JSON.stringify({p_query:q,p_matched_variant_id:id,p_matched_field:null,p_session:session()})}).catch(()=>undefined);
+   const body=JSON.stringify({p_query:q,p_matched_variant_id:id,p_matched_field:null,p_session:session()});
+   void userToken().catch(()=>null).then(t=>transport(endpoint,{method:'POST',credentials:'omit',cache:'no-store',keepalive:true,
+    headers:{apikey:config.publishableKey,Authorization:'Bearer '+(t&&JWT.test(t)?t:config.publishableKey),'Content-Type':'application/json'},
+    body})).catch(()=>undefined);
   },
  };
 }
 
 let shared:SearchLogger|null|undefined;
 export function configuredSearchLogger():SearchLogger|null{
- if(shared===undefined){const c=readConfigFromEnvironment();shared=c?createSearchLogger(c):null;}
+ if(shared===undefined){const c=readConfigFromEnvironment();
+  shared=c?createSearchLogger(c,undefined,undefined,async()=>authController?.state.phase==='signed-in'?authController.getAccessToken():null):null;}
  return shared;
 }

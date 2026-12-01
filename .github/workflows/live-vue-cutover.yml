@@ -52,10 +52,10 @@ jobs:
           for f in Inter-Regular Inter-SemiBold Inter-Italic; do compgen -G "apps/clinical-web/dist/assets/$f-*.ttf" >/dev/null; done
           cmp apps/clinical-web/public/brand/neumuacfq-icon.png apps/clinical-web/dist/brand/neumuacfq-icon.png
           cmp apps/clinical-web/public/brand/neumuacfq-logo.png apps/clinical-web/dist/brand/neumuacfq-logo.png
-          if [[ ! -f index.1.html ]]; then
-            cp index.html index.1.html
-          fi
-          test "$(git hash-object index.1.html)" = "c18221fb6baf47782318ca3685b94b088c359a66"
+          # The frozen original is kept as plain text: the public site must not run the pre-rebuild page.
+          if [[ -f index.1.html ]]; then mkdir -p legacy; git mv -f index.1.html legacy/index.1.html.txt; fi
+          test ! -e index.1.html
+          test "$(git hash-object legacy/index.1.html.txt)" = "c18221fb6baf47782318ca3685b94b088c359a66"
           cp apps/clinical-web/dist/index.html index.html
           mkdir -p assets
           rm -rf assets
@@ -69,15 +69,15 @@ jobs:
           node tools/phase0b-baseline.mjs
           node --test tools/phase0b-baseline.test.mjs
           python tools/security_release_gate.py
-          python tools/legacy_endpoint_inventory.py --source index.1.html --output /tmp/phase-2lc-inventory.md
+          python tools/legacy_endpoint_inventory.py --source legacy/index.1.html.txt --output /tmp/phase-2lc-inventory.md
       - name: Commit compiled root and frozen original
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html index.1.html .nojekyll assets/ brand/neumuacfq-icon.png brand/neumuacfq-logo.png
+          git add index.html legacy/index.1.html.txt .nojekyll assets/ brand/neumuacfq-icon.png brand/neumuacfq-logo.png
           if ! git diff --cached --quiet; then
-            git commit -m "Deploy Vue clinical-web at root, preserve verified legacy index.1.html"
+            git commit -m "Deploy Vue clinical-web at root; frozen original kept as legacy/index.1.html.txt"
             git push origin HEAD:main
           fi
