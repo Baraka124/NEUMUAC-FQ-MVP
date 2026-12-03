@@ -8,6 +8,7 @@ import type {SourceCheckInput} from './liveSourceCheck';
 import {inline,type Block,type ExportDocument,type Inline,safeFilename,nowIso} from '../documents/model';
 import type {TrialSearch} from './liveTrials';
 import {STATUS_LABEL as TRIAL_STATUS,phaseLabel} from './liveTrials';
+import {classIText,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from './allelePassport';
 
 export type LabelStatus='eligible'|'not_eligible'|'undetermined'|'check';
 export interface LabelAnswer{readonly product:string;readonly status:LabelStatus;readonly basis:string;readonly flag:string|null;readonly minAge:number;readonly ageText:string;readonly source:string}
@@ -101,7 +102,7 @@ const sourceLine=(v:SourceVerdict,kind:'cftr2'|'clinvar'):string=>{
 const statusCell=(l:LabelAnswer):Inline=>[{text:STATUS_TEXT[l.status],strong:true},{text:' · '+l.product+', '+l.ageText+'. '+l.basis+(l.flag?' '+l.flag:'')}];
 
 /** The designed PDF: answer first, then the evidence behind it. */
-export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null):ExportDocument{
+export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null]):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
@@ -120,6 +121,17 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null)
    [inline('FDA Trikafta Table 6'),inline(a.f508del?'F508del (named in the indication)':a.fdaTable6?a.fdaTable6.name+' · '+a.fdaTable6.sublist.replace('_',' ')+' · rev. '+a.fdaTable6.revision:'Not listed'),
     inline(b.f508del?'F508del (named in the indication)':b.fdaTable6?b.fdaTable6.name+' · '+b.fdaTable6.sublist.replace('_',' ')+' · rev. '+b.fdaTable6.revision:'Not listed')]]},
  ];
+ // Evidence passport: the further official sources held for each allele, in the same words as the page.
+ const [pa,pb]=passports;
+ if(pa&&pb){
+  blocks.push({type:'heading',level:2,text:'Evidence passport'},
+   {type:'table',columns:[{label:''},{label:'Allele 1'},{label:'Allele 2'}],rows:[
+    [inline('EU texts'),inline(euLabelText(pa)),inline(euLabelText(pb))],
+    [inline('FDA Kalydeco Table 3'),inline(pa.kalydecoUs?'Listed':'Not among the names held'),inline(pb.kalydecoUs?'Listed':'Not among the names held')],
+    [inline('Class I list (Burgel 2025)'),inline(classIText(pa)),inline(classIText(pb))],
+    [inline('Lab response to vanzacaftor (Bihler 2026)'),inline(labText(pa)),inline(labText(pb))]]},
+   {type:'paragraph',tone:'muted',text:inline(PASSPORT_SOURCES)});
+ }
  if(trials){
   blocks.push({type:'heading',level:2,text:'Clinical trials (ClinicalTrials.gov)'});
   if(trials.trials.length)blocks.push({type:'table',columns:[{label:'Trial'},{label:'Status'},{label:'Phase'},{label:'Sponsor'}],

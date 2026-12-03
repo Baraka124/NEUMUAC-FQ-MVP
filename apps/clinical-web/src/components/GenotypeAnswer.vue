@@ -6,9 +6,12 @@ import {RouterLink} from 'vue-router';
 import {classText,configuredGenotypeAnswer,genotypeAnswerDocument,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
+import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
 
 const props=defineProps<{first:string;second:string}>();
 const load=configuredGenotypeAnswer();
+const loadPassport=configuredPassport();
+const passports=ref<readonly [AllelePassport|null,AllelePassport|null]>([null,null]);
 const answer=ref<GenotypeAnswer|null>(null);
 const state=ref<'loading'|'ready'|'error'>('loading');
 const trials=ref<TrialSearch|null>(null);
@@ -17,11 +20,14 @@ let ctl:AbortController|null=null;
 
 async function run(){
  ctl?.abort();const c=new AbortController();ctl=c;
- answer.value=null;trials.value=null;trialState.value='idle';
+ answer.value=null;trials.value=null;trialState.value='idle';passports.value=[null,null];
  if(!load){state.value='error';return;}
  state.value='loading';
  try{answer.value=await load(props.first,props.second,c.signal);state.value='ready';}
  catch{if(!c.signal.aborted)state.value='error';return;}
+ // The passport is extra evidence: if it cannot be fetched the answer still stands.
+ if(loadPassport){const [a,b]=answer.value.alleles;
+  void Promise.all([loadPassport(a.id,c.signal),loadPassport(b.id,c.signal)]).then(r=>{if(!c.signal.aborted)passports.value=[r[0],r[1]];}).catch(()=>{});}
  trialState.value='loading';
  try{trials.value=await searchTrials(trialInput(answer.value),{signal:c.signal,limit:5});trialState.value='ready';}
  catch{if(!c.signal.aborted)trialState.value='error';}
@@ -35,7 +41,7 @@ const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
 const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
-function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value));}
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value));}
 </script>
 
 <template>
@@ -69,7 +75,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
     </div>
    </div>
 
-   <h3 class="nfq-ga-h3">The two alleles</h3>
+   <h3 class="nfq-ga-h3">The two alleles · evidence passport</h3>
    <div class="nfq-ga-alleles">
     <article v-for="(a,i) in answer.alleles" :key="i" class="nfq-ga-allele" :data-testid="'genotype-allele-'+(i+1)">
      <header><small>Allele {{i+1}}</small><RouterLink :to="'/variants/'+a.id">{{a.legacyName}}</RouterLink></header>
@@ -79,9 +85,16 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
       <div><dt>ClinVar</dt><dd :data-tone="a.clinvar.tone">{{sourceText(a,'clinvar')}}</dd></div>
       <div><dt>Class</dt><dd :data-predicted="!a.cftrClass&&a.predicted?.category!=='undetermined'||undefined" data-testid="genotype-allele-class">{{classText(a)}}</dd></div>
       <div><dt>FDA ETI list</dt><dd>{{t6Text(a)}}</dd></div>
+      <template v-if="passports[i]">
+       <div><dt>EU texts</dt><dd data-testid="passport-eu">{{euLabelText(passports[i]!)}}</dd></div>
+       <div><dt>Class I list</dt><dd data-testid="passport-class-i">{{classIText(passports[i]!)}}</dd></div>
+       <div><dt>Lab · vanzacaftor</dt><dd data-testid="passport-lab" :data-lab="passports[i]!.lab?.response">{{labText(passports[i]!)}}</dd></div>
+      </template>
      </dl>
     </article>
    </div>
+
+   <p v-if="passports[0]&&passports[1]" class="nfq-ga-muted nfq-ga-sources" data-testid="passport-sources">{{PASSPORT_SOURCES}}</p>
 
    <h3 class="nfq-ga-h3">Clinical trials</h3>
    <p v-if="trialState==='loading'" role="status" class="nfq-ga-muted">Searching ClinicalTrials.gov…</p>
@@ -135,4 +148,6 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-link{font:inherit;background:none;border:0;padding:0 4px;color:var(--nfq-accent-text);text-decoration:underline;cursor:pointer;min-height:40px}
 @media (max-width:720px){.nfq-ga-row{grid-template-columns:1fr}.nfq-ga-row.head{display:none}.nfq-ga-cell{border-top:0!important}.nfq-ga-head{flex-direction:column}}
 .nfq-ga-allele dd[data-predicted]{font-style:italic}
+.nfq-ga-allele dd[data-lab="responsive"]{color:var(--nfq-brand);font-weight:600}
+.nfq-ga-sources{margin-top:8px;font-size:12px}
 </style>
