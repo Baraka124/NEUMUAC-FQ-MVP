@@ -1,4 +1,5 @@
 import {describe,expect,it} from 'vitest';
+import {decodeEsFinancing} from './esFinancing';
 import {classText,decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
 
 const allele=(id:number,legacyName:string,extra:Record<string,unknown>={})=>({id,legacyName,proteinName:null,cdnaName:null,cftrClass:'I',f508del:false,fdaTable6:null,
@@ -31,6 +32,14 @@ describe('genotype answer',()=>{
   expect(g.regimens[2]!.eu.ageText).toBe('from 1 month');expect(g.regimens[3]!.eu.ageText).toBe('age 1+');
   const doc=genotypeAnswerDocument(g,null);
   expect(JSON.stringify(doc)).toContain('Kalydeco, from 1 month.');
+  // Spain (SNS) financing follows the EU decision: financed when eligible, not financed when outside.
+  const sns=decodeEsFinancing([
+   {regimenId:'ivacaftor',product:'Kalydeco (monotherapy)',scope:'R117H or gating.',ages:'from 4 months',outside:'Infants from 1 to under 4 months are not financed.',conditions:'Hospital dispensing.',decision:'CIPM 19 Jun 2024.',sourceLabel:'Nota CIPM junio 2024',sourceUrl:'https://www.sanidad.gob.es/n.pdf',checkedOn:'2026-12-04'},
+   {regimenId:'lumacaftor_ivacaftor',product:'Orkambi',scope:'F508del homozygous.',ages:'from 1 to 11 years',outside:null,conditions:'Hospital dispensing.',decision:'CIPM 269.',sourceLabel:'Acuerdos CIPM 269',sourceUrl:'https://www.sanidad.gob.es/a.pdf',checkedOn:'2026-12-04'}]);
+  const withSns=JSON.stringify(genotypeAnswerDocument(g,null,[null,null],sns));
+  expect(withSns).toContain('Financed by the SNS, from 4 months. Infants from 1 to under 4 months are not financed.');
+  expect(withSns).toContain('Not financed for this genotype');
+  expect(withSns).toContain('https://www.sanidad.gob.es/n.pdf');
  });
  it('refuses label links that are not the official regulators',()=>{
   const bad={...payload,regimens:[{...payload.regimens[0],eu:{...payload.regimens[0]!.eu,source:'https://example.com/kaftrio'}},payload.regimens[1]]};
