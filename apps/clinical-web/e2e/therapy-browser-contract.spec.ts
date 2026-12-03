@@ -147,6 +147,14 @@ test('genotype answer: EU and FDA labels side by side, trials for the rarer alle
  });
  await page.route('https://clinicaltrials.gov/api/v2/studies?**',route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',
   body:JSON.stringify({totalCount:1,studies:[{protocolSection:{identificationModule:{nctId:'NCT05000001',briefTitle:'Readthrough in nonsense CFTR variants'},statusModule:{overallStatus:'RECRUITING'},designModule:{phases:['PHASE2']}}}]})}));
+ await page.route(/\/rest\/v1\/rpc\/nfq_allele_evidence\?/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  asked.push(route.request().method()+' '+new URL(route.request().url()).search);
+  const id=Number(new URL(route.request().url()).searchParams.get('p_variant'));
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(id===1
+   ?{allele:{id:1,legacyName:'E831X'},euLabels:{alyftrekTable4:[{name:'E831X',clinical:false,nonCanonicalSplice:true}]},usLabels:{},classI:{listed:false},laboratory:{bihler2026:null}}
+   :{allele:{id:35,legacyName:'3120+1G->A'},euLabels:{alyftrekTable4:null},usLabels:{},classI:{listed:true,group:'T',meaning:'True class I (no CFTR protein)'},laboratory:{bihler2026:null}})});
+ });
  await page.goto('/#/genotype?a=1&b=35');
  const box=page.getByTestId('genotype-answer');
  await expect(box.getByRole('heading',{level:2})).toHaveText('E831X / 3120+1G->A');
@@ -156,9 +164,15 @@ test('genotype answer: EU and FDA labels side by side, trials for the rarer alle
  await expect(eti.getByRole('cell').nth(1)).toContainText('Both alleles are class I');
  await expect(box.getByTestId('genotype-regimen-alyftrek').getByRole('cell').nth(2)).toContainText('Check the label');
  await expect(box).toContainText('NCT05000001');
+ // Evidence passport: each allele carries the further official sources, and the PDF says the same.
+ await expect(box.getByTestId('genotype-allele-1').getByTestId('passport-eu')).toHaveText('Alyftrek Table 4 · extrapolated (splice)');
+ await expect(box.getByTestId('genotype-allele-2').getByTestId('passport-class-i')).toHaveText('True class I (no CFTR protein)');
+ await expect(box.getByTestId('genotype-allele-2').getByTestId('passport-lab')).toHaveText('Not tested in the study');
+ await expect(box.getByTestId('passport-sources')).toContainText('Bihler H et al.');
  await box.getByTestId('genotype-answer-pdf').click();
  await expect(page.getByRole('dialog')).toContainText('E831X / 3120+1G->A');
- expect(asked).toEqual(['GET ?p_allele1=1&p_allele2=35']);
+ await expect(page.getByRole('dialog')).toContainText('Evidence passport');
+ expect(asked.sort()).toEqual(['GET ?p_allele1=1&p_allele2=35','GET ?p_variant=1','GET ?p_variant=35']);
 });
 
 test('pair status remains failed until the actual therapy evidence retry succeeds',async({page})=>{
