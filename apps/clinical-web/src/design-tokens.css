@@ -57,6 +57,9 @@
  --nfq-print-note:#eef4ff;--nfq-print-caution-soft:#fdf3e6;--nfq-print-caution:#a15c07;
  --nfq-print-shadow:rgba(20,35,60,.14);--nfq-print-scrim:rgba(5,9,26,.55);
  --nfq-menu-shadow:0 12px 32px rgba(9,26,41,.18);
+ /* Sidebar navigation (navy rail in both themes): quiet marks, teal for the current area. */
+ --nfq-side-nav:#b9c8d8;--nfq-side-ico:#8fa6bd;--nfq-side-ico-hover:rgba(255,255,255,.07);--nfq-side-ico-on:#e6eef7;
+ --nfq-side-current:rgba(63,208,201,.07);--nfq-side-ico-active-bg:rgba(63,208,201,.16);--nfq-side-ico-active:#5fe0d8;
  /* World atlas (light): sea, land borders and the highlighted country. */
  --nfq-map-sea:#f5f8fc;--nfq-map-border:#9cadbd;--nfq-map-border-hover:#41668e;--nfq-map-mark:#759fc9;--nfq-map-mark-line:#305c8b;--nfq-map-select:#183b60;
  --nfq-geo-border:#9baec1;--nfq-geo-hover-line:#486b91;--nfq-geo-selected:#a7bbd1;--nfq-geo-selected-line:#294f79;--nfq-geo-inset:#a9b7c7;--nfq-geo-label:#4f6984;
