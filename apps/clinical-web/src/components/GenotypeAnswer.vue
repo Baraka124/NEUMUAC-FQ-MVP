@@ -3,7 +3,7 @@
 // authorisation and the FDA label cover, with open trials. Nothing about the person is stored.
 import {onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {classText,configuredGenotypeAnswer,genotypeAnswerDocument,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {classText,configuredGenotypeAnswer,genotypeAnswerDocument,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
 
@@ -58,10 +58,10 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      <span role="columnheader">US (FDA)</span>
     </div>
     <div v-for="r in answer.regimens" :key="r.id" role="row" class="nfq-ga-row" :data-testid="'genotype-regimen-'+r.id">
-     <span role="cell" class="nfq-ga-drug"><strong>{{r.id==='eti'?'ETI':'Alyftrek'}}</strong><small>{{r.name}}</small></span>
+     <span role="cell" class="nfq-ga-drug"><strong>{{REGIMEN_SHORT[r.id]}}</strong><small>{{r.name}}</small></span>
      <span v-for="l in [r.eu,r.us]" :key="l.source" role="cell" class="nfq-ga-cell" :data-tone="tone(l)">
       <b>{{STATUS_TEXT[l.status]}}</b>
-      <small>{{l.product}} · age {{l.minAge}}+</small>
+      <small>{{l.product}} · {{l.ageText}}</small>
       <span>{{l.basis}}</span>
       <em v-if="l.flag">{{l.flag}}</em>
       <a :href="l.source" target="_blank" rel="noopener noreferrer">Official text</a>
