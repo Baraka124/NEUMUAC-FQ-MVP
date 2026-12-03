@@ -52,13 +52,13 @@ import {rankClinical,rankFunctional,type VerifiedStudy} from './liveSourceCheck'
 import {classifyEvidence} from '../domain/evidenceGrade';
 const st=(pmid:string,title:string,year:number,types:string[]):VerifiedStudy=>({pmid,title,journal:null,year,publicationTypes:types,url:'',grade:classifyEvidence({publicationTypes:types,type:'pubmed',title})});
 describe('clinical usefulness ranking',()=>{
- it('puts randomised trials before cohorts and case reports, newest first within a level',()=>{
-  const r=rankClinical([st('1','Case',2024,['Case Reports']),st('2','Cohort',2020,['Observational Study']),st('3','RCT old',2019,['Randomized Controlled Trial']),st('4','RCT new',2025,['Randomized Controlled Trial'])]);
-  expect(r.map(x=>x.pmid)).toEqual(['4','3','2','1']);
+ it('puts the newest first and, within a year, randomised trials before cohorts and case reports',()=>{
+  const r=rankClinical([st('1','Case',2024,['Case Reports']),st('2','Cohort',2024,['Observational Study']),st('3','RCT old',2019,['Randomized Controlled Trial']),st('4','RCT new',2025,['Randomized Controlled Trial']),st('5','RCT same year',2024,['Randomized Controlled Trial'])]);
+  expect(r.map(x=>x.pmid)).toEqual(['4','5','2','1','3']);
  });
  it('puts patient-derived functional models first',()=>{
-  const r=rankFunctional([st('1','Chemistry of chimeras',2025,['Journal Article']),st('2','Rectal organoid response',2019,['Journal Article']),st('3','Nasal epithelial theratyping',2023,['Journal Article'])]);
-  expect(r.map(x=>x.pmid)).toEqual(['3','2','1']);
+  const r=rankFunctional([st('1','Chemistry of chimeras',2025,['Journal Article']),st('2','Rectal organoid response',2023,['Journal Article']),st('3','Nasal epithelial theratyping',2025,['Journal Article']),st('4','FRT currents',2023,['Journal Article'])]);
+  expect(r.map(x=>x.pmid)).toEqual(['3','1','2','4']);
  });
  it('drops names PubMed could not phrase-match from the See all link, not from the search',async()=>{
   expect(phrasesNotFound({warninglist:{quotedphrasesnotfound:['"c.3717+12191C>T"'],phrasesnotfound:[]}})).toEqual(['c.3717+12191C>T']);
@@ -76,5 +76,28 @@ describe('clinical usefulness ranking',()=>{
   expect(r.clinical.query).toContain('"3849+10kbC->T"[tiab]');
   expect(r.clinical.query).not.toContain('c.3717+12191C>T');
   expect(r.functional.query).not.toContain('3850-2477C->T');
+ });
+});
+
+import {recentSince,withinWindow} from './liveSourceCheck';
+describe('recent window',()=>{
+ it('reads the last five years and keeps an all-years link',async()=>{
+  expect(recentSince(new Date('2026-12-01T10:00:00Z'))).toBe('2021/12/01');
+  expect(withinWindow('"F508del"[tiab]','2021/12/01')).toBe('"F508del"[tiab] AND ("2021/12/01"[dp] : "3000"[dp])');
+  const terms:string[]=[];
+  const transport=(async(url:string)=>{
+   const u=new URL(url);const db=u.searchParams.get('db');
+   if(u.pathname.endsWith('esearch.fcgi')&&db==='pubmed'){terms.push(u.searchParams.get('term')!);expect(u.searchParams.get('sort')).toBe('pub_date');}
+   const recent=(u.searchParams.get('term')??'').includes('[dp]');
+   const body=db==='clinvar'?{result:{uids:[]}}
+    :u.pathname.endsWith('esearch.fcgi')?{esearchresult:{count:recent?'0':'3',idlist:recent?[]:['5']}}
+    :{result:{uids:['5'],'5':{uid:'5',title:'Old case of S945L',fulljournalname:'J',pubdate:'2012',pubtype:['Case Reports']}}};
+   return new Response(JSON.stringify(body),{status:200});
+  }) as unknown as typeof fetch;
+  const r=await checkVariantSources({legacyName:'S945L',proteinName:null,cdnaName:null,aliases:[],clinvarVariationId:7000},{transport,spacingMs:0,now:new Date('2026-12-01T10:00:00Z')});
+  // Nothing recent: each set falls back to the newest older papers, and says so.
+  expect(terms.filter(t=>t.includes('[dp]'))).toHaveLength(2);
+  expect(r.clinical.since).toBeNull();expect(r.clinical.items.map(x=>x.pmid)).toEqual(['5']);
+  expect(r.clinical.query).not.toContain('[dp]');expect(r.clinical.allQuery).toBe(r.clinical.query);
  });
 });
