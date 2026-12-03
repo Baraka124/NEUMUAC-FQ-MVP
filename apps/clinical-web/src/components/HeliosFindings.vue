@@ -37,6 +37,9 @@ const selected=computed(()=>page.value?.items.find(f=>f.id===selectedId.value)??
 const typeCounts=computed(()=>Object.entries(page.value?.counts??{}).sort((a,b)=>b[1]-a[1]));
 
 let controller:AbortController|null=null;let version=0;
+const verdicts=ref<Readonly<Record<string,string>>>({});
+const verdictTotals=ref<Readonly<Record<string,number>>>({});
+const BADGE:Record<string,string>={supported:'Supported',contradicted:'Contradicted',conflict:'Sources disagree'};
 async function load(next=offset.value){
  controller?.abort();const run=++version;controller=new AbortController();
  phase.value='loading';message.value=null;
@@ -44,6 +47,8 @@ async function load(next=offset.value){
   const p=await props.client.list({status:status.value,itemType:itemType.value,priority:priority.value,offset:next},controller.signal);
   if(run!==version)return;
   page.value=p;offset.value=next;phase.value=p.items.length?'ready':'empty';
+  // Nightly official-source verdicts: advice shown on each card; they never decide anything.
+  void props.client.verdicts(p.items.map(f=>f.id),controller.signal).then(v=>{if(run===version){verdicts.value=v.byId;verdictTotals.value=v.totals;}}).catch(()=>{});
   if(selectedId.value&&!p.items.some(f=>f.id===selectedId.value))selectedId.value=null;
  }catch(error){
   if(run!==version||controller?.signal.aborted)return;
@@ -123,6 +128,8 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
    <button type="button" :aria-pressed="itemType===null" @click="itemType=null">All · {{page?.total ?? '…'}}</button>
    <button v-for="[t,n] in typeCounts" :key="t" type="button" :aria-pressed="itemType===t" @click="itemType=t">{{label(t)}} · {{n}}</button>
   </div>
+  <p v-if="Object.keys(verdictTotals).length" class="hf-muted hf-precheck" data-testid="hf-precheck">Checked overnight against official sources:
+   {{verdictTotals.supported??0}} supported · {{verdictTotals.contradicted??0}} contradicted · {{verdictTotals.conflict??0}} disputed · {{verdictTotals.undecided??0}} not decided by them.</p>
   <p v-if="actionMessage" class="hf-message" role="status">{{actionMessage}}</p>
   <p v-if="phase==='loading'" role="status" class="nfq-loading">Loading findings…</p>
   <p v-else-if="phase==='empty'" role="status">No findings in this view.</p>
@@ -133,6 +140,7 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
     <li v-for="f in page.items" :key="f.id">
      <button type="button" :aria-current="selectedId===f.id" :data-testid="'hf-item-'+f.id" @click="selectedId=f.id">
       <span class="hf-row1"><span :class="'hf-pri hf-pri-'+f.priority.toLowerCase()">{{f.priority}}</span>
+       <span v-if="verdicts[f.id]&&BADGE[verdicts[f.id]!]" class="hf-badge" :data-verdict="verdicts[f.id]" :data-testid="'hf-badge-'+f.id">{{BADGE[verdicts[f.id]!]}}</span>
        <span>{{label(f.itemType)}}</span><span v-if="f.confidence!==null" class="hf-muted">{{f.confidence}}%</span>
        <span v-if="f.claimedBy" class="hf-muted">· {{f.claimedByMe?'claimed by you':'claimed by '+f.claimedBy}}</span></span>
       <strong>{{f.variantName ?? 'No variant'}}</strong>
@@ -220,6 +228,12 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
 </template>
 
 <style scoped>
+.hf-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid currentColor}
+.hf-badge[data-verdict="supported"]{color:var(--nfq-success)}
+.hf-badge[data-verdict="contradicted"]{color:var(--nfq-danger)}
+.hf-badge[data-verdict="conflict"]{color:var(--nfq-warning)}
+.hf-precheck{margin:0}
+
 .hf-verify{display:grid;gap:.5rem;margin:.6rem 0;padding:.75rem;border:1px solid var(--nfq-line);border-radius:8px;background:var(--nfq-sunken)}
 .hf-verify-btn{justify-self:start;display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:0 .85rem;border:1px solid var(--nfq-line-strong);border-radius:8px;background:var(--nfq-paper);color:var(--nfq-ink);font:inherit;font-weight:600;cursor:pointer}
 .hf-verify-btn:hover{background:var(--nfq-hover)}
