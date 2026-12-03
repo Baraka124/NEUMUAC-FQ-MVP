@@ -134,3 +134,19 @@ describe('NFQ-022/023 HELIOS client',()=>{
    .rejects.toMatchObject({kind:'uncertain'});
  });
 });
+
+import {decodeVerification} from './heliosFindings';
+describe('HELIOS helper verification',()=>{
+ it('reads the verdict and the per-source checks, dropping malformed checks',()=>{
+  const v=decodeVerification({findingId:116,verdict:'contradicted',reason:'Contradicted by Burgel 2025 (class I).',computedAt:'2026-12-03T13:00:00Z',
+   checks:[{source:'FDA Trikafta Table 6',date:'rev. 03/2026',says:'Not listed.',stance:'silent'},
+    {source:'Burgel 2025 (class I)',date:'2025',says:'Exceptional class I, no ETI data.',stance:'contradicts'},
+    {source:'x',says:'bad',stance:'maybe'}]},'116');
+  expect(v.verdict).toBe('contradicted');
+  expect(v.checks.map(c=>c.stance)).toEqual(['silent','contradicts']);
+ });
+ it('refuses a verification for another finding or an unknown verdict',()=>{
+  expect(()=>decodeVerification({findingId:117,verdict:'supported',reason:'r',checks:[]},'116')).toThrow();
+  expect(()=>decodeVerification({findingId:116,verdict:'probably',reason:'r',checks:[]},'116')).toThrow();
+ });
+});

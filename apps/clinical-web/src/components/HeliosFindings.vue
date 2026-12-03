@@ -6,7 +6,7 @@
 import {computed,ref,watch,onMounted,onUnmounted} from 'vue';
 import {
  FINDINGS_PAGE_SIZE,ETI_TIERS,ALYFTREK_TIERS,HeliosFindingsError,decisionProblem,
- type HeliosFinding,type HeliosFindingsClient,type HeliosFindingsPage,type FindingStatus,type FindingPriority,type FindingDecision
+ type FindingVerification,type HeliosFinding,type HeliosFindingsClient,type HeliosFindingsPage,type FindingStatus,type FindingPriority,type FindingDecision
 } from '../services/heliosFindings';
 
 const props=defineProps<{client:HeliosFindingsClient;canReview:boolean}>();
@@ -59,6 +59,18 @@ const decision=ref<FindingDecision>('approved');
 const note=ref('');const deferUntil=ref('');const tier=ref('');const source=ref('');
 const busy=ref(false);const actionMessage=ref<string|null>(null);
 const today=new Date().toISOString().slice(0,10);
+// HELIOS helper: check the selected finding against the official sources the platform holds.
+const verification=ref<FindingVerification|null>(null);
+const verifyState=ref<'idle'|'loading'|'error'>('idle');
+let verifyCtl:AbortController|null=null;
+async function verify(f:HeliosFinding){
+ verifyCtl?.abort();verifyCtl=new AbortController();verifyState.value='loading';verification.value=null;
+ try{verification.value=await props.client.verify(f,verifyCtl.signal);verifyState.value='idle';}
+ catch(e){if(!verifyCtl.signal.aborted)verifyState.value='error';}
+}
+const VERDICT_TEXT:Record<string,string>={supported:'Supported.',contradicted:'Contradicted.',conflict:'Sources disagree.',undecided:'Not decided.'};
+const STANCE_TEXT:Record<string,string>={supports:'Supports',contradicts:'Contradicts',silent:'Context'};
+watch(selectedId,()=>{verifyCtl?.abort();verification.value=null;verifyState.value='idle';});
 watch(selectedId,()=>{decision.value='approved';note.value='';deferUntil.value='';tier.value='';source.value='';actionMessage.value=null;});
 const tiers=computed(()=>selected.value?.proposedField==='eti_prediction'?ETI_TIERS:
  selected.value?.proposedField==='alyftrek_prediction'?ALYFTREK_TIERS:[]);
@@ -143,6 +155,24 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
       <tr><th>Proposed</th><td><strong>{{fmt(selected.proposedValue)}}</strong></td></tr>
      </tbody>
     </table>
+    <section class="hf-verify" data-testid="hf-verify" aria-live="polite">
+     <button type="button" class="hf-verify-btn" :disabled="verifyState==='loading'" @click="verify(selected)" data-testid="hf-verify-run">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3.5 8.3-7 10-3.5-1.7-7-5-7-10V6l7-3Z"/><path d="m9.2 11.8 2 2 3.6-4"/></svg>
+      {{verification?'Check again':'Verify with official sources'}}
+     </button>
+     <p v-if="verifyState==='loading'" role="status" class="nfq-loading hf-muted">Checking CFTR2, the FDA and EU tables, Burgel 2025 and Bihler 2026…</p>
+     <p v-else-if="verifyState==='error'" class="hf-muted">The verification could not be completed. Try again.</p>
+     <template v-else-if="verification">
+      <p class="hf-verdict" :data-verdict="verification.verdict" data-testid="hf-verdict"><strong>{{VERDICT_TEXT[verification.verdict]}}</strong> {{verification.reason}}</p>
+      <ul v-if="verification.checks.length" class="hf-checks">
+       <li v-for="(c,i) in verification.checks" :key="i" :data-stance="c.stance">
+        <span class="hf-stance">{{STANCE_TEXT[c.stance]}}</span>
+        <span><strong>{{c.source}}</strong><span v-if="c.date" class="hf-muted"> · {{c.date}}</span><br>{{c.says}}</span>
+       </li>
+      </ul>
+      <p class="hf-muted">Written rules over the sources the platform holds; the decision stays with the reviewer.</p>
+     </template>
+    </section>
     <p v-if="selected.actionKind==='confirm_duplicate'" class="hf-muted">Confirming records the duplicate for a supervised merge; it does not rename either record.</p>
 
     <div v-if="selected.evidence.length||selected.evidenceNote" class="hf-evidence">
@@ -190,6 +220,20 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
 </template>
 
 <style scoped>
+.hf-verify{display:grid;gap:.5rem;margin:.6rem 0;padding:.75rem;border:1px solid var(--nfq-line);border-radius:8px;background:var(--nfq-sunken)}
+.hf-verify-btn{justify-self:start;display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:0 .85rem;border:1px solid var(--nfq-line-strong);border-radius:8px;background:var(--nfq-paper);color:var(--nfq-ink);font:inherit;font-weight:600;cursor:pointer}
+.hf-verify-btn:hover{background:var(--nfq-hover)}
+.hf-verify-btn:focus-visible{outline:2px solid var(--nfq-focus);outline-offset:2px}
+.hf-verdict{margin:0;padding:.5rem .65rem;border-left:3px solid var(--nfq-line-strong);background:var(--nfq-paper);border-radius:4px}
+.hf-verdict[data-verdict="supported"]{border-left-color:var(--nfq-success)}
+.hf-verdict[data-verdict="contradicted"]{border-left-color:var(--nfq-danger)}
+.hf-verdict[data-verdict="conflict"]{border-left-color:var(--nfq-warning)}
+.hf-checks{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.hf-checks li{display:grid;grid-template-columns:86px 1fr;gap:.6rem;align-items:start;font-size:.88rem}
+.hf-stance{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--nfq-ink-3)}
+.hf-checks li[data-stance="supports"] .hf-stance{color:var(--nfq-success)}
+.hf-checks li[data-stance="contradicts"] .hf-stance{color:var(--nfq-danger)}
+
 .hf{display:grid;gap:.75rem}
 .hf-toolbar,.hf-types{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
 .hf-toolbar label{display:grid;gap:.2rem;font-size:.85rem}
