@@ -5,6 +5,7 @@ import brandMark from './assets/brand/neumuacfq-mark.png';
 import BetaBadge from './components/BetaBadge.vue';
 import TestModeTag from './components/TestModeTag.vue';
 import AccountMenu from './components/AccountMenu.vue';
+import NavGlyph from './components/NavGlyph.vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import DocumentPreview from './components/DocumentPreview.vue';
@@ -198,40 +199,13 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
           :aria-current="(route.path===section.path || (section.path==='/variants' && route.path.startsWith('/variants/')))?'page':undefined"
           :aria-label="section.name" :title="sidebarCollapsed ? section.name : undefined"
           :class="{ 'variant-route-active': section.path === '/variants' && route.path.startsWith('/variants/') }">
-          <svg class="nav-glyph" viewBox="0 0 24 24" width="21" height="21" fill="none"
-            stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <template v-if="section.path === '/workspace'">
-              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
-              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
-              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
-              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
-            </template>
-            <template v-else-if="section.path === '/variants'">
-              <path d="M7 3c11 5 11 13 0 18M17 3C6 8 6 16 17 21"/>
-              <path d="M9 6h6M7.5 10h9M7.5 14h9M9 18h6"/>
-            </template>
-            <template v-else-if="section.path === '/genotype'">
-              <circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/>
-            </template>
-            <template v-else-if="section.path === '/intelligence'">
-              <path d="M4 20V11M10 20V5M16 20V14M22 20V9"/>
-            </template>
-            <template v-else-if="section.path === '/geography'">
-              <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>
-            </template>
-            <template v-else><path d="M6 5h12M6 10h12M6 15h8M6 20h12"/></template>
-          </svg>
+          <span class="nav-ico" aria-hidden="true"><NavGlyph :name="section.path"/></span>
           <span v-if="!sidebarCollapsed" class="nav-name">{{ section.name }}</span>
         </RouterLink>
       </nav>
       <RouterLink class="staff-access-link" :to="workspaceTarget('/admin')" :aria-label="accountLinkLabel"
         :title="sidebarCollapsed ? accountLinkLabel : undefined">
-        <svg class="nav-glyph" viewBox="0 0 24 24" width="21" height="21" fill="none"
-          stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path v-if="persona==='administrator'" d="M12 3 19 6v5c0 5-3.5 8.3-7 10-3.5-1.7-7-5-7-10V6l7-3Z"/>
-          <template v-else><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></template>
-          <path v-if="persona==='administrator'" d="M9 12h6m-3-3v6"/>
-        </svg>
+        <span class="nav-ico" aria-hidden="true"><NavGlyph :name="persona==='administrator'?'account-admin':'account'"/></span>
         <span v-if="!sidebarCollapsed" class="staff-link-name">{{accountLinkLabel}} <span aria-hidden="true">→</span></span>
       </RouterLink>
       <div v-if="!sidebarCollapsed" class="sidebar-base">

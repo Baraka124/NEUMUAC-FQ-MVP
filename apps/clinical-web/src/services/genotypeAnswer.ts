@@ -10,8 +10,10 @@ import type {TrialSearch} from './liveTrials';
 import {STATUS_LABEL as TRIAL_STATUS,phaseLabel} from './liveTrials';
 
 export type LabelStatus='eligible'|'not_eligible'|'undetermined'|'check';
-export interface LabelAnswer{readonly product:string;readonly status:LabelStatus;readonly basis:string;readonly flag:string|null;readonly minAge:number;readonly source:string}
-export interface RegimenAnswer{readonly id:'eti'|'alyftrek';readonly name:string;readonly us:LabelAnswer;readonly eu:LabelAnswer}
+export interface LabelAnswer{readonly product:string;readonly status:LabelStatus;readonly basis:string;readonly flag:string|null;readonly minAge:number;readonly ageText:string;readonly source:string}
+export type RegimenId='eti'|'alyftrek'|'ivacaftor'|'tezacaftor_ivacaftor'|'lumacaftor_ivacaftor';
+export const REGIMEN_SHORT:Readonly<Record<RegimenId,string>>=Object.freeze({eti:'ETI',alyftrek:'Alyftrek',ivacaftor:'Ivacaftor',tezacaftor_ivacaftor:'Tez/iva',lumacaftor_ivacaftor:'Lum/iva'});
+export interface RegimenAnswer{readonly id:RegimenId;readonly name:string;readonly us:LabelAnswer;readonly eu:LabelAnswer}
 export interface SourceVerdict{readonly value:string|null;readonly tone:string|null;readonly release:string|null;readonly stars:number|null;readonly accession:string|null;readonly reviewStatus:string|null}
 export interface AlleleAnswer{
  readonly id:number;readonly legacyName:string;readonly proteinName:string|null;readonly cdnaName:string|null;readonly cftrClass:string|null;
@@ -35,7 +37,7 @@ function label(v:unknown):LabelAnswer|null{
  if(!isObj(v))return null;
  const product=s(v.product,80),basis=s(v.basis),source=s(v.source,300),minAge=n(v.minAge);
  if(!product||!basis||!source||!OFFICIAL.test(source)||minAge===null||!STATUSES.includes(v.status as LabelStatus))return null;
- return Object.freeze({product,status:v.status as LabelStatus,basis,flag:s(v.flag),minAge,source});
+ return Object.freeze({product,status:v.status as LabelStatus,basis,flag:s(v.flag),minAge,ageText:s(v.ageText,40)??'age '+minAge+'+',source});
 }
 function verdict(v:unknown):SourceVerdict{
  const o=isObj(v)?v:{};
@@ -56,9 +58,10 @@ export function decodeGenotypeAnswer(p:unknown):GenotypeAnswer{
  const a=p.alleles.map(allele);
  const regimens=p.regimens.filter(isObj).flatMap(r=>{
   const us=label(r.us),eu=label(r.eu);
-  return (r.id==='eti'||r.id==='alyftrek')&&s(r.name,120)&&us&&eu?[Object.freeze({id:r.id,name:r.name as string,us,eu}) as RegimenAnswer]:[];
+  return typeof r.id==='string'&&r.id in REGIMEN_SHORT&&s(r.name,120)&&us&&eu?[Object.freeze({id:r.id as RegimenId,name:r.name as string,us,eu}) as RegimenAnswer]:[];
  });
- if(a.length!==2||!a[0]||!a[1]||regimens.length!==2)throw new Error('The genotype answer could not be verified.');
+ // ETI and Alyftrek are always answered; the older regimens (rule v3) are added when the server sends them.
+ if(a.length!==2||!a[0]||!a[1]||!regimens.some(r=>r.id==='eti')||!regimens.some(r=>r.id==='alyftrek'))throw new Error('The genotype answer could not be verified.');
  return Object.freeze({rule:s(p.rule,40)??'',computedAt:s(p.computedAt,40)??'',alleles:Object.freeze([a[0],a[1]]) as readonly [AlleleAnswer,AlleleAnswer],
   regimens:Object.freeze(regimens),jurisdictionNote:s(p.jurisdictionNote)??'',notice:s(p.notice)??''});
 }
@@ -95,7 +98,7 @@ const sourceLine=(v:SourceVerdict,kind:'cftr2'|'clinvar'):string=>{
  if(kind==='cftr2')return v.value+(v.release?' (release '+v.release+')':'');
  return v.value+(v.stars!==null?' · '+v.stars+'★':'')+(v.accession?' · '+v.accession:'');
 };
-const statusCell=(l:LabelAnswer):Inline=>[{text:STATUS_TEXT[l.status],strong:true},{text:' · '+l.product+', age '+l.minAge+'+. '+l.basis+(l.flag?' '+l.flag:'')}];
+const statusCell=(l:LabelAnswer):Inline=>[{text:STATUS_TEXT[l.status],strong:true},{text:' · '+l.product+', '+l.ageText+'. '+l.basis+(l.flag?' '+l.flag:'')}];
 
 /** The designed PDF: answer first, then the evidence behind it. */
 export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null):ExportDocument{

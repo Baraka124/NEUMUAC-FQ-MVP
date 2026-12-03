@@ -20,6 +20,18 @@ describe('genotype answer',()=>{
   expect(g.regimens[0]!.eu.flag).toBe('Confirm with the CF team.');
   expect(g.alleles[1].cftr2.value).toBe('Non CF-causing');
  });
+ it('accepts the older regimens from rule v3 with their age wording, and ignores unknown ones',()=>{
+  const v3={...payload,rule:'genotype-answer-v3',regimens:[...payload.regimens,
+   {id:'ivacaftor',name:'Ivacaftor (monotherapy)',us:{...label('Kalydeco','eligible','https://www.accessdata.fda.gov/k',0),ageText:'from 1 month'},
+    eu:{...label('Kalydeco','eligible','https://www.ema.europa.eu/en/medicines/human/EPAR/kalydeco',0),ageText:'from 1 month'}},
+   {id:'lumacaftor_ivacaftor',name:'Lumacaftor / ivacaftor',us:label('Orkambi','not_eligible','https://www.accessdata.fda.gov/o',1),eu:label('Orkambi','not_eligible','https://www.ema.europa.eu/o',1)},
+   {id:'made_up',name:'X',us:label('X','eligible','https://www.accessdata.fda.gov/x'),eu:label('X','eligible','https://www.ema.europa.eu/x')}]};
+  const g=decodeGenotypeAnswer(v3);
+  expect(g.regimens.map(r=>r.id)).toEqual(['eti','alyftrek','ivacaftor','lumacaftor_ivacaftor']);
+  expect(g.regimens[2]!.eu.ageText).toBe('from 1 month');expect(g.regimens[3]!.eu.ageText).toBe('age 1+');
+  const doc=genotypeAnswerDocument(g,null);
+  expect(JSON.stringify(doc)).toContain('Kalydeco, from 1 month.');
+ });
  it('refuses label links that are not the official regulators',()=>{
   const bad={...payload,regimens:[{...payload.regimens[0],eu:{...payload.regimens[0]!.eu,source:'https://example.com/kaftrio'}},payload.regimens[1]]};
   expect(()=>decodeGenotypeAnswer(bad)).toThrow();
