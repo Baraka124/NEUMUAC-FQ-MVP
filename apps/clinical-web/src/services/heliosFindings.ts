@@ -46,6 +46,25 @@ export class HeliosFindingsError extends Error{
 }
 
 export const FINDINGS_PAGE_SIZE=25;
+/** HELIOS helper: the server checks a finding against every official source the platform holds. */
+export type VerifyStance='supports'|'contradicts'|'silent';
+export type VerifyVerdict='supported'|'contradicted'|'conflict'|'undecided';
+export type FindingVerification=Readonly<{findingId:string;verdict:VerifyVerdict;reason:string;computedAt:string;
+ checks:readonly Readonly<{source:string;date:string;says:string;stance:VerifyStance}>[]}>;
+const VERDICTS:readonly VerifyVerdict[]=['supported','contradicted','conflict','undecided'];
+const STANCES:readonly VerifyStance[]=['supports','contradicts','silent'];
+export function decodeVerification(raw:unknown,expectedId:string):FindingVerification{
+ const r=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw as Record<string,unknown>:null;
+ const str=(v:unknown,max=400)=>typeof v==='string'&&v.length<=max?v:null;
+ if(!r||id(r.findingId)!==expectedId||!VERDICTS.includes(r.verdict as VerifyVerdict)||!str(r.reason)||!Array.isArray(r.checks))
+  throw new HeliosFindingsError('uncertain','The verification could not be read.');
+ const checks=r.checks.flatMap(c=>{
+  const o=c&&typeof c==='object'?c as Record<string,unknown>:{};
+  const source=str(o.source,120),says=str(o.says),date=str(o.date,60)??'';
+  return source&&says&&STANCES.includes(o.stance as VerifyStance)?[Object.freeze({source,date,says,stance:o.stance as VerifyStance})]:[];
+ });
+ return Object.freeze({findingId:expectedId,verdict:r.verdict as VerifyVerdict,reason:r.reason as string,computedAt:str(r.computedAt,40)??'',checks:Object.freeze(checks)});
+}
 const idPattern=/^[1-9][0-9]{0,17}$/;
 const itemTypePattern=/^[A-Z_]{3,40}$/;
 const control=/[\u0000-\u001f]/;
@@ -263,6 +282,9 @@ export function createHeliosFindingsClient(
    if(!r||id(r.id)!==finding.id||r.status!==input.decision||typeof r.applied!=='boolean')
     throw new HeliosFindingsError('uncertain','Decision not confirmed. Reload the queue.');
    return {applied:r.applied};
+  },
+  async verify(finding:HeliosFinding,signal?:AbortSignal):Promise<FindingVerification>{
+   return decodeVerification(await rpc('nfq_helios_verify',{p_item_id:finding.id},signal),finding.id);
   },
   async revalidate():Promise<number>{
    const raw=await rpc('nfq_helios_revalidate',{});
