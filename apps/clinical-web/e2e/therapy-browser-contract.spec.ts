@@ -155,6 +155,12 @@ test('genotype answer: EU and FDA labels side by side, trials for the rarer alle
    ?{allele:{id:1,legacyName:'E831X'},euLabels:{alyftrekTable4:[{name:'E831X',clinical:false,nonCanonicalSplice:true}]},usLabels:{},classI:{listed:false},laboratory:{bihler2026:null}}
    :{allele:{id:35,legacyName:'3120+1G->A'},euLabels:{alyftrekTable4:null},usLabels:{},classI:{listed:true,group:'T',meaning:'True class I (no CFTR protein)'},laboratory:{bihler2026:null}})});
  });
+ await page.route(/\/rest\/v1\/rpc\/nfq_es_financing/,async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  asked.push(route.request().method()+' sns');
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify([
+   {regimenId:'eti',product:'Kaftrio + Kalydeco',scope:'At least one non-Class I CFTR mutation.',ages:'from 2 years',outside:null,conditions:'Hospital dispensing.',decision:'CIPM session 269, 28 Apr 2026.',sourceLabel:'Acuerdos CIPM 269',sourceUrl:'https://vsf-iwsold-pro-portal.sanidad.gob.es/a.pdf',checkedOn:'2026-12-04'}])});
+ });
  await page.goto('/#/genotype?a=1&b=35');
  const box=page.getByTestId('genotype-answer');
  await expect(box.getByRole('heading',{level:2})).toHaveText('E831X / 3120+1G->A');
@@ -163,6 +169,10 @@ test('genotype answer: EU and FDA labels side by side, trials for the rarer alle
  await expect(eti.getByRole('cell').nth(1)).toContainText('Outside the label');
  await expect(eti.getByRole('cell').nth(1)).toContainText('Both alleles are class I');
  await expect(box.getByTestId('genotype-regimen-alyftrek').getByRole('cell').nth(2)).toContainText('Check the label');
+ // Spain (SNS) financing sits under the EU decision and follows it.
+ await expect(eti.getByTestId('sns-eti')).toContainText('Not financed for this genotype');
+ await expect(eti.getByTestId('sns-eti').getByRole('link',{name:'Acuerdos CIPM 269'})).toHaveAttribute('href','https://vsf-iwsold-pro-portal.sanidad.gob.es/a.pdf');
+ await expect(box.getByTestId('sns-alyftrek')).toHaveCount(0);
  await expect(box).toContainText('NCT05000001');
  // Evidence passport: each allele carries the further official sources, and the PDF says the same.
  await expect(box.getByTestId('genotype-allele-1').getByTestId('passport-eu')).toHaveText('Alyftrek Table 4 · extrapolated (splice)');
@@ -172,7 +182,8 @@ test('genotype answer: EU and FDA labels side by side, trials for the rarer alle
  await box.getByTestId('genotype-answer-pdf').click();
  await expect(page.getByRole('dialog')).toContainText('E831X / 3120+1G->A');
  await expect(page.getByRole('dialog')).toContainText('Evidence passport');
- expect(asked.sort()).toEqual(['GET ?p_allele1=1&p_allele2=35','GET ?p_variant=1','GET ?p_variant=35']);
+ await expect(page.getByRole('dialog')).toContainText('Spain · SNS:');
+ expect(asked.sort()).toEqual(['GET ?p_allele1=1&p_allele2=35','GET ?p_variant=1','GET ?p_variant=35','GET sns']);
 });
 
 test('pair status remains failed until the actual therapy evidence retry succeeds',async({page})=>{

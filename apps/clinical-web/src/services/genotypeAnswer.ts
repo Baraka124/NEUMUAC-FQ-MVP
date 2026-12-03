@@ -3,6 +3,7 @@
  * two highly effective modulators under the FDA label and the EU (EMA) authorisation. Read-only
  * (GET) and stateless: nothing about the person is stored anywhere.
  */
+import {snsLine,type EsFinancing} from './esFinancing';
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {SourceCheckInput} from './liveSourceCheck';
 import {inline,type Block,type ExportDocument,type Inline,safeFilename,nowIso} from '../documents/model';
@@ -102,14 +103,16 @@ const sourceLine=(v:SourceVerdict,kind:'cftr2'|'clinvar'):string=>{
 const statusCell=(l:LabelAnswer):Inline=>[{text:STATUS_TEXT[l.status],strong:true},{text:' · '+l.product+', '+l.ageText+'. '+l.basis+(l.flag?' '+l.flag:'')}];
 
 /** The designed PDF: answer first, then the evidence behind it. */
-export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null]):ExportDocument{
+export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
   {type:'heading',level:2,text:'Modulators: FDA label and EU authorisation'},
   {type:'table',columns:[{label:'Medicine'},{label:'EU (EMA) — applies in Spain'},{label:'US (FDA)'}],
-   rows:g.regimens.map(r=>[inline(r.name,{strong:true}),statusCell(r.eu),statusCell(r.us)])},
-  {type:'list',items:g.regimens.flatMap(r=>[[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source}],[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source}]] as Inline[])},
+   rows:g.regimens.map(r=>{const f=sns?.get(r.id);
+    return [inline(r.name,{strong:true}),f?[...statusCell(r.eu),{text:' Spain · SNS: ',strong:true},{text:snsLine(f,r.eu.status).text}] as Inline:statusCell(r.eu),statusCell(r.us)];})},
+  {type:'list',items:g.regimens.flatMap(r=>{const f=sns?.get(r.id);
+   return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source}],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl}]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source}]] as Inline[];})},
   {type:'heading',level:2,text:'Alleles'},
   {type:'table',columns:[{label:''},{label:'Allele 1'},{label:'Allele 2'}],rows:[
    [inline('Legacy name'),inline(a.legacyName,{strong:true}),inline(b.legacyName,{strong:true})],

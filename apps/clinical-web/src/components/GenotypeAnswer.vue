@@ -7,6 +7,8 @@ import {classText,configuredGenotypeAnswer,genotypeAnswerDocument,REGIMEN_SHORT,
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
+import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
+import type {RegimenId} from '../services/genotypeAnswer';
 
 const props=defineProps<{first:string;second:string}>();
 const load=configuredGenotypeAnswer();
@@ -15,6 +17,10 @@ const passports=ref<readonly [AllelePassport|null,AllelePassport|null]>([null,nu
 const answer=ref<GenotypeAnswer|null>(null);
 const state=ref<'loading'|'ready'|'error'>('loading');
 const trials=ref<TrialSearch|null>(null);
+// Spain: SNS financing per regimen. Reference data, loaded once; the answer stands without it.
+const loadSns=configuredEsFinancing();
+const sns=ref<ReadonlyMap<RegimenId,EsFinancing>|null>(null);
+if(loadSns)void loadSns().then(m=>{sns.value=m;}).catch(()=>{});
 const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
 let ctl:AbortController|null=null;
 
@@ -41,7 +47,7 @@ const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
 const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
-function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value));}
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value));}
 </script>
 
 <template>
@@ -71,6 +77,10 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
       <span>{{l.basis}}</span>
       <em v-if="l.flag">{{l.flag}}</em>
       <a :href="l.source" target="_blank" rel="noopener noreferrer">Official text</a>
+      <span v-if="l===r.eu&&sns?.get(r.id)" class="nfq-ga-sns" :data-tone="snsLine(sns.get(r.id)!,l.status).tone" :data-testid="'sns-'+r.id">
+       <b>Spain · SNS</b> {{snsLine(sns.get(r.id)!,l.status).text}}
+       <a :href="sns.get(r.id)!.sourceUrl" target="_blank" rel="noopener noreferrer" :title="sns.get(r.id)!.decision">{{sns.get(r.id)!.sourceLabel}}</a>
+      </span>
      </span>
     </div>
    </div>
@@ -150,4 +160,8 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-allele dd[data-predicted]{font-style:italic}
 .nfq-ga-allele dd[data-lab="responsive"]{color:var(--nfq-brand);font-weight:600}
 .nfq-ga-sources{margin-top:8px;font-size:12px}
+.nfq-ga-sns{display:block;margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--nfq-sunken);font-size:12px;line-height:1.45;color:var(--nfq-ink-2)}
+.nfq-ga-sns b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--nfq-accent-text);margin-right:4px}
+.nfq-ga-sns[data-tone="no"] b{color:var(--nfq-ink-3)}
+.nfq-ga-sns a{display:block;margin-top:2px}
 </style>
