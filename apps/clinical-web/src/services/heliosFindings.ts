@@ -283,6 +283,19 @@ export function createHeliosFindingsClient(
     throw new HeliosFindingsError('uncertain','Decision not confirmed. Reload the queue.');
    return {applied:r.applied};
   },
+  /** Pre-computed verdicts (nightly) for the findings on screen, and totals per verdict. */
+  async verdicts(ids:readonly string[],signal?:AbortSignal):Promise<{byId:Readonly<Record<string,VerifyVerdict>>;totals:Readonly<Record<string,number>>}>{
+   if(!ids.length)return {byId:{},totals:{}};
+   const raw=await rpc('nfq_helios_verdicts',{p_ids:ids.slice(0,50).map(Number)},signal) as Record<string,unknown>|null;
+   const byId:Record<string,VerifyVerdict>={},totals:Record<string,number>={};
+   for(const it of Array.isArray(raw?.items)?raw!.items as unknown[]:[]){
+    const o=it&&typeof it==='object'?it as Record<string,unknown>:{};
+    const key=id(o.id);if(key&&VERDICTS.includes(o.verdict as VerifyVerdict))byId[key]=o.verdict as VerifyVerdict;
+   }
+   const t=raw?.totals&&typeof raw.totals==='object'?raw.totals as Record<string,unknown>:{};
+   for(const v of VERDICTS)if(typeof t[v]==='number'&&Number.isSafeInteger(t[v]))totals[v]=t[v] as number;
+   return {byId:Object.freeze(byId),totals:Object.freeze(totals)};
+  },
   async verify(finding:HeliosFinding,signal?:AbortSignal):Promise<FindingVerification>{
    return decodeVerification(await rpc('nfq_helios_verify',{p_item_id:finding.id},signal),finding.id);
   },
