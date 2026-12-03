@@ -10,6 +10,7 @@ import {createLiveResearchHistorySource,type ResearchHistory} from '../services/
 import {recordedResearchChronology} from '../domain/recordedResearchChronology';
 import {recordedAuditCsv} from '../domain/recordedAuditExport';
 import ConflictReviewPreparation from '../components/ConflictReviewPreparation.vue';
+import ValidationStudy from '../components/ValidationStudy.vue';
 
 const route=useRoute(),router=useRouter();
 const config=readConfigFromEnvironment();
@@ -136,6 +137,8 @@ function exportCsv():void{
     <p>Access may be restricted by the database. Unavailable, truncated or inconsistent histories are never replaced with estimated counts, synthetic activity or a partial report.</p>
    </ContextHelp>
   </header>
+
+  <ValidationStudy full/>
 
   <section class="nfq-audit-picker" aria-labelledby="nfq-audit-lookup-heading">
    <div class="nfq-audit-picker-head">
