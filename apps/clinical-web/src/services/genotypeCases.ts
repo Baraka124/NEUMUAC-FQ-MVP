@@ -1,12 +1,15 @@
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
-import {decodeGenotypeVerdict,type GenotypeVerdict} from './genotypeInterpretation';
+import {decodeGenotypeAnswer,REGIMEN_SHORT,type GenotypeAnswer,type RegimenId} from './genotypeAnswer';
 
 /**
  * NFQ-040 — saved genotype cases. Reads and writes go only through the database
  * functions nfq_genotype_case_save/list/get/archive (signed-in research members;
- * direct table access is closed). A case stores a verdict snapshot so the MDT
- * report can be reproduced exactly. Case codes must not carry patient identifiers.
+ * direct table access is closed). A case freezes the genotype answer at the moment it is
+ * saved (the server refuses later edits), so the MDT report shows exactly what the team saw.
+ * Opening a case also returns today's answer and whether it differs. Cases saved under the
+ * retired original rules keep their stored verdict, labelled with that rule.
+ * Case codes must not carry patient identifiers.
  */
 export const CASE_CODE_PATTERN=/^[A-Za-z0-9_-]{1,24}$/;
 export const CASE_NOTE_MAX=500;
@@ -14,11 +17,20 @@ export const CASE_NOTE_MAX=500;
 export interface SavedCaseSummary{
  readonly id:string;readonly caseCode:string|null;readonly note:string|null;readonly savedAt:string;
  readonly allele1Id:string;readonly allele2Id:string;readonly allele1Name:string;readonly allele2Name:string;
- readonly ruleVersion:string;readonly label:string;readonly category:string;
+ readonly ruleVersion:string;
+ /** EU status per medicine, as frozen when saved; null for a case saved under the retired original rules. */
+ readonly eu:Readonly<Partial<Record<RegimenId,string>>>|null;
 }
+/** A case saved before 4 Dec 2026 under the retired original rules (FDA-label oriented). */
+export interface RetiredVerdict{readonly rule:string;readonly label:string;readonly eligible:readonly string[];readonly summary:string}
 export interface SavedCase{
  readonly id:string;readonly caseCode:string|null;readonly note:string|null;readonly savedAt:string;
- readonly author:string;readonly verdict:GenotypeVerdict;
+ readonly author:string;readonly ruleVersion:string;
+ /** The answer frozen at saving; null only for a retired-rule case. */
+ readonly answer:GenotypeAnswer|null;
+ readonly retired:RetiredVerdict|null;
+ /** The answer under today's rules, and whether it differs from the frozen one. */
+ readonly current:GenotypeAnswer;readonly changed:boolean;
 }
 export class GenotypeCaseError extends Error{
  constructor(readonly kind:'invalid'|'forbidden'|'not-found'|'unavailable',message:string){super(message);this.name='GenotypeCaseError';}
@@ -42,13 +54,28 @@ export function decodeCaseSummaries(payload:unknown):SavedCaseSummary[]{
   if(!isObj(r))throw bad();
   return Object.freeze({id:sid(r.id),caseCode:os(r.caseCode,24),note:os(r.note,500),savedAt:s(r.savedAt,60),
    allele1Id:sid(r.allele1Id),allele2Id:sid(r.allele2Id),allele1Name:s(r.allele1Name,200),allele2Name:s(r.allele2Name,200),
-   ruleVersion:s(r.ruleVersion,40),label:s(r.label,80),category:s(r.category,40)});
+   ruleVersion:s(r.ruleVersion,40),eu:euOf(r.eu)});
  });
 }
+function euOf(v:unknown):Readonly<Partial<Record<RegimenId,string>>>|null{
+ if(v===null||v===undefined)return null;
+ if(!isObj(v))throw bad();
+ const o:Partial<Record<RegimenId,string>>={};
+ for(const [k,x] of Object.entries(v))if(k in REGIMEN_SHORT&&typeof x==='string'&&x.length<=20)o[k as RegimenId]=x;
+ return Object.freeze(o);
+}
+function answerOf(v:unknown):GenotypeAnswer{try{return decodeGenotypeAnswer(v);}catch{throw bad();}}
 export function decodeSavedCase(payload:unknown):SavedCase{
  if(!isObj(payload))throw bad();
+ const answer=payload.answer===null||payload.answer===undefined?null:answerOf(payload.answer);
+ const r=payload.retired;
+ const retired=isObj(r)?Object.freeze({rule:s(r.rule,40),label:s(r.label??'',120),summary:s(r.summary??'',400),
+  eligible:Object.freeze(Array.isArray(r.eligible)?r.eligible.filter((x):x is string=>typeof x==='string'&&x.length<=80):[])}):null;
+ if(!answer&&!retired)throw bad();
+ const ruleVersion=s(payload.ruleVersion,40);
+ if(answer&&answer.rule!==ruleVersion)throw bad();
  return Object.freeze({id:sid(payload.id),caseCode:os(payload.caseCode,24),note:os(payload.note,500),savedAt:s(payload.savedAt,60),
-  author:s(payload.author,200),verdict:decodeGenotypeVerdict(payload.verdict)});
+  author:s(payload.author,200),ruleVersion,answer,retired,current:answerOf(payload.current),changed:payload.changed===true});
 }
 
 export interface GenotypeCaseClient{

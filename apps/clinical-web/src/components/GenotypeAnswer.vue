@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // The genotype answer: what the two alleles mean and which highly effective modulators the EU
 // authorisation and the FDA label cover, with open trials. Nothing about the person is stored.
+// The same component shows a saved case: it is then given the answer frozen at saving
+// (`frozen`) instead of asking the server, so the page, the saved case and the MDT report
+// can only ever show one answer.
 import {onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
@@ -12,7 +15,7 @@ import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../service
 import {alleleCausality,configuredRoute,routeReason,type RouteStep} from '../services/rareRoute';
 import type {RegimenId} from '../services/genotypeAnswer';
 
-const props=defineProps<{first:string;second:string}>();
+const props=withDefaults(defineProps<{first?:string;second?:string;frozen?:GenotypeAnswer|null;saved?:CaseDetails|null;kicker?:string}>(),{first:'',second:'',frozen:null,saved:null,kicker:'Genotype answer'});
 const load=configuredGenotypeAnswer();
 const loadPassport=configuredPassport();
 const passports=ref<readonly [AllelePassport|null,AllelePassport|null]>([null,null]);
@@ -38,10 +41,13 @@ let ctl:AbortController|null=null;
 async function run(){
  ctl?.abort();const c=new AbortController();ctl=c;
  answer.value=null;trials.value=null;trialState.value='idle';passports.value=[null,null];
- if(!load){state.value='error';return;}
- state.value='loading';
- try{answer.value=await load(props.first,props.second,c.signal);state.value='ready';}
- catch{if(!c.signal.aborted)state.value='error';return;}
+ if(props.frozen){answer.value=props.frozen;state.value='ready';}
+ else{
+  if(!load||!props.first||!props.second){state.value='error';return;}
+  state.value='loading';
+  try{answer.value=await load(props.first,props.second,c.signal);state.value='ready';}
+  catch{if(!c.signal.aborted)state.value='error';return;}
+ }
  // The passport is extra evidence: if it cannot be fetched the answer still stands.
  if(loadPassport){const [a,b]=answer.value.alleles;
   void Promise.all([loadPassport(a.id,c.signal),loadPassport(b.id,c.signal)]).then(r=>{if(!c.signal.aborted)passports.value=[r[0],r[1]];}).catch(()=>{});}
@@ -49,7 +55,7 @@ async function run(){
  try{trials.value=await searchTrials(trialInput(answer.value),{signal:c.signal,limit:5});trialState.value='ready';}
  catch{if(!c.signal.aborted)trialState.value='error';}
 }
-watch(()=>[props.first,props.second],()=>void run(),{immediate:true});
+watch(()=>[props.first,props.second,props.frozen],()=>void run(),{immediate:true});
 onUnmounted(()=>ctl?.abort());
 
 const tone=(l:LabelAnswer)=>l.status==='eligible'?'yes':l.status==='not_eligible'?'no':'maybe';
@@ -58,19 +64,19 @@ const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
 const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
-function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value,route.value));}
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value,route.value,props.saved));}
 </script>
 
 <template>
  <section class="nfq-ga" aria-labelledby="nfq-ga-title" data-testid="genotype-answer">
   <header class="nfq-ga-head">
    <div>
-    <p class="nfq-ga-kicker">Genotype answer</p>
+    <p class="nfq-ga-kicker">{{kicker}}</p>
     <h2 id="nfq-ga-title">{{answer?answer.alleles[0].legacyName+' / '+answer.alleles[1].legacyName:'Preparing the answer…'}}</h2>
     <p v-if="answer" class="nfq-ga-note">{{answer.jurisdictionNote}}</p>
     <p v-if="answer?.phaseNote" class="nfq-ga-phase" data-testid="genotype-phase-note">{{answer.phaseNote}}</p>
    </div>
-   <button v-if="answer" type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">Preview answer · PDF</button>
+   <button v-if="answer" type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">{{saved?'MDT report · PDF':'Preview answer · PDF'}}</button>
   </header>
   <p v-if="state==='loading'" role="status" class="nfq-ga-muted">Applying the label rules…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-ga-muted">The genotype answer could not be prepared. <button type="button" class="nfq-ga-link" @click="run">Retry</button></p>
