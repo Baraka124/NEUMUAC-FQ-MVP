@@ -101,3 +101,33 @@ test('a case saved under the retired original rules is labelled, with today\'s a
  await expect(page.getByTestId('genotype-answer')).toHaveCount(1);
  await expect(page.getByTestId('genotype-answer')).toContainText('Answer under today\'s rules');
 });
+
+const CASE7={id:7,caseCode:'MDT-7',note:'Discussed at MDT',savedAt:'2026-12-04T16:00:00Z',author:'Test Admin',
+ ruleVersion:'genotype-answer-v4',answer:SAVED,retired:null,current:TODAY,changed:true};
+
+test('the MDT report PDF downloads in the browser',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_case_get')){await json(route,CASE7);return true;}
+  if(path.endsWith('/rpc/nfq_document_issue')){await route.fulfill({status:500,headers:cors,body:'{}'});return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype/report?case=7');
+ await page.getByTestId('genotype-answer').nth(0).getByTestId('genotype-answer-pdf').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByTestId('doc-preview-pdf').click()]);
+ expect(download.suggestedFilename()).toBe('neumuacFQ-case-MDT-7-W1282G-G542X.pdf');
+ const head=(await (await import('node:fs/promises')).readFile(await download.path())).subarray(0,5).toString();
+ expect(head).toBe('%PDF-');
+});
+
+test('a page older than the published version is told to reload, not given a generic failure',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_case_get')){await json(route,CASE7);return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype/report?case=7');
+ await page.route(/\/(documents\/pdf\.ts|assets\/pdf-[^/]*\.js)(\?.*)?$/,route=>route.fulfill({status:404,body:''}));
+ await page.getByTestId('genotype-answer').nth(0).getByTestId('genotype-answer-pdf').click();
+ await page.getByTestId('doc-preview-pdf').click();
+ await expect(page.getByRole('dialog')).toContainText('A newer version of NeumuacFQ is live. Reload the page, then download again.');
+ await expect(page.getByTestId('doc-preview-reload')).toBeVisible();
+});
