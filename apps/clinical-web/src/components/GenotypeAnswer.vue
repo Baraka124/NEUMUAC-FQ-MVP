@@ -8,6 +8,7 @@ import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} f
 import {openPreview} from '../documents/preview';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
 import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
+import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../services/safeStart';
 import type {RegimenId} from '../services/genotypeAnswer';
 
 const props=defineProps<{first:string;second:string}>();
@@ -21,6 +22,11 @@ const trials=ref<TrialSearch|null>(null);
 const loadSns=configuredEsFinancing();
 const sns=ref<ReadonlyMap<RegimenId,EsFinancing>|null>(null);
 if(loadSns)void loadSns().then(m=>{sns.value=m;}).catch(()=>{});
+// Before starting: the SmPC checks per medicine. Reference text, loaded once; the answer stands without it.
+const loadSafe=configuredSafeStart();
+const safe=ref<SafeStart|null>(null);
+if(loadSafe)void loadSafe().then(m=>{safe.value=m;}).catch(()=>{});
+const startable=(g:GenotypeAnswer)=>g.regimens.filter(r=>(r.eu.status==='eligible'||r.eu.status==='check')&&safe.value?.byRegimen.has(r.id));
 const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
 let ctl:AbortController|null=null;
 
@@ -47,7 +53,7 @@ const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
 const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
-function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value));}
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value));}
 </script>
 
 <template>
@@ -96,6 +102,24 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      </ul>
     </div>
    </div>
+
+   <section v-if="safe&&startable(answer).length" class="nfq-ga-safe" aria-labelledby="nfq-ga-safe-title" data-testid="genotype-safe-start">
+    <h3 id="nfq-ga-safe-title" class="nfq-ga-h3">Before starting · EU product information</h3>
+    <p class="nfq-ga-muted">What each product information asks before and after starting, for the medicines within or close to the EU label. Nothing about the patient is asked or kept.</p>
+    <details v-for="r in startable(answer)" :key="r.id" class="nfq-ga-safe-med" :data-testid="'safe-start-'+r.id">
+     <summary><b>{{REGIMEN_SHORT[r.id]}}</b> · {{r.eu.product}}</summary>
+     <div v-for="g in grouped(safe.byRegimen.get(r.id)!)" :key="g.title" class="nfq-ga-safe-group">
+      <h4>{{g.title}}</h4>
+      <dl>
+       <div v-for="i in g.items" :key="i.topic"><dt>{{TOPIC_LABEL[i.topic]}}</dt><dd>{{i.recommendation}} <small>SmPC {{i.section}}</small></dd></div>
+      </dl>
+     </div>
+     <a :href="safe.byRegimen.get(r.id)![0]!.sourceUrl" target="_blank" rel="noopener noreferrer">{{safe.byRegimen.get(r.id)![0]!.sourceLabel}}</a>
+    </details>
+    <ul v-if="safe.general.length" class="nfq-ga-safe-general">
+     <li v-for="i in safe.general" :key="i.topic"><b>{{TOPIC_LABEL[i.topic]}}.</b> {{i.recommendation}} <a :href="i.sourceUrl" target="_blank" rel="noopener noreferrer">ECFS, {{i.section}}</a></li>
+    </ul>
+   </section>
 
    <h3 class="nfq-ga-h3">The two alleles · evidence passport</h3>
    <div class="nfq-ga-alleles">
@@ -174,6 +198,20 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-evidence li+li{margin-top:4px}
 .nfq-ga-evidence li[data-finding="reduced"] b{color:var(--nfq-danger,var(--nfq-ink))}
 .nfq-ga-evidence a{margin-left:4px}
+.nfq-ga-safe{margin-top:6px}
+.nfq-ga-safe-med{border:1px solid var(--nfq-line);border-radius:10px;margin-top:8px;background:var(--nfq-paper)}
+.nfq-ga-safe-med summary{cursor:pointer;padding:10px 14px;font-size:14px;min-height:24px}
+.nfq-ga-safe-med[open] summary{border-bottom:1px solid var(--nfq-line)}
+.nfq-ga-safe-med>a{display:inline-block;margin:0 14px 12px;font-size:12.5px}
+.nfq-ga-safe-group{padding:8px 14px 2px}
+.nfq-ga-safe-group h4{margin:4px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--nfq-accent-text)}
+.nfq-ga-safe-group dl{margin:0;display:grid;gap:6px}
+.nfq-ga-safe-group dl div{display:grid;grid-template-columns:200px 1fr;gap:10px;font-size:13px;line-height:1.5}
+.nfq-ga-safe-group dt{color:var(--nfq-ink-2);font-weight:600}
+.nfq-ga-safe-group dd{margin:0}
+.nfq-ga-safe-group small{color:var(--nfq-ink-3);white-space:nowrap}
+.nfq-ga-safe-general{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--nfq-ink-2)}
+@media(max-width:620px){.nfq-ga-safe-group dl div{grid-template-columns:1fr;gap:2px}}
 .nfq-ga-notice{margin:16px 0 0;font-size:12.5px;color:var(--nfq-ink-2);background:var(--nfq-sunken);border-radius:8px;padding:8px 12px}
 .nfq-ga-link{font:inherit;background:none;border:0;padding:0 4px;color:var(--nfq-accent-text);text-decoration:underline;cursor:pointer;min-height:40px}
 @media (max-width:720px){.nfq-ga-row{grid-template-columns:1fr}.nfq-ga-row.head{display:none}.nfq-ga-cell{border-top:0!important}.nfq-ga-head{flex-direction:column}}
