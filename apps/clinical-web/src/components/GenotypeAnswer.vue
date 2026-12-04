@@ -9,6 +9,7 @@ import {openPreview} from '../documents/preview';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
 import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
 import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../services/safeStart';
+import {alleleCausality,configuredRoute,routeReason,type RouteStep} from '../services/rareRoute';
 import type {RegimenId} from '../services/genotypeAnswer';
 
 const props=defineProps<{first:string;second:string}>();
@@ -26,6 +27,10 @@ if(loadSns)void loadSns().then(m=>{sns.value=m;}).catch(()=>{});
 const loadSafe=configuredSafeStart();
 const safe=ref<SafeStart|null>(null);
 if(loadSafe)void loadSafe().then(m=>{safe.value=m;}).catch(()=>{});
+// Outside the label: ECFS next steps and the Spanish route, when no modulator is within the EU label.
+const loadRoute=configuredRoute();
+const route=ref<readonly RouteStep[]|null>(null);
+if(loadRoute)void loadRoute().then(m=>{route.value=m;}).catch(()=>{});
 const startable=(g:GenotypeAnswer)=>g.regimens.filter(r=>(r.eu.status==='eligible'||r.eu.status==='check')&&safe.value?.byRegimen.has(r.id));
 const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
 let ctl:AbortController|null=null;
@@ -53,7 +58,7 @@ const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
 const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
-function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value));}
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value,route.value));}
 </script>
 
 <template>
@@ -102,6 +107,19 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      </ul>
     </div>
    </div>
+
+   <section v-if="route?.length&&routeReason(answer)" class="nfq-ga-route" aria-labelledby="nfq-ga-route-title" data-testid="genotype-rare-route">
+    <h3 id="nfq-ga-route-title" class="nfq-ga-h3">Beyond the label · next steps</h3>
+    <p class="nfq-ga-route-why" data-testid="genotype-rare-route-why">{{routeReason(answer)}}</p>
+    <ol>
+     <li v-for="st in route" :key="st.key" :data-testid="'route-'+st.key">
+      <b>{{st.title}}</b>
+      <span>{{st.body}}</span>
+      <span v-if="st.key==='confirm'" class="nfq-ga-route-alleles">{{answer.alleles.map(alleleCausality).join(' ')}}</span>
+      <small><a :href="st.sourceUrl" target="_blank" rel="noopener noreferrer">{{st.sourceLabel}}</a><template v-if="st.extra"> · <a :href="st.extra.url" target="_blank" rel="noopener noreferrer">{{st.extra.label}}</a></template></small>
+     </li>
+    </ol>
+   </section>
 
    <section v-if="safe&&startable(answer).length" class="nfq-ga-safe" aria-labelledby="nfq-ga-safe-title" data-testid="genotype-safe-start">
     <h3 id="nfq-ga-safe-title" class="nfq-ga-h3">Before starting · EU product information</h3>
@@ -198,6 +216,14 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-evidence li+li{margin-top:4px}
 .nfq-ga-evidence li[data-finding="reduced"] b{color:var(--nfq-danger,var(--nfq-ink))}
 .nfq-ga-evidence a{margin-left:4px}
+.nfq-ga-route{margin-top:6px;border:1px solid var(--nfq-line-strong);border-radius:12px;padding:4px 16px 12px;background:var(--nfq-paper)}
+.nfq-ga-route-why{margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--nfq-ink)}
+.nfq-ga-route ol{margin:6px 0 0;padding-left:22px;display:grid;gap:10px}
+.nfq-ga-route li{font-size:13px;line-height:1.55}
+.nfq-ga-route li b{display:block;font-size:13.5px}
+.nfq-ga-route li span{display:block;color:var(--nfq-ink-2)}
+.nfq-ga-route-alleles{margin-top:2px;font-weight:600;color:var(--nfq-ink)!important}
+.nfq-ga-route li small{display:block;margin-top:2px;font-size:12px}
 .nfq-ga-safe{margin-top:6px}
 .nfq-ga-safe-med{border:1px solid var(--nfq-line);border-radius:10px;margin-top:8px;background:var(--nfq-paper)}
 .nfq-ga-safe-med summary{cursor:pointer;padding:10px 14px;font-size:14px;min-height:24px}
