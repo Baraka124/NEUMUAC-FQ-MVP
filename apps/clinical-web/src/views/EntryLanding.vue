@@ -38,7 +38,6 @@ const sources=computed(()=>{const v=q.value?.versions;if(!v)return [];return [
  {name:'FDA',what:'Modulator label, Table 6',when:v.fdaTable6?'Revision '+v.fdaTable6:'—'},
  {name:'PubMed',what:'Literature watch',when:v.literature?'Read to '+day(v.literature.to):'—'},
 ];});
-const catalogueVersion=computed(()=>q.value?.versions?.catalogue?.version??null);
 
 const day=(iso:string|undefined|null)=>{if(!iso)return '';const d=new Date(iso.length===10?iso+'T00:00:00Z':iso);
  return Number.isNaN(d.getTime())?iso:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});};
@@ -48,9 +47,9 @@ const EXAMPLES=['F508del','p.Gly542Ter','c.3909C>G','ΔF508'];
 const TOOLS=[
  {to:'/variants',name:'Variant records',text:'Any notation, official verdicts side by side, literature and record history'},
  {to:'/genotype',name:'Genotype answer',text:'Two alleles: EU and FDA labels, Spain\'s financing, trials and a PDF'},
- {to:'/evidence',name:'Scientific references',text:'Graded by study design, checked against the indexed abstract'},
+ {to:'/evidence',name:'Scientific references',text:'Graded by study design, with the abstract at hand'},
  {to:'/geography',name:'Geographic atlas',text:'Spain-first regional map of recorded variants'},
- {to:'/quality',name:'Quality and validation',text:'Nightly measurement and a validation report'},
+ {to:'/quality',name:'Quality and validation',text:'Agreement with reference databases and a validation report'},
 ] as const;
 </script>
 
@@ -112,10 +111,9 @@ const TOOLS=[
           
           <aside class="nfq-l2-card" aria-labelledby="nfq-l2-card-title" data-testid="entry-sources">
             <div class="nfq-l2-card-top">
-              <p class="nfq-l2-live"><span aria-hidden="true"></span>{{measured?'Checked '+measured:'Checked nightly'}}</p>
-              <p class="nfq-l2-card-kind">{{catalogueVersion?'Catalogue version '+catalogueVersion:'Catalogue'}}</p>
+              <p class="nfq-l2-live"><span aria-hidden="true"></span>{{measured?'Updated '+measured:'Up to date'}}</p>
             </div>
-            <h2 id="nfq-l2-card-title">Built from official sources</h2>
+            <h2 id="nfq-l2-card-title">Aligned with the latest references</h2>
             <ul v-if="sources.length" class="nfq-l2-sources">
               <li v-for="x in sources" :key="x.name"><strong>{{x.name}}</strong><span>{{x.what}}</span><time>{{x.when}}</time></li>
             </ul>
@@ -128,28 +126,28 @@ const TOOLS=[
 
     <section class="nfq-l2-proof" aria-labelledby="nfq-portal-proof-title" data-testid="entry-proof">
       <div class="nfq-l2-proof-head">
-        <p class="nfq-portal-kicker">MEASURED{{measured?' '+measured.toUpperCase():' NIGHTLY'}}</p>
-        <h2 id="nfq-portal-proof-title">The catalogue is checked every night</h2>
-        <RouterLink to="/quality" class="nfq-portal-proof-link">How it is measured <span aria-hidden="true">→</span></RouterLink>
+        <p class="nfq-portal-kicker">QUALITY</p>
+        <h2 id="nfq-portal-proof-title">Consistent with the reference databases</h2>
+        <RouterLink to="/quality" class="nfq-portal-proof-link">Quality report <span aria-hidden="true">→</span></RouterLink>
       </div>
       <dl v-if="q">
         <div><dt>Agreement with CFTR2 and ClinVar</dt><dd>{{pct(q.sources.agree,q.sources.comparable)}}%</dd><small>{{q.sources.agree.toLocaleString('en-GB')}} of {{q.sources.comparable.toLocaleString('en-GB')}} comparable variants</small></div>
         <div><dt>Variant names that resolve</dt><dd>{{q.benchmark.passed}} / {{q.benchmark.total}}</dd><small>Every name CFTR2 gives its 100 most common variants</small></div>
         <div><dt>Variants in the catalogue</dt><dd>{{q.sources.variants.toLocaleString('en-GB')}}</dd><small>Each with its sources and their dates</small></div>
       </dl>
-      <p v-else class="nfq-portal-proof-wait">Agreement with CFTR2 and ClinVar, name resolution and data versions are measured by the database every night.</p>
+      <p v-else class="nfq-portal-proof-wait">Agreement with CFTR2 and ClinVar and variant name resolution appear here.</p>
     </section>
 
     <section v-if="example" class="nfq-l3-show" aria-labelledby="nfq-l3-show-title" data-testid="entry-genotype-example">
       <div class="nfq-l3-show-copy">
         <p class="nfq-portal-kicker">GENOTYPE ANSWER</p>
         <h2 id="nfq-l3-show-title">One genotype.<br/>Every answer that applies.</h2>
-        <p>Enter two alleles and see each modulator under the EU authorisation, the FDA label and Spain's public financing, every line with its official source. Computed live; nothing about the person is stored.</p>
+        <p>Enter two alleles and see each modulator under the EU authorisation, the FDA label and Spain's public financing, aligned with the current EMA, FDA and Ministry of Health texts. Nothing about the person is stored.</p>
         <RouterLink :to="{path:'/genotype',query:{a:EXAMPLE.a,b:EXAMPLE.b}}" class="nfq-l3-show-link">Open this genotype <span aria-hidden="true">→</span></RouterLink>
       </div>
       <figure class="nfq-l3-device">
         <figcaption>
-          <span class="nfq-l3-device-kicker"><i aria-hidden="true"></i>Live answer</span>
+          <span class="nfq-l3-device-kicker"><i aria-hidden="true"></i>Example</span>
           <strong>{{example.alleles[0].legacyName}} / {{example.alleles[1].legacyName}}</strong>
         </figcaption>
         <div class="nfq-l3-grid" role="table" :aria-label="'Modulators for '+example.alleles[0].legacyName+' / '+example.alleles[1].legacyName">
@@ -161,7 +159,7 @@ const TOOLS=[
             <span role="cell"><em v-if="snsChip(r.id,r.eu.status)" :data-tone="snsChip(r.id,r.eu.status)!.tone">{{snsChip(r.id,r.eu.status)!.t}}</em><em v-else data-tone="wait">—</em></span>
           </div>
         </div>
-        <p class="nfq-l3-device-foot">Sources: EMA product information, FDA prescribing information, Ministerio de Sanidad (CIPM). Not a prescription.</p>
+        <p class="nfq-l3-device-foot">Aligned with EMA, FDA and Ministerio de Sanidad. Not a prescription.</p>
       </figure>
     </section>
 
