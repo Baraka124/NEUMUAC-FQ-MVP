@@ -62,6 +62,11 @@ defineProps<{name:string}>();
    <circle class="g-fill" cx="12" cy="8" r="4"/>
    <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a7.5 7.5 0 0 1 15 0v1"/>
   </template>
+  <!-- Quality and validation: a measured seal -->
+  <template v-else-if="name==='/quality'">
+   <path class="g-fill" d="M12 2.8l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 19.6l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2Z"/>
+   <path d="M12 2.8l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 19.6l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2Z"/><path d="m8.8 11.4 2.2 2.2 4.2-4.4"/>
+  </template>
   <template v-else><path d="M6 5h12M6 10h12M6 15h8M6 20h12"/></template>
  </svg>
 </template>

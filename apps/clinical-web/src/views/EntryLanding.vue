@@ -5,7 +5,11 @@ import {computed,onMounted,ref} from 'vue';
 import {RouterLink,useRouter} from 'vue-router';
 import lockup from '../assets/brand/neumuacfq-lockup-light.png';
 import mark from '../assets/brand/neumuacfq-mark.png';
+import lockupInk from '../assets/brand/neumuacfq-lockup.png';
 import BetaBadge from '../components/BetaBadge.vue';
+import NavGlyph from '../components/NavGlyph.vue';
+import {configuredGenotypeAnswer,REGIMEN_SHORT,type GenotypeAnswer,type LabelStatus,type RegimenId} from '../services/genotypeAnswer';
+import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
 import {configuredQuality,pct,type QualitySnapshot} from '../services/quality';
 
 const router=useRouter();
@@ -13,6 +17,19 @@ const query=ref('');
 const q=ref<QualitySnapshot|null>(null);
 const load=configuredQuality();
 onMounted(async()=>{if(load){try{q.value=await load();}catch{q.value=null;}}});
+// A real genotype answer, computed by the database as the page loads (F508del / G551D): the
+// product itself, not a picture of it. If it cannot be fetched the section is simply not shown.
+const EXAMPLE={a:18,b:20};
+const example=ref<GenotypeAnswer|null>(null);
+const sns=ref<ReadonlyMap<RegimenId,EsFinancing>|null>(null);
+const loadAnswer=configuredGenotypeAnswer(),loadSns=configuredEsFinancing();
+onMounted(()=>{
+ if(loadAnswer)void loadAnswer(EXAMPLE.a,EXAMPLE.b).then(g=>{example.value=g;}).catch(()=>{});
+ if(loadSns)void loadSns().then(m=>{sns.value=m;}).catch(()=>{});
+});
+const CHIP:Record<LabelStatus,{t:string;tone:string}>={eligible:{t:'Within the label',tone:'yes'},not_eligible:{t:'Outside the label',tone:'no'},undetermined:{t:'Cannot be decided',tone:'maybe'},check:{t:'Check the label',tone:'maybe'}};
+function snsChip(id:RegimenId,eu:LabelStatus){const f=sns.value?.get(id);if(!f)return null;const l=snsLine(f,eu);
+ return {tone:l.tone,t:l.tone==='yes'?'Financed · '+f.ages:l.tone==='no'?'Not financed':'Follows the EU decision'};}
 // The landing shows what the platform is built from and how fresh it is; the answers themselves
 // (verdicts, label eligibility, literature) are inside the platform.
 const sources=computed(()=>{const v=q.value?.versions;if(!v)return [];return [
@@ -29,17 +46,27 @@ const measured=computed(()=>q.value?new Date(q.value.takenAt).toLocaleDateString
 function search(){const t=query.value.trim();void router.push(t?{path:'/variants',query:{q:t}}:'/variants');}
 const EXAMPLES=['F508del','p.Gly542Ter','c.3909C>G','ΔF508'];
 const TOOLS=[
- {to:'/variants',name:'Variant records',text:'Any notation, official verdicts side by side, literature and record history',icon:'M4 6h16M4 12h10M4 18h7'},
- {to:'/genotype',name:'Genotype answer',text:'Two alleles: EU and FDA modulator labels, trials and a PDF',icon:'M8 4c0 6 8 10 8 16M16 4c0 6-8 10-8 16M9 8h6M9 16h6'},
- {to:'/evidence',name:'Scientific references',text:'Graded by study design, checked against the indexed abstract',icon:'M6 4h9l3 3v13H6zM9 11h6M9 15h6'},
- {to:'/geography',name:'Geographic atlas',text:'Spain-first regional map of recorded variants',icon:'M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'},
- {to:'/quality',name:'Quality and validation',text:'Nightly measurement and a validation report',icon:'M5 13l4 4L19 7'},
+ {to:'/variants',name:'Variant records',text:'Any notation, official verdicts side by side, literature and record history'},
+ {to:'/genotype',name:'Genotype answer',text:'Two alleles: EU and FDA labels, Spain\'s financing, trials and a PDF'},
+ {to:'/evidence',name:'Scientific references',text:'Graded by study design, checked against the indexed abstract'},
+ {to:'/geography',name:'Geographic atlas',text:'Spain-first regional map of recorded variants'},
+ {to:'/quality',name:'Quality and validation',text:'Nightly measurement and a validation report'},
 ] as const;
 </script>
 
 <template>
   <div class="nfq-portal-landing nfq-entry-surface nfq-l2">
     <div class="nfq-l2-hero">
+      <div class="nfq-l3-atmos" aria-hidden="true">
+        <svg viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <g fill="none" stroke-linecap="round">
+            <path class="sw1" d="M-40 640C260 600 420 420 700 400s520 80 800-160"/>
+            <path class="sw2" d="M-40 680C300 650 460 470 740 452s500 60 760-170"/>
+            <path class="sw1" d="M-40 720C340 700 500 520 780 504s480 40 720-180"/>
+            <path class="sw2" d="M620 760C760 600 900 520 1080 500s260-40 400-140"/>
+          </g>
+        </svg>
+      </div>
       <header class="nfq-portal-masthead">
         <div class="nfq-brand-row">
           <RouterLink to="/" class="nfq-portal-brand" aria-label="neumuacFQ home">
@@ -66,7 +93,7 @@ const TOOLS=[
             <form class="nfq-portal-search" role="search" @submit.prevent="search">
               <label for="nfq-portal-q" class="nfq-sr-only">Search a CFTR variant</label>
               <svg class="nfq-l2-search-icon" viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="nfq-portal-q" v-model="query" type="search" autocomplete="off" spellcheck="false" placeholder="F508del, p.Gly542Ter, c.3909C>G…"/>
+              <input id="nfq-portal-q" v-model="query" type="search" autocomplete="off" spellcheck="false" placeholder="F508del, p.Gly542Ter…"/>
               <button type="submit">Search</button>
             </form>
             <p class="nfq-portal-try">Try
@@ -113,6 +140,31 @@ const TOOLS=[
       <p v-else class="nfq-portal-proof-wait">Agreement with CFTR2 and ClinVar, name resolution and data versions are measured by the database every night.</p>
     </section>
 
+    <section v-if="example" class="nfq-l3-show" aria-labelledby="nfq-l3-show-title" data-testid="entry-genotype-example">
+      <div class="nfq-l3-show-copy">
+        <p class="nfq-portal-kicker">GENOTYPE ANSWER</p>
+        <h2 id="nfq-l3-show-title">One genotype.<br/>Every answer that applies.</h2>
+        <p>Enter two alleles and see each modulator under the EU authorisation, the FDA label and Spain's public financing, every line with its official source. Computed live; nothing about the person is stored.</p>
+        <RouterLink :to="{path:'/genotype',query:{a:EXAMPLE.a,b:EXAMPLE.b}}" class="nfq-l3-show-link">Open this genotype <span aria-hidden="true">→</span></RouterLink>
+      </div>
+      <figure class="nfq-l3-device">
+        <figcaption>
+          <span class="nfq-l3-device-kicker"><i aria-hidden="true"></i>Live answer</span>
+          <strong>{{example.alleles[0].legacyName}} / {{example.alleles[1].legacyName}}</strong>
+        </figcaption>
+        <div class="nfq-l3-grid" role="table" :aria-label="'Modulators for '+example.alleles[0].legacyName+' / '+example.alleles[1].legacyName">
+          <div role="row" class="nfq-l3-row head"><span role="columnheader">Medicine</span><span role="columnheader">EU · EMA</span><span role="columnheader">US · FDA</span><span role="columnheader">Spain · SNS</span></div>
+          <div v-for="r in example.regimens" :key="r.id" role="row" class="nfq-l3-row">
+            <span role="rowheader" class="nfq-l3-drug"><b>{{REGIMEN_SHORT[r.id]}}</b><small>{{r.eu.product}}</small></span>
+            <span role="cell"><em :data-tone="CHIP[r.eu.status].tone">{{CHIP[r.eu.status].t}}</em></span>
+            <span role="cell"><em :data-tone="CHIP[r.us.status].tone">{{CHIP[r.us.status].t}}</em></span>
+            <span role="cell"><em v-if="snsChip(r.id,r.eu.status)" :data-tone="snsChip(r.id,r.eu.status)!.tone">{{snsChip(r.id,r.eu.status)!.t}}</em><em v-else data-tone="wait">—</em></span>
+          </div>
+        </div>
+        <p class="nfq-l3-device-foot">Sources: EMA product information, FDA prescribing information, Ministerio de Sanidad (CIPM). Not a prescription.</p>
+      </figure>
+    </section>
+
     <nav class="nfq-portal-index" aria-labelledby="nfq-portal-index-heading">
       <div class="nfq-portal-index-top">
         <p class="nfq-portal-kicker">INSIDE THE PLATFORM</p>
@@ -120,8 +172,9 @@ const TOOLS=[
       </div>
       <div class="nfq-portal-index-grid">
         <RouterLink v-for="t in TOOLS" :key="t.to" :to="t.to" class="nfq-portal-index-link">
-          <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path :d="t.icon"/></svg>
+          <span class="nfq-l3-tile"><NavGlyph :name="t.to"/></span>
           <span><strong>{{t.name}}</strong><small>{{t.text}}</small></span>
+          <span class="nfq-l3-go" aria-hidden="true">→</span>
         </RouterLink>
       </div>
     </nav>
@@ -131,9 +184,17 @@ const TOOLS=[
       <p>For research and clinical review. Classifications and label rules are shown with their sources; they are not a prescription or an independent clinical assessment.</p>
     </div>
 
-    <footer class="nfq-portal-footer">
-      <span>neumuacFQ · CFTR research</span>
-      <span><RouterLink to="/request-access">Request research access</RouterLink></span>
+    <footer class="nfq-portal-footer nfq-l3-footer">
+      <div class="nfq-l3-foot-brand">
+        <img :src="lockupInk" alt="neumuacFQ · Precision medicine" width="1234" height="156"/>
+        <span>CFTR variant evidence for research and clinical review.</span>
+      </div>
+      <nav aria-label="Site">
+        <RouterLink to="/workspace">Catalogue</RouterLink>
+        <RouterLink to="/quality">Quality</RouterLink>
+        <RouterLink to="/verify">Verify a PDF</RouterLink>
+        <RouterLink to="/request-access">Request research access</RouterLink>
+      </nav>
     </footer>
   </div>
 </template>

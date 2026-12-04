@@ -69,6 +69,13 @@
  --nfq-beta-ink:#3fd0c9;--nfq-beta-ink-light:#0f7c80;--nfq-beta-line:rgba(63,208,201,.45);--nfq-beta-fill:rgba(63,208,201,.08);
  /* Public landing hero (same in both themes): flat brand navy and teal from the logo. */
  --nfq-hero:#0b1f30;--nfq-hero-2:#12293c;--nfq-hero-text:#f3f7fa;--nfq-hero-muted:#a7b8c7;--nfq-hero-line:#243b50;--nfq-hero-teal:#3fd0c9;
+ /* Landing atmosphere (Dec 2026): glows and sweep lines taken from the logo mark's teal, green and blue. */
+ --nfq-hero-deep:#071725;--nfq-hero-glow-teal:rgba(63,208,201,.16);--nfq-hero-glow-blue:rgba(46,112,214,.20);--nfq-hero-glow-green:rgba(126,203,92,.10);
+ --nfq-hero-green:#8fd36a;--nfq-hero-sweep:rgba(63,208,201,.22);--nfq-hero-sweep-2:rgba(120,170,235,.14);--nfq-hero-dot:rgba(167,184,199,.10);
+ --nfq-hero-card:rgba(18,41,60,.72);--nfq-hero-card-edge:rgba(63,208,201,.28);--nfq-hero-card-shine:rgba(255,255,255,.06);
+ --nfq-hero-card-shadow:0 30px 80px -30px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.02);
+ --nfq-l3-tile:#eef7f7;--nfq-l3-tile-ink:#0f6f6a;--nfq-l3-lift:0 18px 40px -22px rgba(11,31,48,.35);
+ --nfq-l3-yes:#1f8f6a;--nfq-l3-yes-soft:#e6f5ef;--nfq-l3-no:#5b6b7a;--nfq-l3-no-soft:#eef1f4;--nfq-l3-maybe:#a1650a;--nfq-l3-maybe-soft:#fbf1e1;
 }
 
 html:has(.app-frame[data-nfq-theme="midnight"]),
