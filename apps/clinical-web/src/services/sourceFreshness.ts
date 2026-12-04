@@ -12,6 +12,8 @@ export interface SourceFreshness{
  readonly revision:string|null;readonly issuedOn:string|null;readonly issuedYear:number;readonly issuedText:string;
  readonly checkedOn:string;readonly recheckDays:number;readonly overdue:boolean;
  readonly regimenId:RegimenId|null;readonly role:SourceRole|null;
+ /** A newer revision found by the nightly watch and not yet reviewed against the rule data. */
+ readonly pending:{readonly value:string;readonly issuedOn:string|null}|null;
 }
 export interface Freshness{readonly all:readonly SourceFreshness[];readonly byKey:ReadonlyMap<string,SourceFreshness>;get(regimen:RegimenId,role:SourceRole):SourceFreshness|undefined;}
 
@@ -32,8 +34,10 @@ export function decodeFreshness(raw:unknown):Freshness{
   if(!key||!title||!issuer||!url||!url.startsWith('https://')||!issuedText||!checkedOn||!kind||year===null||days===null||typeof r.overdue!=='boolean')continue;
   const regimenId=typeof r.regimenId==='string'&&r.regimenId in REGIMEN_SHORT?r.regimenId as RegimenId:null;
   const role=r.role==='eu'||r.role==='us'||r.role==='sns'?r.role:null;
+  const pv=isObj(r.pending)?str(r.pending.value,80):null;
+  const pending=pv&&isObj(r.pending)?Object.freeze({value:pv,issuedOn:isoDate(r.pending.issuedOn)}):null;
   all.push(Object.freeze({key,title,issuer,kind,url,revision:str(r.revision,80),issuedOn:isoDate(r.issuedOn),issuedYear:year,issuedText,
-   checkedOn,recheckDays:days,overdue:r.overdue,regimenId,role}));
+   checkedOn,recheckDays:days,overdue:r.overdue,regimenId,role,pending}));
  }
  if(!all.length)throw new Error('The source dates could not be verified.');
  const byKey=new Map(all.map(s=>[s.key,s]));
@@ -48,7 +52,8 @@ export function dayText(iso:string):string{const [y,m,d]=iso.split('-').map(Numb
 export function freshnessText(s:SourceFreshness):string{
  // The revision is added unless the date text already names it ("label of 2024 (supplement 018)").
  const rev=s.revision&&!s.issuedText.includes(s.revision)&&!s.issuedText.includes('(')?' ('+s.revision+')':'';
- return s.issuer+' · '+s.issuedText+rev+' · checked '+dayText(s.checkedOn)+(s.overdue?' · recheck overdue':'');
+ const newer=s.pending?' · newer revision found ('+(s.pending.issuedOn?dayText(s.pending.issuedOn):s.pending.value)+'), under review':'';
+ return s.issuer+' · '+s.issuedText+rev+' · checked '+dayText(s.checkedOn)+(s.overdue?' · recheck overdue':'')+newer;
 }
 
 export async function fetchFreshness(config:ReadOnlyConfig,signal?:AbortSignal,transport:typeof fetch=fetch):Promise<Freshness>{

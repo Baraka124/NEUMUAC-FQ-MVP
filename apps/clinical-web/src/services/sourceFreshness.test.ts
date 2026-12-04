@@ -27,6 +27,11 @@ describe('source freshness',()=>{
   expect(freshnessText(f.byKey.get('burgel_2025')!)).toBe('eClinicalMedicine 2025;88:103476 · published 2025 · checked 4 Dec 2026');
   expect(dayText('2009-06-19')).toBe('19 Jun 2009');
  });
+ it('says when a newer revision was found and is under review',()=>{
+  const f=decodeFreshness([{...kaftrio,key:'ema_kalydeco',revision:'WS2551',issuedText:'revised 4 Apr 2025',pending:{value:'PSUR/0000344411',issuedOn:'2026-12-02'}}]);
+  expect(freshnessText(f.all[0]!)).toBe('EMA · revised 4 Apr 2025 (WS2551) · checked 4 Dec 2026 · newer revision found (2 Dec 2026), under review');
+  expect(decodeFreshness([{...kaftrio,pending:{value:''}}]).all[0]!.pending).toBeNull();
+ });
  it('reads the public function without credentials',async()=>{
   const t=vi.fn(async()=>new Response(JSON.stringify([kaftrio]),{status:200}));
   const f=await fetchFreshness({endpoint:'https://x.supabase.co',publishableKey:'pk'} as never,undefined,t as never);

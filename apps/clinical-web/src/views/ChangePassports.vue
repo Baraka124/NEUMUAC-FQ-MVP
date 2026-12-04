@@ -11,6 +11,7 @@ import {REGIMEN_SHORT} from '../services/genotypeAnswer';
 import {dayText} from '../services/sourceFreshness';
 import {runLine,type ReferenceCheck,affectedLine,changePassportDocument,ChangePassportError,configuredChangePassports,ROLE_TEXT,SIGNIFICANCE_TEXT,sourceLine,STATUS_TEXT,type ChangePassport,type PassportList} from '../services/changePassports';
 import {refreshPassportCount} from '../services/passportCount';
+import SourceAlerts from '../components/SourceAlerts.vue';
 
 const api=configuredChangePassports(authController);
 const role=computed(()=>researcherRole.phase==='verified'?researcherRole.role:null);
@@ -76,6 +77,7 @@ const when=(iso:string|null)=>iso?dayText(iso.slice(0,10)):'';
    </div>
    <button v-if="role==='administrator'" type="button" class="nfq-cp-dismiss" :disabled="!!check.runs[0]&&!check.runs[0].finishedAt" data-testid="cp-run-check" @click="runCheck">Run the check now</button>
   </section>
+  <SourceAlerts v-if="allowed"/>
   <p v-if="!allowed" class="nfq-cp-muted" data-testid="cp-forbidden">Change passports are for reviewers and administrators.</p>
   <p v-else-if="state==='loading'" role="status" class="nfq-loading">Loading the change passports…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-cp-muted">{{message}} <button type="button" class="nfq-cp-link" @click="load">Retry</button></p>
