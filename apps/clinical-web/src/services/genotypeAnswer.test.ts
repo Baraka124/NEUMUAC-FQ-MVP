@@ -58,6 +58,14 @@ describe('genotype answer',()=>{
   const u=decodeGenotypeAnswer({...payload,alleles:[allele(1,'G542X'),allele(2,'711+5G->A',{cftrClass:null,predictedNull:{category:'undetermined',basis:'x'}})]});
   expect(classText(u.alleles[1])).toBe('Not recorded; not predictable from the change');
  });
+ it('an allele named in the EU Alyftrek Table 4 is shown as not class I, even when the catalogue says class I (rule v5)',()=>{
+  // Live answer for E831X / G542X, 4 Dec 2026.
+  const g=decodeGenotypeAnswer({...payload,rule:'genotype-answer-v5',alleles:[
+   allele(1,'E831X',{cftrClass:'I',euTable4:{name:'E831X',splice:true,clinical:false,checkedOn:'2026-12-03'}}),allele(2,'G542X')]});
+  expect(g.alleles[0].euTable4).toEqual({name:'E831X',splice:true});
+  expect(classText(g.alleles[0])).toBe('Not class I: named in the EU Alyftrek Table 4 as responsive (non-canonical splice) (catalogue: class I)');
+  expect(g.alleles[1].euTable4).toBeNull();
+ });
  it('builds a PDF document with the EU column first and no patient data',()=>{
   const doc=genotypeAnswerDocument(decodeGenotypeAnswer(payload),null);
   expect(doc.title).toBe('G542X / M470V');
