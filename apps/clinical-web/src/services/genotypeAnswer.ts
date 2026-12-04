@@ -30,6 +30,8 @@ export interface AlleleAnswer{
  readonly f508del:boolean;readonly fdaTable6:{readonly name:string;readonly sublist:string;readonly revision:string}|null;
  readonly catalogue:string|null;readonly cftr2:SourceVerdict;readonly clinvar:SourceVerdict;readonly status:string|null;
  readonly complex:ComplexAllele|null;
+ /** Named in the EU Alyftrek product information (section 5.1, Table 4) as responsive: not class I (rule v5). */
+ readonly euTable4:{readonly name:string;readonly splice:boolean}|null;
 }
 export interface GenotypeAnswer{
  readonly rule:string;readonly computedAt:string;readonly alleles:readonly [AlleleAnswer,AlleleAnswer];
@@ -74,7 +76,8 @@ function allele(v:unknown):AlleleAnswer|null{
   ?{category:v.predictedNull.category as 'null'|'not_null'|'undetermined',basis:v.predictedNull.basis as string}:null;
  return Object.freeze({id:v.id as number,legacyName:v.legacyName as string,predicted:pn,proteinName:s(v.proteinName,200),cdnaName:s(v.cdnaName,400),
   cftrClass:s(v.cftrClass,10),f508del:v.f508del===true,fdaTable6:t6,catalogue:isObj(src.catalogue)?s(src.catalogue.value,80):null,
-  cftr2:verdict(src.cftr2),clinvar:verdict(src.clinvar),status:s(src.status,40),complex:complexOf(v.complex)});
+  cftr2:verdict(src.cftr2),clinvar:verdict(src.clinvar),status:s(src.status,40),complex:complexOf(v.complex),
+  euTable4:isObj(v.euTable4)&&s(v.euTable4.name,120)?Object.freeze({name:v.euTable4.name as string,splice:v.euTable4.splice===true}):null});
 }
 export function decodeGenotypeAnswer(p:unknown):GenotypeAnswer{
  if(!isObj(p)||!Array.isArray(p.alleles)||!Array.isArray(p.regimens))throw new Error('The genotype answer could not be verified.');
@@ -112,6 +115,7 @@ export function trialInput(answer:GenotypeAnswer):SourceCheckInput{
 
 /** Class as shown: the recorded class, or the class I prediction from the change with its basis. */
 export function classText(a:AlleleAnswer):string{
+ if(a.euTable4)return 'Not class I: named in the EU Alyftrek Table 4 as responsive'+(a.euTable4.splice?' (non-canonical splice)':'')+(a.cftrClass?' (catalogue: class '+a.cftrClass+')':'');
  if(a.cftrClass)return 'Class '+a.cftrClass+' (catalogue)';
  if(!a.predicted||a.predicted.category==='undetermined')return 'Not recorded; not predictable from the change';
  return (a.predicted.category==='null'?'Predicted class I':'Predicted not class I')+' — '+a.predicted.basis;
