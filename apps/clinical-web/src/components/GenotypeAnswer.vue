@@ -8,6 +8,8 @@ import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
+import {configuredRegister,withResults,type RegisteredTrial} from '../services/trialRegister';
+import {dayText} from '../services/sourceFreshness';
 import {openPreview} from '../documents/preview';
 import {saveBlob} from '../documents/save';
 import {fhirFilename,genotypeAnswerBundle} from '../services/fhir/genomicsExport';
@@ -27,6 +29,10 @@ const passports=ref<readonly [AllelePassport|null,AllelePassport|null]>([null,nu
 const answer=ref<GenotypeAnswer|null>(null);
 const state=ref<'loading'|'ready'|'error'>('loading');
 const trials=ref<TrialSearch|null>(null);
+// Studies of the nightly trial register that name these variants and have posted results.
+const loadRegister=configuredRegister();
+const register=ref<readonly RegisteredTrial[]>([]);
+const reported=computed(()=>withResults(register.value));
 // Spain: SNS financing per regimen. Reference data, loaded once; the answer stands without it.
 const loadSns=configuredEsFinancing();
 const sns=ref<ReadonlyMap<RegimenId,EsFinancing>|null>(null);
@@ -62,7 +68,7 @@ let ctl:AbortController|null=null;
 
 async function run(){
  ctl?.abort();const c=new AbortController();ctl=c;
- answer.value=null;trials.value=null;trialState.value='idle';passports.value=[null,null];
+ answer.value=null;trials.value=null;register.value=[];trialState.value='idle';passports.value=[null,null];
  if(props.frozen){answer.value=props.frozen;state.value='ready';}
  else{
   if(!load||!props.first||!props.second){state.value='error';return;}
@@ -74,6 +80,7 @@ async function run(){
  if(loadPassport){const [a,b]=answer.value.alleles;
   void Promise.all([loadPassport(a.id,c.signal),loadPassport(b.id,c.signal)]).then(r=>{if(!c.signal.aborted)passports.value=[r[0],r[1]];}).catch(()=>{});}
  trialState.value='loading';
+ if(loadRegister&&answer.value)void loadRegister(answer.value.alleles[0].id,answer.value.alleles[1].id,c.signal).then(r=>{register.value=r;}).catch(()=>{});
  try{trials.value=await searchTrials(trialInput(answer.value),{signal:c.signal,limit:5});trialState.value='ready';}
  catch{if(!c.signal.aborted)trialState.value='error';}
 }
@@ -212,6 +219,9 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
    <p v-if="passports[0]&&passports[1]" class="nfq-ga-muted nfq-ga-sources" data-testid="passport-sources">{{PASSPORT_SOURCES}}</p>
 
    <h3 class="nfq-ga-h3">Clinical trials</h3>
+   <ul v-if="reported.length" class="nfq-ga-trials nfq-ga-reported" data-testid="trials-reported">
+    <li v-for="t in reported" :key="t.nctId"><b>Results posted {{dayText(t.resultsPosted!)}}:</b> <a :href="t.url+'?tab=results'" target="_blank" rel="noopener noreferrer">{{t.nctId}}</a> {{t.title}} <small>names {{t.names.join(', ')}}</small></li>
+   </ul>
    <p v-if="trialState==='loading'" role="status" class="nfq-ga-muted">Searching ClinicalTrials.gov…</p>
    <p v-else-if="trialState==='error'" class="nfq-ga-muted">ClinicalTrials.gov could not be reached.</p>
    <template v-else-if="trials">
@@ -259,6 +269,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-allele dl div{display:grid;grid-template-columns:100px 1fr;gap:8px;font-size:13px}
 .nfq-ga-allele dt{color:var(--nfq-ink-3)}
 .nfq-ga-allele dd{margin:0}
+.nfq-ga-reported{background:var(--nfq-sunken);border-radius:8px;padding:8px 12px 8px 26px}
 .nfq-ga-trials{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
 .nfq-ga-trials a{font-weight:600;color:var(--nfq-accent-text)}
 .nfq-ga-trials small{color:var(--nfq-ink-3)}
