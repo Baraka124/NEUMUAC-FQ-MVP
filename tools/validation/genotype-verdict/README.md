@@ -1,5 +1,7 @@
 # Genotype verdict equivalence (NFQ-025)
 
+> **Retired 4 Dec 2026.** The original rules (`original-ef2d371`) no longer answer. The Genotype page, saved cases and the MDT report use `public.nfq_genotype_answer` (EU authorisation + FDA label). This folder is kept as the record of the equivalence proof.
+
 Proves `public.nfq_genotype_verdict` / `nfq_genotype_interpret` (rule version `original-ef2d371`) gives the same answer as the original `computeCompoundHetVerdict` + `MODULATOR_MAP` (Big-B-LAB/NeumuacFQ `index.html`, ef2d371) for every pair of the 2,172 variants (29 Nov 2026).
 
 Files `verdict.js`, `modmap.js`, `eti_authority.js`, `iva.js` are extracted verbatim from the original.

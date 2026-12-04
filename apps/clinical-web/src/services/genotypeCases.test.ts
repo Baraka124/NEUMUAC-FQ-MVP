@@ -1,12 +1,18 @@
 import {describe,expect,it,vi} from 'vitest';
-import {caseInputProblem,createGenotypeCaseClient,decodeCaseSummaries} from './genotypeCases';
+import {caseInputProblem,createGenotypeCaseClient,decodeCaseSummaries,decodeSavedCase} from './genotypeCases';
 
 const config={endpoint:'https://example.supabase.co',publishableKey:'sb_publishable_test',enabled:true};
 const session={getAccessToken:async()=>'jwt-member'};
 const reply=(body:unknown,status=200)=>vi.fn(async()=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}}));
 
-// Recorded shape of nfq_genotype_case_list for a member (29 Nov 2026 rollback test).
-const LIST=[{id:2,note:'Test case',label:'✓ Trikafta candidate',savedAt:'2026-11-29T11:18:23.309416+00:00',caseCode:'MDT-0001',category:'eti_candidate',allele1Id:18,allele2Id:19,allele1Name:'F508del',allele2Name:'G542X',ruleVersion:'original-ef2d371'}];
+// Recorded shape of nfq_genotype_case_list for a member (4 Dec 2026 rollback test): a case saved under
+// rule v4 carries its frozen EU answer; a case saved under the retired original rules carries none.
+const LIST=[{id:4,note:'test',savedAt:'2026-12-04T16:49:59.545898+00:00',caseCode:'TEST-ONE',allele1Id:540,allele2Id:18,allele1Name:'L467F;F508del',allele2Name:'F508del',
+  ruleVersion:'genotype-answer-v4',retiredRule:false,eu:{eti:'eligible',alyftrek:'eligible',ivacaftor:'not_eligible',lumacaftor_ivacaftor:'check',tezacaftor_ivacaftor:'check'}},
+ {id:2,note:'Test case',savedAt:'2026-11-29T11:18:23.309416+00:00',caseCode:'MDT-0001',allele1Id:18,allele2Id:19,allele1Name:'F508del',allele2Name:'G542X',ruleVersion:'original-ef2d371',retiredRule:true,eu:null}];
+const lab=(status:string)=>({product:'P',status,basis:'b',flag:null,minAge:2,source:'https://www.ema.europa.eu/x'});
+const ANSWER=(eti:string,rule='genotype-answer-v4')=>({rule,computedAt:'2026-12-04T16:50:00Z',alleles:[{id:540,legacyName:'L467F;F508del',sources:{}},{id:18,legacyName:'F508del',f508del:true,sources:{}}],
+ regimens:[{id:'eti',name:'ETI',us:lab('eligible'),eu:lab(eti)},{id:'alyftrek',name:'Alyftrek',us:lab('eligible'),eu:lab('eligible')}],jurisdictionNote:'EU applies.',notice:'n'});
 
 describe('case input rules',()=>{
  it('accepts short non-identifying codes and refuses identifier-like text',()=>{
@@ -21,8 +27,26 @@ describe('case input rules',()=>{
 
 describe('genotype case client',()=>{
  it('decodes the recorded list',()=>{
-  const [c]=decodeCaseSummaries(LIST);
-  expect(c).toMatchObject({id:'2',caseCode:'MDT-0001',allele1Id:'18',allele2Id:'19',label:'✓ Trikafta candidate'});
+  const [c,old]=decodeCaseSummaries(LIST);
+  expect(c).toMatchObject({id:'4',caseCode:'TEST-ONE',allele1Id:'540',ruleVersion:'genotype-answer-v4',eu:{eti:'eligible',lumacaftor_ivacaftor:'check'}});
+  expect(old).toMatchObject({id:'2',ruleVersion:'original-ef2d371',eu:null});
+ });
+ it('opens a case with the answer frozen at saving and today\'s answer beside it',()=>{
+  const c=decodeSavedCase({id:4,caseCode:'TEST-ONE',note:null,savedAt:'2026-12-04T16:49:59Z',author:'A',ruleVersion:'genotype-answer-v4',
+   answer:ANSWER('not_eligible'),retired:null,current:ANSWER('eligible'),changed:true});
+  expect(c.answer?.regimens[0]?.eu.status).toBe('not_eligible');
+  expect(c.current.regimens[0]?.eu.status).toBe('eligible');
+  expect(c.changed).toBe(true);
+ });
+ it('refuses a frozen answer whose rule is not the one recorded with the case',()=>{
+  expect(()=>decodeSavedCase({id:4,caseCode:null,note:null,savedAt:'x',author:'A',ruleVersion:'genotype-answer-v4',
+   answer:ANSWER('eligible','genotype-answer-v3'),retired:null,current:ANSWER('eligible'),changed:false})).toThrow();
+ });
+ it('labels a case saved under the retired original rules',()=>{
+  const c=decodeSavedCase({id:2,caseCode:'MDT-0001',note:null,savedAt:'2026-11-29T11:18:23Z',author:'A',ruleVersion:'original-ef2d371',answer:null,
+   retired:{rule:'original-ef2d371',label:'✓ Trikafta candidate',eligible:['Trikafta (ETI)'],summary:'Original rules.'},current:ANSWER('eligible'),changed:true});
+  expect(c.answer).toBeNull();
+  expect(c.retired).toMatchObject({rule:'original-ef2d371',label:'✓ Trikafta candidate',eligible:['Trikafta (ETI)']});
  });
  it('saves with the member token and trimmed values',async()=>{
   const t=reply({id:3,savedAt:'2026-11-29T12:00:00Z'});

@@ -11,9 +11,6 @@ describe('interface dictionaries',()=>{
   const ph=(s:string)=>[...s.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort();
   for(const k of en)expect(ph(messages.es[k as keyof typeof messages.es]),k).toEqual(ph(messages.en[k as keyof typeof messages.en]));
  });
- it('keep the server verdict notice word-for-word in English',()=>{
-  expect(messages.en['gi.notice']).toBe('Rule matching from the original NeumuacFQ rules for clinician and MDT review; not a prescription.');
- });
 });
 
 describe('language choice',()=>{
@@ -39,6 +36,6 @@ describe('language choice',()=>{
   vi.resetModules();
   mod=await import('./index');
   expect(mod.locale.value).toBe('es');
-  expect(mod.t('gi.allele',{n:2})).toBe('Alelo 2');
+  expect(mod.t('geno.slot',{n:2})).toBe('Variante 2');
  });
 });

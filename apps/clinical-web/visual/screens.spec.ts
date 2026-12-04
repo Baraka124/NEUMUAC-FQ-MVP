@@ -1,6 +1,5 @@
 import {test,expect,type Route} from '@playwright/test';
 import snapshot from '../src/data/cftr-public-snapshot.json' with {type:'json'};
-import genotype1819 from './fixtures/genotype-18-19.json' with {type:'json'};
 import {routeNcbi} from '../e2e/fixtures/ncbi-source-check';
 import {routeVariantSources} from '../e2e/fixtures/variant-sources';
 
@@ -17,8 +16,6 @@ Object.assign(rows.find(r=>r.id===9)??{},{final_determination:'CF-causing',cftr2
 /** Deterministic stand-in for PostgREST: the variants table is served from the snapshot, everything else is empty. */
 async function api(route:Route){
  const url=new URL(route.request().url());
- if(route.request().method()==='POST'&&url.pathname.endsWith('/rpc/nfq_genotype_interpret'))
-  return route.fulfill({status:200,json:genotype1819});
  if(route.request().method()!=='GET'||!/\/rest\/v1\/(variants|nfq_public_variant_catalog)$/.test(url.pathname))
   return route.fulfill({status:200,json:[],headers:{'Content-Range':'*/0'}});
  let data=rows;const q=url.searchParams;

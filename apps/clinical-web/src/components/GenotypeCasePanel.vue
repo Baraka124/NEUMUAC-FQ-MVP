@@ -5,6 +5,7 @@ import {dateTime,locale,t} from '../i18n';
 import {authController} from '../services/authSession';
 import {researcherRole} from '../services/researchRole';
 import {caseInputProblem,configuredGenotypeCaseClient,GenotypeCaseError,type SavedCaseSummary} from '../services/genotypeCases';
+import {REGIMEN_SHORT,type RegimenId} from '../services/genotypeAnswer';
 
 const props=defineProps<{firstId:string|null;secondId:string|null}>();
 const client=configuredGenotypeCaseClient(authController);
@@ -37,6 +38,12 @@ async function archive(c:SavedCaseSummary){
  try{await client.archive(c.id);await load();}catch(e){error.value=e instanceof GenotypeCaseError&&locale.value==='en'?e.message:t('gc.archiveFailed');}
 }
 const fmt=(d:string)=>dateTime(d);
+// The EU answer frozen with the case, per medicine: ✓ eligible, ✗ not eligible, ? check or undetermined.
+const MARK:Record<string,string>={eligible:'✓',not_eligible:'✗'};
+function euLine(c:SavedCaseSummary):string{
+ if(!c.eu)return t('gc.retiredRule');
+ return (Object.keys(REGIMEN_SHORT) as RegimenId[]).filter(k=>c.eu![k]).map(k=>REGIMEN_SHORT[k]+' '+(MARK[c.eu![k]!]??'?')).join(' · ');
+}
 </script>
 
 <template>
@@ -57,7 +64,7 @@ const fmt=(d:string)=>dateTime(d);
   <p v-else-if="listState==='ready'&&!cases.length" class="nfq-gc-muted">{{t('gc.empty')}}</p>
   <ul v-else-if="cases.length" class="nfq-gc-list">
    <li v-for="c in cases" :key="c.id">
-    <div><strong>{{c.caseCode||t('gc.case',{id:c.id})}}</strong> · {{c.allele1Name}} / {{c.allele2Name}}<br><small>{{t(('cat.'+c.category) as never)}} · {{t('gc.savedOn',{when:fmt(c.savedAt)})}}</small></div>
+    <div><strong>{{c.caseCode||t('gc.case',{id:c.id})}}</strong> · {{c.allele1Name}} / {{c.allele2Name}}<br><small><span :data-testid="'case-eu-'+c.id">{{c.eu?t('gc.eu')+' ':''}}{{euLine(c)}}</span> · {{t('gc.savedOn',{when:fmt(c.savedAt)})}}</small></div>
     <div class="nfq-gc-actions">
      <router-link :to="{path:'/genotype',query:{a:c.allele1Id,b:c.allele2Id}}">{{t('gc.open')}}</router-link>
      <router-link :to="{path:'/genotype/report',query:{case:c.id}}">{{t('gc.report')}}</router-link>

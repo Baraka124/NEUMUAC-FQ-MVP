@@ -1,0 +1,103 @@
+import {test,expect,type Page,type Route} from '@playwright/test';
+
+// One genotype answer everywhere: the Genotype page, a saved case and the MDT report show the same
+// answer, from the same component. The retired original rules are never asked.
+const HOST='https://cftr-contract.invalid';
+const UID='0dde93f1-cf9e-4143-8727-88e97ddd5f8d';
+const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'*'};
+const src={cftr2:{value:'CF-causing',tone:'causing',listed:true,release:'2026-01-30'},clinvar:{value:'Pathogenic',tone:'causing',stars:2,listed:true},status:'all_agree'};
+const lab=(status:string,basis:string,product:string,minAge:number)=>({product,status,basis,flag:null,minAge,source:'https://www.ema.europa.eu/en/medicines/human/EPAR/kaftrio'});
+function answer(eti:'eligible'|'not_eligible',rule='genotype-answer-v4'){
+ return {rule,computedAt:'2026-12-04T17:00:00Z',phaseAssumed:'trans',
+  alleles:[{id:724,legacyName:'W1282G',cftrClass:null,f508del:false,fdaTable6:null,sources:src},{id:19,legacyName:'G542X',cftrClass:'I',f508del:false,fdaTable6:null,sources:src}],
+  regimens:[
+   {id:'eti',name:'Elexacaftor / tezacaftor / ivacaftor',us:lab('eligible','W1282G is listed in label Table 6.','Trikafta',2),
+    eu:lab(eti,eti==='eligible'?'Allele 1 is predicted not class I (missense change).':'Both alleles are class I in the catalogue (no CFTR protein produced).','Kaftrio + Kalydeco',2)},
+   {id:'alyftrek',name:'Vanzacaftor / tezacaftor / deutivacaftor',us:lab('check','Check the label.','Alyftrek',6),
+    eu:lab(eti,'Same rule as ETI.','Alyftrek',6)}],
+  jurisdictionNote:'In Spain the EU (EMA) marketing authorisation applies. The FDA label is shown for comparison.',notice:'Label rules applied to the catalogue record; not a prescription.'};
+}
+const VARIANTS=[{id:724,legacy_name:'W1282G',protein_name:'p.Trp1282Gly',cdna_name:'c.3844T>G',alt_names:null,cftr_class:null,validation_count:0},
+ {id:19,legacy_name:'G542X',protein_name:'p.Gly542Ter',cdna_name:'c.1624G>T',alt_names:null,cftr_class:'I',validation_count:0}];
+const SAVED=answer('not_eligible');const TODAY=answer('eligible');
+
+async function signedIn(page:Page,rpc:(name:string,route:Route)=>Promise<boolean>,asked:string[]){
+ const user={id:UID,email:'admin@example.org',aud:'authenticated',role:'authenticated',app_metadata:{provider:'email'},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
+ await page.addInitScript(v=>{window.localStorage.setItem('sb-cftr-contract-auth-token',JSON.stringify(v));},
+  {access_token:'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0IiwiZXhwIjoxODkzNDU2MDAwfQ.test',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:1893456000,user});
+ await page.route(HOST+'/**',async route=>{
+  if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:cors});return;}
+  const path=new URL(route.request().url()).pathname;
+  if(path.includes('/rpc/'))asked.push(path.split('/rpc/')[1]!);
+  if(await rpc(path,route))return;
+  let data:unknown=[];
+  if(path.endsWith('/nfq_research_memberships'))data=[{user_id:UID,role:'administrator',revoked_at:null}];
+  if(/\/(variants|nfq_public_variant_catalog)$/.test(path)){
+   const id=new URL(route.request().url()).searchParams.get('id')?.replace(/^eq\./,'');
+   data=VARIANTS.filter(v=>!id||String(v.id)===id);
+  }
+  if(path.endsWith('/auth/v1/user'))data=user;
+  await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(data)});
+ });
+}
+const json=(route:Route,body:unknown)=>route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(body)});
+
+test('the Genotype page shows one answer and never asks the retired rules',async({page})=>{
+ const asked:string[]=[];
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_answer')){await json(route,TODAY);return true;}
+  if(path.endsWith('/rpc/nfq_genotype_case_list')){await json(route,[{id:7,caseCode:'MDT-7',note:null,savedAt:'2026-12-04T16:00:00Z',allele1Id:724,allele2Id:19,
+   allele1Name:'W1282G',allele2Name:'G542X',ruleVersion:'genotype-answer-v4',retiredRule:false,eu:{eti:'not_eligible',alyftrek:'not_eligible'}},
+   {id:2,caseCode:'MDT-0001',note:null,savedAt:'2026-11-29T11:18:23Z',allele1Id:18,allele2Id:20,allele1Name:'F508del',allele2Name:'G551D',ruleVersion:'original-ef2d371',retiredRule:true,eu:null}]);return true;}
+  return false;
+ },asked);
+ await page.goto('/#/genotype?a=724&b=19');
+ await expect(page.getByTestId('genotype-answer')).toHaveCount(1);
+ await expect(page.getByTestId('genotype-answer').getByTestId('genotype-regimen-eti').getByRole('cell').nth(1)).toContainText('predicted not class I');
+ await expect(page.getByTestId('genotype-interpretation')).toHaveCount(0);
+ // Saved cases list the EU answer frozen with each case.
+ await expect(page.getByTestId('case-eu-7')).toHaveText('EU ETI ✗ · Alyftrek ✗');
+ await expect(page.getByTestId('case-eu-2')).toHaveText('saved under the retired original rules');
+ expect(asked.filter(a=>a.includes('interpret'))).toEqual([]);
+});
+
+test('a saved case shows the answer it was saved with, and today\'s answer when the rules changed',async({page})=>{
+ const asked:string[]=[];
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_case_get')){await json(route,{id:7,caseCode:'MDT-7',note:'Discussed at MDT',savedAt:'2026-12-04T16:00:00Z',author:'Test Admin',
+   ruleVersion:'genotype-answer-v4',answer:SAVED,retired:null,current:TODAY,changed:true});return true;}
+  return false;
+ },asked);
+ await page.goto('/#/genotype/report?case=7');
+ await expect(page.getByTestId('mdt-report')).toContainText('MDT-7');
+ await expect(page.getByTestId('mdt-rule')).toHaveText('genotype-answer-v4');
+ await expect(page.getByTestId('mdt-changed')).toBeVisible();
+ const [asSaved,today]=[page.getByTestId('genotype-answer').nth(0),page.getByTestId('genotype-answer').nth(1)];
+ await expect(asSaved).toContainText('Answer as saved');
+ await expect(asSaved.getByTestId('genotype-regimen-eti').getByRole('cell').nth(1)).toContainText('Both alleles are class I');
+ await expect(today).toContainText('Answer under today\'s rules');
+ await expect(today.getByTestId('genotype-regimen-eti').getByRole('cell').nth(1)).toContainText('predicted not class I');
+ // The report PDF is the answer's own document, with the case and the saved answer.
+ await asSaved.getByTestId('genotype-answer-pdf').click();
+ const dialog=page.getByRole('dialog');
+ await expect(dialog).toContainText('MDT case report');
+ await expect(dialog).toContainText('Discussed at MDT');
+ await expect(dialog).toContainText('differs from the one saved with this case');
+ await expect(dialog).toContainText('Both alleles are class I');
+ // The frozen answer is shown as saved: the page does not recompute it.
+ expect(asked.filter(a=>a==='nfq_genotype_answer'||a.includes('interpret'))).toEqual([]);
+});
+
+test('a case saved under the retired original rules is labelled, with today\'s answer',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_case_get')){await json(route,{id:2,caseCode:'MDT-0001',note:null,savedAt:'2026-11-29T11:18:23Z',author:'Test Admin',
+   ruleVersion:'original-ef2d371',answer:null,retired:{rule:'original-ef2d371',label:'✓ Trikafta candidate',eligible:['Trikafta (ETI)'],summary:'The original rules.'},
+   current:TODAY,changed:true});return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype/report?case=2');
+ await expect(page.getByTestId('mdt-retired')).toContainText('original-ef2d371');
+ await expect(page.getByTestId('mdt-retired')).toContainText('✓ Trikafta candidate');
+ await expect(page.getByTestId('genotype-answer')).toHaveCount(1);
+ await expect(page.getByTestId('genotype-answer')).toContainText('Answer under today\'s rules');
+});

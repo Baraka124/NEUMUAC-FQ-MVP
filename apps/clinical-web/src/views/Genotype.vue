@@ -14,7 +14,6 @@ import ContextHelp from '../components/ContextHelp.vue';
 import PairModulatorReview from '../components/PairModulatorReview.vue';
 import GenotypeAnswer from '../components/GenotypeAnswer.vue';
 import {resolveVariants} from '../services/variantResolve';
-import GenotypeInterpretation from '../components/GenotypeInterpretation.vue';
 import GenotypeCasePanel from '../components/GenotypeCasePanel.vue';
 import ValidationStudy from '../components/ValidationStudy.vue';
 import ResearchEvidenceIntelligence from '../components/ResearchEvidenceIntelligence.vue';
@@ -265,7 +264,6 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
    <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">{{t('geno.viewTherapy')}}</button>
   </div>
   <GenotypeAnswer v-if="chosen[0].value&&chosen[1].value" :first="chosen[0].value.id" :second="chosen[1].value.id"/>
-  <GenotypeInterpretation v-if="chosen[0].value&&chosen[1].value" :first-id="chosen[0].value.id" :second-id="chosen[1].value.id"/>
   <GenotypeCasePanel :first-id="chosen[0].value?.id??null" :second-id="chosen[1].value?.id??null"/>
   <ValidationStudy v-if="chosen[0].value&&chosen[1].value" :first-id="Number(chosen[0].value.id)" :second-id="Number(chosen[1].value.id)"/>
   <PairModulatorReview v-if="chosen[0].value&&chosen[1].value" :key="chosen[0].value.id+'-'+chosen[1].value.id" :first="chosen[0].value" :second="chosen[1].value" @phase-change="pairReadiness=$event"/>

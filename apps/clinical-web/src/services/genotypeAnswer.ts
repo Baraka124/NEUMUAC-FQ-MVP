@@ -163,9 +163,14 @@ export function safeStartBlocks(g:GenotypeAnswer,safe:SafeStart|null):Block[]{
 }
 
 /** The designed PDF: answer first, then the evidence behind it. */
-export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null,route:readonly RouteStep[]|null=null):ExportDocument{
+/** A saved MDT case: printed with the answer frozen when it was saved. */
+export interface CaseDetails{readonly caseCode:string|null;readonly note:string|null;readonly savedAt:string;readonly author:string;readonly changed:boolean}
+export const CASE_CHANGED_TEXT='The answer under today\'s rules differs from the one saved with this case. The saved answer is shown; open the genotype to see today\'s answer.';
+export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null,route:readonly RouteStep[]|null=null,saved:CaseDetails|null=null):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
+  ...(saved?.changed?[{type:'note',tone:'caution',text:inline(CASE_CHANGED_TEXT)} as Block]:[]),
+  ...(saved?.note?[{type:'paragraph',text:[{text:'Case note: ',strong:true},{text:saved.note}]} as Block]:[]),
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
   ...(g.phaseNote?[{type:'note',tone:'caution',text:inline(g.phaseNote)} as Block]:[]),
   {type:'heading',level:2,text:'Modulators: FDA label and EU authorisation'},
@@ -207,7 +212,9 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,
   blocks.push({type:'paragraph',tone:'muted',text:[{text:trials.openTotal+' open of '+trials.total+' trials naming '+trials.term+'. '},{text:'Full search',href:trials.searchUrl}]});
  }
  blocks.push({type:'note',tone:'caution',text:inline(g.notice)});
- return {kind:'Genotype answer',title:genotypeTitle(g),subtitle:'CFTR genotype, two alleles assumed in trans',generatedAt:nowIso(),
-  meta:[{label:'Rule',value:inline(g.rule)},{label:'Computed',value:inline(g.computedAt.slice(0,16).replace('T',' ')+' UTC')},{label:'Patient data',value:inline('None stored')}],
-  blocks,filename:safeFilename('neumuacFQ-genotype-'+a.legacyName+'-'+b.legacyName)};
+ const utc=(iso:string)=>iso.slice(0,16).replace('T',' ')+' UTC';
+ return {kind:saved?'MDT case report':'Genotype answer',title:genotypeTitle(g),subtitle:'CFTR genotype, two alleles assumed in trans',generatedAt:nowIso(),
+  meta:[...(saved?[{label:'Case',value:inline(saved.caseCode??'No case code')},{label:'Saved',value:inline(utc(saved.savedAt)+' · '+saved.author)}]:[]),
+   {label:'Rule',value:inline(g.rule)},{label:saved?'Answer computed':'Computed',value:inline(utc(g.computedAt))},{label:'Patient data',value:inline('None stored')}],
+  blocks,filename:safeFilename((saved?'neumuacFQ-case-'+(saved.caseCode??'')+'-':'neumuacFQ-genotype-')+a.legacyName+'-'+b.legacyName)};
 }
