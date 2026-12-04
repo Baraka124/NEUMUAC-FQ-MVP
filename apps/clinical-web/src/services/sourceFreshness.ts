@@ -48,6 +48,17 @@ export function decodeFreshness(raw:unknown):Freshness{
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export function dayText(iso:string):string{const [y,m,d]=iso.split('-').map(Number);return d+' '+MONTHS[(m??1)-1]+' '+y;}
 
+const MONTHS_ES:Record<string,string>={Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',May:'may',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sept',Oct:'oct',Nov:'nov',Dec:'dic'};
+const es=(t:string)=>t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,m=>MONTHS_ES[m]??m)
+ .replace(/^revised /,'revisada el ').replace(/^agreed /,'acordado el ').replace(/^published online /,'publicado en línea el ').replace(/^published /,'publicado en ')
+ .replace(/^label of (\d{4}) \(supplement (\d+)\)/,'ficha de $1 (suplemento $2)').replace(/^label of /,'ficha de ').replace(/^release of /,'versión del ')
+ .replace(/^snapshot of /,'copia del ').replace(/^current label \(Drugs@FDA\)/,'ficha vigente (Drugs@FDA)').replace(/^in force since (\d{4}) \(consolidated\)/,'en vigor desde $1 (texto consolidado)');
+/** The same line in Spanish: issuer · date of the information (revision) · date consulted. */
+export function freshnessTextEs(s:SourceFreshness):string{
+ const rev=s.revision&&!s.issuedText.includes(s.revision)&&!s.issuedText.includes('(')?' ('+s.revision+')':'';
+ const newer=s.pending?' · hay una revisión más reciente ('+(s.pending.issuedOn?es(dayText(s.pending.issuedOn)):s.pending.value)+'), en revisión':'';
+ return s.issuer+' · '+es(s.issuedText)+rev+' · consultado el '+es(dayText(s.checkedOn))+(s.overdue?' · revisión pendiente':'')+newer;
+}
 /** One line, the same on the page and in the PDF: issuer · information date (revision) · checked date. */
 export function freshnessText(s:SourceFreshness):string{
  // The revision is added unless the date text already names it ("label of 2024 (supplement 018)").
