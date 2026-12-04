@@ -4,6 +4,7 @@
  * (GET) and stateless: nothing about the person is stored anywhere.
  */
 import {snsLine,type EsFinancing} from './esFinancing';
+import {grouped,TOPIC_LABEL,type SafeStart} from './safeStart';
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {SourceCheckInput} from './liveSourceCheck';
 import {inline,type Block,type ExportDocument,type Inline,safeFilename,nowIso} from '../documents/model';
@@ -133,8 +134,25 @@ function complexEvidenceBlocks(g:GenotypeAnswer):Block[]{
   {type:'paragraph',tone:'muted',text:inline('Published response evidence is shown beside the label decision; it does not change it.')}];
 }
 
+/** Before starting: the SmPC checks for each medicine within, or to check against, the EU label. */
+export function safeStartBlocks(g:GenotypeAnswer,safe:SafeStart|null):Block[]{
+ if(!safe)return [];
+ const regs=g.regimens.filter(r=>(r.eu.status==='eligible'||r.eu.status==='check')&&safe.byRegimen.has(r.id));
+ if(!regs.length)return [];
+ const out:Block[]=[{type:'heading',level:2,text:'Before starting: EU product information'}];
+ for(const r of regs){
+  const items=safe.byRegimen.get(r.id)!;
+  out.push({type:'heading',level:3,text:REGIMEN_SHORT[r.id]+' · '+r.eu.product},
+   {type:'table',columns:[{label:'Check'},{label:'What the SmPC says'},{label:'Section'}],
+    rows:grouped(items).flatMap(gr=>gr.items.map(i=>[inline(TOPIC_LABEL[i.topic],{strong:true}),inline(i.recommendation),inline(i.section)]))},
+   {type:'paragraph',tone:'muted',text:[{text:items[0]!.sourceLabel+': '},{text:items[0]!.sourceUrl,href:items[0]!.sourceUrl}]});
+ }
+ if(safe.general.length)out.push({type:'list',items:safe.general.map(i=>[{text:TOPIC_LABEL[i.topic]+': ',strong:true},{text:i.recommendation+' ('+i.section+', '},{text:i.sourceLabel,href:i.sourceUrl},{text:').'}] as Inline)});
+ return out;
+}
+
 /** The designed PDF: answer first, then the evidence behind it. */
-export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null):ExportDocument{
+export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
@@ -146,6 +164,7 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,
   {type:'list',items:g.regimens.flatMap(r=>{const f=sns?.get(r.id);
    return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source}],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl}]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source}]] as Inline[];})},
   ...complexEvidenceBlocks(g),
+  ...safeStartBlocks(g,safe),
   {type:'heading',level:2,text:'Alleles'},
   {type:'table',columns:[{label:''},{label:'Allele 1'},{label:'Allele 2'}],rows:[
    [inline('Legacy name'),inline(a.legacyName,{strong:true}),inline(b.legacyName,{strong:true})],
