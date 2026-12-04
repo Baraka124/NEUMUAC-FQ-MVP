@@ -234,14 +234,16 @@ test('each decision shows where it comes from, how old that information is, and 
   if(path.endsWith('/rpc/nfq_genotype_answer')){await json(route,TODAY);return true;}
   if(path.endsWith('/rpc/nfq_source_freshness')){await json(route,[
    src({key:'ema_kaftrio',issuer:'EMA',revision:'VR/0000333715',issuedOn:'2026-03-18',issuedYear:2026,issuedText:'revised 18 Mar 2026',regimenId:'eti',role:'eu'}),
-   src({key:'fda_trikafta',issuer:'FDA',revision:'03/2026',issuedYear:2026,issuedText:'revised 03/2026',regimenId:'eti',role:'us',checkedOn:'2026-10-01',overdue:true})]);return true;}
+   src({key:'fda_trikafta',issuer:'FDA',revision:'03/2026',issuedYear:2026,issuedText:'revised 03/2026',regimenId:'eti',role:'us',checkedOn:'2026-10-01',overdue:true}),
+   src({key:'ema_alyftrek',issuer:'EMA',revision:'VR/0000332466',issuedYear:2026,issuedText:'revised 23 Jul 2026',regimenId:'alyftrek',role:'eu',pending:{value:'VR/0000400000',issuedOn:'2026-12-02'}})]);return true;}
   return false;
  },[]);
  await page.goto('/#/genotype?a=724&b=19');
  await expect(page.getByTestId('fresh-eu-eti')).toHaveText('EMA · revised 18 Mar 2026 (VR/0000333715) · checked 4 Dec 2026');
  await expect(page.getByTestId('fresh-us-eti')).toHaveText('FDA · revised 03/2026 · checked 1 Oct 2026 · recheck overdue');
  await expect(page.getByTestId('fresh-us-eti')).toHaveAttribute('data-overdue','true');
- await expect(page.getByTestId('fresh-eu-alyftrek')).toHaveCount(0);
+ await expect(page.getByTestId('fresh-eu-alyftrek')).toHaveText('EMA · revised 23 Jul 2026 (VR/0000332466) · checked 4 Dec 2026 · newer revision found (2 Dec 2026), under review');
+ await expect(page.getByTestId('fresh-eu-ivacaftor')).toHaveCount(0);
 });
 
 const PASSPORT={schema:'nfq-change-passport-1',passportId:2,effectiveOn:'2026-12-04',significance:'answer',
@@ -255,12 +257,14 @@ const PASSPORT={schema:'nfq-change-passport-1',passportId:2,effectiveOn:'2026-12
   revision:'VR/0000332466',issuedOn:'2026-07-23',issuedYear:2026,issuedText:'revised 23 Jul 2026',checkedOn:'2026-12-04'}]};
 
 test('a change passport is reviewed, approved with two clicks and shared as a PDF without case counts',async({page})=>{
- let decided:Record<string,unknown>|null=null;
+ let decided:Record<string,unknown>|null=null;let alertClosed:Record<string,unknown>|null=null;
  const row=()=>({...PASSPORT,createdAt:'2026-12-04T21:00:00Z',correctiveActionId:14,affected:{savedCases:2,validationCases:0,issuedDocuments:0},
   ...(decided?{status:'approved',decidedAt:'2026-12-04T21:30:00Z',decidedBy:'Test Admin',decisionNote:null,documentCode:'ABCD-EFGH-JKLM'}
    :{status:'draft',decidedAt:null,decidedBy:null,decisionNote:null,documentCode:null})});
  await signedIn(page,async(path,route)=>{
   if(path.endsWith('/rpc/nfq_change_passports')){await json(route,{open:decided?0:1,passports:[row()]});return true;}
+  if(path.endsWith('/rpc/nfq_source_alerts')){await json(route,{open:alertClosed?0:1,lastRun:{ranAt:'2026-12-04T21:07:35Z',confirmed:6,alerts:1,errors:[]},alerts:[{id:3,foundAt:'2026-12-04T21:07:35Z',sourceKey:'ema_kalydeco',sourceTitle:'Kalydeco product information (EU)',kind:'revised',title:'Kalydeco product information (EU) has a new revision',was:'WS2551',now:'PSUR/0000344411',issuedOn:'2026-12-02',url:'https://www.ema.europa.eu/en/medicines/human/EPAR/kalydeco',detail:'EMA lists a new procedure.',status:alertClosed?'closed':'open',closedAt:alertClosed?'2026-12-04T22:00:00Z':null,closeNote:alertClosed?'Section 4.2 unchanged.':null,closedBy:null,registryUpdated:!!alertClosed}]});return true;}
+  if(path.endsWith('/rpc/nfq_source_alert_close')){alertClosed=JSON.parse(route.request().postData()??'{}');await json(route,{id:3,status:'closed',registryUpdated:true});return true;}
   if(path.endsWith('/rpc/nfq_reference_check')){await json(route,{genotypes:6513,runs:[{id:1,startedAt:'2026-12-04T20:31:00Z',finishedAt:'2026-12-04T20:43:00Z',reason:'baseline',total:6513,checked:6513,added:6513,changed:0,passportId:null,rule:'genotype-answer-v5'}]});return true;}
   if(path.endsWith('/rpc/nfq_reference_check_request')){await json(route,{run:2});return true;}
   if(path.endsWith('/rpc/nfq_change_passport_decide')){decided=JSON.parse(route.request().postData()??'{}');await json(route,{id:2,status:'approved',documentCode:'ABCD-EFGH-JKLM'});return true;}
@@ -269,6 +273,14 @@ test('a change passport is reviewed, approved with two clicks and shared as a PD
  await page.goto('/#/changes');
  await expect(page.getByTestId('cp-open')).toHaveText('1 awaiting review · 1 in total');
  await expect(page.getByTestId('cp-run-1')).toHaveText('4 Dec 2026 · Reference recorded: 6513 genotypes under genotype-answer-v5.');
+ await expect(page.getByTestId('sa-change-3')).toHaveText('WS2551 → PSUR/0000344411, 2 Dec 2026');
+ await expect(page.getByTestId('nav-changes-badge')).toHaveText('2');
+ await page.getByTestId('sa-note-3').fill('Section 4.2 unchanged.');
+ await page.getByTestId('sa-accept-3').click();
+ expect(alertClosed).toBeNull();
+ await page.getByTestId('sa-accept-3').click();
+ await expect(page.getByTestId('sa-notice')).toHaveText('Alert 3 closed; the source now shows the new revision.');
+ expect(alertClosed).toEqual({p_id:3,p_note:'Section 4.2 unchanged.',p_accept:true});
  await page.getByTestId('cp-run-check').click();
  await expect(page.getByTestId('cp-check-notice')).toContainText('Check 2 started.');
  await expect(page.getByTestId('cp-impact-2')).toContainText('Within the label (22)');

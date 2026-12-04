@@ -1,0 +1,169 @@
+// Nightly source watch: reads the official feeds behind each decision and reports what they say
+// today to public.nfq_source_watch_record, which confirms unchanged sources and opens alerts for
+// revised ones. Nothing in the rule data is changed here.
+//  * EMA medicines file: latest procedure affecting the product information, per product.
+//  * EMA DHPC file: safety letters to healthcare professionals naming a CFTR modulator.
+//  * openFDA: effective date of each US label.
+//  * Ministry of Health (CIPM): each new session's agreements, read for the CF medicines
+//    (body {"mode":"cipm"}, one session per call).
+// Authorised by a single-use token from public.nfq_refresh_token_issue('source_watch').
+// Body {"mode":"probe"} returns what each feed holds for the watched products, without recording.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const UA = "NeumuacFQ-source-watch/1.0 (CHUAC research)";
+const EMA_MEDICINES = "https://www.ema.europa.eu/en/documents/report/medicines-output-medicines_json-report_en.json";
+const EMA_DHPC = "https://www.ema.europa.eu/en/documents/report/dhpc-output-json-report_en.json";
+const CIPM_INDEX = [
+  "https://www.sanidad.gob.es/areas/farmacia/precios/comisionInteministerial/acuerdosNotasInformativas/home.htm",
+  "https://www.sanidad.gob.es/areas/farmacia/precios/comisionInteministerial/home.htm",
+];
+const SUBSTANCES = ["ivacaftor", "elexacaftor", "tezacaftor", "lumacaftor", "vanzacaftor", "deutivacaftor"];
+const PRODUCTS = ["kaftrio", "alyftrek", "kalydeco", "symkevi", "orkambi"];
+
+type Watch = { key: string; watch: "ema" | "fda" | "cipm"; watchId: string; url: string; session: number | null };
+
+async function rpc(fn: string, args: Record<string, unknown>) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args) });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`${fn} failed: ${r.status} ${text.slice(0, 200)}`);
+  return text ? JSON.parse(text) : null;
+}
+async function getJson(url: string) {
+  const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } });
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  return await r.json();
+}
+const rows = (j: unknown): Record<string, unknown>[] => {
+  if (Array.isArray(j)) return j as Record<string, unknown>[];
+  if (j && typeof j === "object") for (const v of Object.values(j as Record<string, unknown>)) if (Array.isArray(v) && v.length && typeof v[0] === "object") return v as Record<string, unknown>[];
+  return [];
+};
+const field = (o: Record<string, unknown>, part: string) => {
+  for (const [k, v] of Object.entries(o)) if (k.toLowerCase().includes(part) && typeof v === "string" && v.trim()) return v.trim();
+  return null;
+};
+/** "18/03/2026", "2026-03-18", "18 March 2026" or "20260318" to 2026-03-18. */
+export function isoDay(s: string | null): string | null {
+  if (!s) return null;
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  const d = Date.parse(s); return Number.isNaN(d) ? null : new Date(d).toISOString().slice(0, 10);
+}
+
+async function ema(watch: Watch[], probe: boolean) {
+  const list = rows(await getJson(EMA_MEDICINES));
+  const out = [];
+  for (const w of watch.filter(x => x.watch === "ema")) {
+    const hit = list.find(o => (field(o, "name_of_medicine") ?? field(o, "name") ?? "").toLowerCase() === w.watchId.toLowerCase()
+      && !/veterinary/i.test(field(o, "category") ?? ""));
+    if (!hit) { out.push({ key: w.key, error: "not found in the EMA medicines file" }); continue; }
+    const proc = field(hit, "latest_procedure_affecting_product_information");
+    const value = proc?.match(/[A-Z]+\/\d+|[A-Z]{2,}\d+|EMEA\/H\/C\/\S+/)?.[0] ?? proc;
+    out.push({ key: w.key, value, issuedOn: isoDay(field(hit, "last_updated_date")), url: field(hit, "medicine_url") ?? w.url,
+      ...(probe ? { raw: Object.fromEntries(Object.entries(hit).filter(([k]) => /name|procedure|revision|updated|url|status/.test(k))) } : {}) });
+  }
+  return out;
+}
+
+async function dhpc(probe: boolean) {
+  const list = rows(await getJson(EMA_DHPC));
+  const since = Date.now() - 400 * 86400000;
+  const hits = list.filter(o => SUBSTANCES.some(s => JSON.stringify(o).toLowerCase().includes(s)));
+  const letters = hits.map(o => {
+    const issued = isoDay(field(o, "first_published") ?? field(o, "date"));
+    const subs = SUBSTANCES.filter(s => JSON.stringify(o).toLowerCase().includes(s)).join(", ");
+    return { title: field(o, "title") ?? field(o, "name") ?? "Safety letter", url: field(o, "url"), issuedOn: issued, substances: subs };
+  }).filter(l => l.url && (!l.issuedOn || Date.parse(l.issuedOn) >= since));
+  return probe ? { total: list.length, matching: hits.length, sample: hits.slice(0, 2), letters } : letters;
+}
+
+async function fda(watch: Watch[]) {
+  const out = [];
+  for (const w of watch.filter(x => x.watch === "fda")) {
+    try {
+      const j = await getJson(`https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22${encodeURIComponent(w.watchId)}%22&limit=5`);
+      const res = (j.results ?? []) as Record<string, unknown>[];
+      const newest = res.map(r => String(r.effective_time ?? "")).filter(Boolean).sort().pop();
+      if (!newest) { out.push({ key: w.key, error: "no openFDA label" }); continue; }
+      out.push({ key: w.key, value: isoDay(newest), issuedOn: isoDay(newest), url: w.url });
+    } catch (e) { out.push({ key: w.key, error: String((e as Error).message) }); }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  return out;
+}
+
+// Recent agreements are named Acuerdos_CIPM_<session>.pdf with a three-digit session number,
+// sometimes with a trailing "-" or "_"; older files carry a date prefix and another numbering.
+export function cipmSessions(html: string, base: string) {
+  const seen = new Map<number, string>();
+  for (const m of html.matchAll(/href="([^"]*\/Acuerdos_CIPM_(\d{3})[-_]?\.pdf)"/gi)) {
+    const n = Number(m[2]); if (!seen.has(n)) seen.set(n, new URL(m[1], base).toString());
+  }
+  return [...seen].map(([session, href]) => ({ session, href })).sort((a, b) => b.session - a.session);
+}
+
+// One session per call: the edge runtime allows about 2 s of CPU, enough to read one agreements
+// PDF. The scheduler calls this mode several times a night until every new session is read.
+/** Reads one agreements PDF: the CF medicines it names, or null if its text could not be read
+ *  (too short, or missing the words every CIPM agreement carries). */
+export function namedIn(t: string): string[] | null {
+  if (t.length < 200 || !/(acuerdo|precio|financiaci)/.test(t)) return null;
+  return [...PRODUCTS, ...SUBSTANCES].filter(p => t.includes(p)).map(p => p[0].toUpperCase() + p.slice(1));
+}
+async function readSession(href: string): Promise<string[] | null> {
+  try {
+    const buf = new Uint8Array(await (await fetch(href, { headers: { "User-Agent": UA } })).arrayBuffer());
+    const { text } = await extractText(await getDocumentProxy(buf), { mergePages: true });
+    return namedIn((Array.isArray(text) ? text.join(" ") : text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  } catch { return null; }
+}
+
+async function cipm(watch: Watch[], probe: boolean, only?: number) {
+  const w = watch.find(x => x.watch === "cipm"); if (!w) return null;
+  let html = "", base = "";
+  for (const u of CIPM_INDEX) { const r = await fetch(u, { headers: { "User-Agent": UA } }); if (r.ok) { html = await r.text(); base = u; break; } }
+  if (!html) throw new Error("CIPM index not reachable");
+  const links = cipmSessions(html, base);
+  if (!links.length) throw new Error("no CIPM agreements found on the index page");
+  if (only) { const l = links.find(x => x.session === only); return l ? { session: only, url: l.href, named: await readSession(l.href) } : null; }
+  const known = w.session ?? Number(w.watchId);
+  const next = links.filter(l => l.session > known).pop();
+  if (!next) return { session: known, url: w.url, named: [], remaining: 0 };
+  const named = await readSession(next.href);
+  return { session: next.session, url: next.href, named, title: `CIPM session ${next.session} published`,
+    remaining: links.filter(l => l.session > next.session).length, ...(probe ? { base, links: links.length } : {}) };
+}
+
+Deno.serve(async (req: Request) => {
+  const token = req.headers.get("x-nfq-refresh-token") ?? "";
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.json({ error: "unauthorised" }, { status: 401 });
+  const ok = await rpc("nfq_refresh_token_consume", { p_token: token, p_purpose: "source_watch" }).catch(() => false);
+  if (ok !== true) return Response.json({ error: "unauthorised" }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const probe = body?.mode === "probe", onlyCipm = body?.mode === "cipm";
+  const watch: Watch[] = await rpc("nfq_source_watch_list", {});
+  const errors: string[] = [];
+  const settle = async <T,>(name: string, f: () => Promise<T>) => { try { return await f(); } catch (e) { errors.push(`${name}: ${(e as Error).message}`); return null; } };
+  // Control: read a given session without recording ({"mode":"cipm-test","session":269}).
+  if (body?.mode === "cipm-test" && Number.isInteger(body?.session)) return Response.json({ cipm: await settle("CIPM", () => cipm(watch, true, body.session)), errors });
+  if (onlyCipm) {
+    const c = await settle("CIPM", () => cipm(watch, false));
+    const recorded = await rpc("nfq_source_watch_record", { p: { cipm: c, errors } });
+    return Response.json({ recorded, cipm: c, errors });
+  }
+  // The feeds one after another, so the large EMA file is released before the next is read.
+  const e = await settle("EMA", () => ema(watch, probe));
+  const d = await settle("DHPC", () => dhpc(probe));
+  const f = await settle("FDA", () => fda(watch));
+  const products = [...(e ?? []), ...(f ?? [])] as Record<string, unknown>[];
+  for (const p of products) if (p.error) errors.push(`${p.key}: ${p.error}`);
+  if (probe) return Response.json({ products, letters: d, errors });
+  const recorded = await rpc("nfq_source_watch_record", { p: { products: products.filter(p => !p.error), letters: d ?? [], errors } });
+  return Response.json({ recorded, errors });
+});
