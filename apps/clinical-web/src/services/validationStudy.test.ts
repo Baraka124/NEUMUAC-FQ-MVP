@@ -1,4 +1,4 @@
-import {describe,expect,it} from 'vitest';
+import {describe,expect,it,vi} from 'vitest';
 import {createValidationClient,decodeSummary,disagreements,pct,ValidationError} from './validationStudy';
 
 const summary={total:2,
@@ -38,5 +38,33 @@ describe('validation study',()=>{
  it('maps a duplicate code to a clear message',async()=>{
   const t=(async()=>new Response(JSON.stringify({code:'23505'}),{status:409})) as unknown as typeof fetch;
   await expect(createValidationClient(cfg,session,t).record('VAL-001',1,2,{eti:'eligible'})).rejects.toThrow('already recorded');
+ });
+});
+
+describe('import of past MDT decisions',()=>{
+ it('reads the template, comma or semicolon, and Spanish yes/no',async()=>{
+  const {parseMdtCsv,CSV_TEMPLATE}=await import('./validationStudy');
+  const t=parseMdtCsv(CSV_TEMPLATE);
+  expect(t.problems).toEqual([]);
+  expect(t.rows[1]).toEqual({caseCode:'MDT-2024-002',allele1:'F508del',allele2:'F508del',mdt:{eti:'eligible',tezacaftor_ivacaftor:'eligible',lumacaftor_ivacaftor:'not_eligible'}});
+  const es=parseMdtCsv('﻿study_code;allele1;allele2;eti\r\nchuac-7;"F508del";G542X;sí\r\nchuac-8;F508del;G542X;no elegible\r\n');
+  expect(es.rows.map(r=>[r.caseCode,r.mdt.eti])).toEqual([['CHUAC-7','eligible'],['CHUAC-8','not_eligible']]);
+ });
+ it('refuses a file without the required columns or with an unreadable decision',async()=>{
+  const {parseMdtCsv}=await import('./validationStudy');
+  expect(parseMdtCsv('code,a,b\nX,Y,Z').problems[0]).toMatch(/Missing columns: study_code, allele1, allele2/);
+  expect(parseMdtCsv('study_code,allele1,allele2,eti\nM-1,F508del,G542X,maybe').problems).toEqual(['Row 1: "maybe" for ETI is not eligible / not_eligible.']);
+ });
+ it('checks first, and sends the rows with the decisions flat as the server expects',async()=>{
+  const {createValidationClient}=await import('./validationStudy');
+  // Shape of the live dry run (4 Dec 2026), trimmed.
+  const t=vi.fn(async()=>new Response(JSON.stringify({dryRun:true,recorded:0,refused:1,ready:1,rows:[
+   {row:1,caseCode:'TEST-001',status:'ready',message:null,allele1:'F508del',allele2:'G542X'},
+   {row:2,caseCode:'TEST-003',status:'refused',message:'Allele 1 "NOT-A-VARIANT" not found in the catalogue.',allele1:null,allele2:'F508del'}]}),{status:200}));
+  const c=createValidationClient({endpoint:'https://p.supabase.co',publishableKey:'k'} as never,{getAccessToken:async()=>'jwt'},t as unknown as typeof fetch);
+  const r=await c.importCases([{caseCode:'TEST-001',allele1:'F508del',allele2:'G542X',mdt:{eti:'eligible'}}],true);
+  expect(r).toMatchObject({dryRun:true,ready:1,refused:1});
+  expect(r.rows[1]).toMatchObject({status:'refused',message:'Allele 1 "NOT-A-VARIANT" not found in the catalogue.'});
+  expect(JSON.parse(String((t.mock.calls[0] as unknown as [string,RequestInit])[1].body))).toEqual({p_rows:[{caseCode:'TEST-001',allele1:'F508del',allele2:'G542X',eti:'eligible'}],p_dry_run:true});
  });
 });

@@ -5,7 +5,8 @@ import {computed,ref,watch} from 'vue';
 import {authController} from '../services/authSession';
 import {researcherRole} from '../services/researchRole';
 import {REGIMEN_SHORT,type RegimenId} from '../services/genotypeAnswer';
-import {configuredValidationClient,disagreements,pct,ValidationError,type MdtDecision,type ValidationSummary} from '../services/validationStudy';
+import {configuredValidationClient,CSV_TEMPLATE,disagreements,parseMdtCsv,pct,ValidationError,type ImportResult,type ImportRow,type MdtDecision,type ValidationSummary} from '../services/validationStudy';
+import {saveBlob} from '../documents/save';
 
 const props=withDefaults(defineProps<{firstId?:number|null;secondId?:number|null;full?:boolean}>(),{firstId:null,secondId:null,full:false});
 const client=configuredValidationClient(authController);
@@ -42,6 +43,35 @@ async function record(){
  }catch(e){notice.value=e instanceof ValidationError?e.message:'The case could not be recorded.';}
  finally{busy.value=false;}
 }
+// Import past MDT decisions from a CSV: check every row first (nothing is recorded), then record the ready rows.
+const importRows=ref<ImportRow[]>([]);
+const importCheck=ref<ImportResult|null>(null);
+const importProblems=ref<string[]>([]);
+const importFile=ref('');
+function template(){saveBlob(new Blob([CSV_TEMPLATE],{type:'text/csv'}),'neumuacFQ-mdt-decisions-template.csv');}
+async function chooseFile(e:Event){
+ const f=(e.target as HTMLInputElement).files?.[0];importCheck.value=null;importProblems.value=[];importRows.value=[];
+ if(!f||!client)return;
+ if(f.size>1_000_000){importProblems.value=['The file is larger than 1 MB.'];return;}
+ importFile.value=f.name;
+ const parsed=parseMdtCsv(await f.text());importProblems.value=parsed.problems;
+ if(parsed.problems.length||!parsed.rows.length)return;
+ importRows.value=parsed.rows;busy.value=true;
+ try{importCheck.value=await client.importCases(parsed.rows,true);}
+ catch(err){importProblems.value=[err instanceof ValidationError?err.message:'The file could not be checked.'];}
+ finally{busy.value=false;}
+}
+async function recordImport(){
+ if(!client||!importCheck.value?.ready)return;
+ busy.value=true;
+ try{
+  const ready=new Set(importCheck.value.rows.filter(r=>r.status==='ready').map(r=>r.row));
+  const res=await client.importCases(importRows.value.filter((_,i)=>ready.has(i+1)),false);
+  notice.value=`${res.recorded} ${res.recorded===1?'case':'cases'} recorded from ${importFile.value}`+(res.refused?`; ${res.refused} refused on recording.`:'.');
+  importCheck.value=null;importRows.value=[];await load();
+ }catch(err){notice.value=err instanceof ValidationError?err.message:'The cases could not be recorded.';}
+ finally{busy.value=false;}
+}
 async function remove(c:string){
  if(!client)return;
  if(confirming.value!==c){confirming.value=c;return;}
@@ -72,6 +102,22 @@ async function remove(c:string){
    </fieldset>
    <button type="submit" :disabled="busy">Record case</button>
   </form>
+  <details v-if="full&&canRecord" class="nfq-val-import" data-testid="validation-import">
+   <summary>Import past MDT decisions (CSV)</summary>
+   <p class="nfq-val-muted">One row per case: study code, the two alleles as written in the report, and the MDT decision per medicine (eligible or not_eligible; leave blank if not assessed). Every row is checked first; nothing is recorded until you confirm. <button type="button" class="nfq-val-link" @click="template">Download the template</button></p>
+   <input type="file" accept=".csv,text/csv" :disabled="busy" data-testid="validation-import-file" @change="chooseFile">
+   <ul v-if="importProblems.length" class="nfq-val-problems" role="alert"><li v-for="p in importProblems" :key="p">{{p}}</li></ul>
+   <template v-if="importCheck">
+    <p class="nfq-val-muted" data-testid="validation-import-summary"><strong>{{importCheck.ready}}</strong> ready · <strong>{{importCheck.refused}}</strong> refused</p>
+    <table class="nfq-val-table" data-testid="validation-import-rows">
+     <thead><tr><th scope="col">Row</th><th scope="col">Study code</th><th scope="col">Alleles found</th><th scope="col">Check</th></tr></thead>
+     <tbody><tr v-for="r in importCheck.rows" :key="r.row" :data-status="r.status">
+      <td>{{r.row}}</td><td>{{r.caseCode}}</td><td>{{r.allele1??'—'}} / {{r.allele2??'—'}}</td><td>{{r.status==='ready'?'Ready':r.message}}</td>
+     </tr></tbody>
+    </table>
+    <button type="button" class="nfq-val-primary" :disabled="busy||!importCheck.ready" data-testid="validation-import-record" @click="recordImport">Record {{importCheck.ready}} ready {{importCheck.ready===1?'case':'cases'}}</button>
+   </template>
+  </details>
   <p v-if="notice" role="status" class="nfq-val-notice" data-testid="validation-notice">{{notice}}</p>
 
   <p v-if="state==='loading'" role="status" class="nfq-loading">Loading the study…</p>
@@ -122,6 +168,13 @@ async function remove(c:string){
 .nfq-val-cases{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
 .nfq-val-chip{display:inline-block;margin-left:8px;font-size:12px;color:var(--nfq-ink-3)}
 .nfq-val-chip[data-differs]{color:var(--nfq-ink);font-weight:650}
+.nfq-val-import{margin-top:14px;border-top:1px solid var(--nfq-line);padding-top:10px;font-size:13px}
+.nfq-val-import summary{cursor:pointer;font-weight:650;min-height:32px;display:flex;align-items:center}
+.nfq-val-import input[type=file]{margin-top:8px;font:inherit;font-size:13px}
+.nfq-val-problems{color:var(--nfq-danger);font-size:12.5px;margin:8px 0 0;padding-left:18px}
+.nfq-val-table tr[data-status="refused"] td{color:var(--nfq-danger)}
+.nfq-val-primary{margin-top:10px;font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:6px 16px;border-radius:8px;border:1px solid var(--nfq-brand);background:var(--nfq-brand);color:var(--nfq-on-accent);cursor:pointer}
+.nfq-val-primary:disabled{opacity:.55;cursor:not-allowed}
 .nfq-val-link{font:inherit;font-size:12.5px;background:none;border:0;padding:0 6px;color:var(--nfq-accent-text);text-decoration:underline;cursor:pointer;min-height:32px}
 @media (max-width:720px){.nfq-val-table{display:block;overflow-x:auto}}
 </style>

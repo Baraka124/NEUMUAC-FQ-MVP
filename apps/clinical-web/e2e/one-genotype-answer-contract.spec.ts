@@ -203,3 +203,27 @@ test('an age typed on the Genotype page gives a direct line per medicine, and is
  expect(bodies.filter(b=>/age|"18"|:18\b/i.test(b))).toEqual([]);
  expect(asked).not.toContain('nfq_genotype_case_save');
 });
+
+test('past MDT decisions are checked row by row before anything is recorded',async({page})=>{
+ const calls:{dry:boolean;rows:number}[]=[];
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_validation_summary')){await json(route,{cases:[],total:0,perMedicine:[]});return true;}
+  if(path.endsWith('/rpc/nfq_validation_import')){const b=JSON.parse(route.request().postData()??'{}');calls.push({dry:b.p_dry_run,rows:b.p_rows.length});
+   await json(route,b.p_dry_run?{dryRun:true,recorded:0,refused:1,ready:1,rows:[
+     {row:1,caseCode:'MDT-2024-001',status:'ready',message:null,allele1:'F508del',allele2:'G542X'},
+     {row:2,caseCode:'MDT-2024-002',status:'refused',message:'Allele 1 "F580del" not found in the catalogue.',allele1:null,allele2:'F508del'}]}
+    :{dryRun:false,recorded:1,refused:0,ready:0,rows:[{row:1,caseCode:'MDT-2024-001',status:'recorded',message:null,allele1:'F508del',allele2:'G542X'}]});return true;}
+  return false;
+ },[]);
+ await page.goto('/#/reports');
+ const imp=page.getByTestId('validation-import');
+ await imp.locator('summary').click();
+ await page.getByTestId('validation-import-file').setInputFiles({name:'mdt.csv',mimeType:'text/csv',
+  buffer:Buffer.from('study_code,allele1,allele2,eti\nMDT-2024-001,F508del,G542X,eligible\nMDT-2024-002,F580del,F508del,eligible\n')});
+ await expect(page.getByTestId('validation-import-summary')).toHaveText('1 ready · 1 refused');
+ await expect(page.getByTestId('validation-import-rows')).toContainText('Allele 1 "F580del" not found in the catalogue.');
+ expect(calls).toEqual([{dry:true,rows:2}]);
+ await page.getByTestId('validation-import-record').click();
+ await expect(page.getByTestId('validation-notice')).toHaveText('1 case recorded from mdt.csv.');
+ expect(calls).toEqual([{dry:true,rows:2},{dry:false,rows:1}]);
+});
