@@ -57,9 +57,10 @@ jobs:
           test ! -e index.1.html
           test "$(git hash-object legacy/index.1.html.txt)" = "c18221fb6baf47782318ca3685b94b088c359a66"
           cp apps/clinical-web/dist/index.html index.html
-          mkdir -p assets
-          rm -rf assets
-          cp -R apps/clinical-web/dist/assets assets
+          # Keep earlier builds' files for 7 days: a page opened before this deploy still loads its
+          # own lazily loaded chunks (the PDF engine) instead of failing.
+          node --test tools/keep-recent-assets.test.mjs
+          node tools/keep-recent-assets.mjs apps/clinical-web/dist/assets assets
           mkdir -p brand
           cp apps/clinical-web/dist/brand/neumuacfq-icon.png brand/neumuacfq-icon.png
           cp apps/clinical-web/dist/brand/neumuacfq-logo.png brand/neumuacfq-logo.png

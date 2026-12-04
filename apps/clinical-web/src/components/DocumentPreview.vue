@@ -13,6 +13,7 @@ import lockupSrc from '../assets/brand/neumuacfq-lockup.png';
 const dialog=ref<HTMLDialogElement|null>(null);
 const busy=ref(false);
 const status=ref('');
+const stale=ref(false);
 const doc=computed(()=>previewDocument.value);
 const landscape=computed(()=>!!doc.value&&(doc.value.orientation==='landscape'||(doc.value.orientation!=='portrait'&&doc.value.blocks.some(b=>b.type==='table'&&b.columns.length>=7))));
 const generated=computed(()=>doc.value?new Date(doc.value.generatedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'');
@@ -26,7 +27,7 @@ const rowCount=computed(()=>doc.value?.blocks.reduce((n,b)=>n+(b.type==='table'?
 
 let versionCtl:AbortController|null=null;
 watch(doc,async d=>{
- status.value='';busy.value=false;issuedCode.value=d?.stamp?.code??null;
+ status.value='';stale.value=false;busy.value=false;issuedCode.value=d?.stamp?.code??null;
  versionCtl?.abort();
  if(d&&!d.stamp&&repro){const c=new AbortController();versionCtl=c;fetchDataVersions(repro,c.signal).then(v=>{if(!c.signal.aborted)versions.value=v;}).catch(()=>{});}
  await nextTick();
@@ -40,7 +41,12 @@ async function pdf(){
  const d=doc.value;if(!d||busy.value)return;
  busy.value=true;status.value='Preparing the PDF…';
  try{
-  const {downloadPdf}=await import('../documents/pdf');
+  // The PDF engine loads on demand. If it cannot (a page opened before a newer version was
+  // published asks for a file of the old build), say so and offer a reload instead of a generic failure.
+  let engine:typeof import('../documents/pdf');
+  try{engine=await import('../documents/pdf');}
+  catch{stale.value=true;status.value='A newer version of NeumuacFQ is live. Reload the page, then download again.';return;}
+  const {downloadPdf}=engine;
   let out:ExportDocument=d;
   if(!d.stamp){
    // A research account gets a verification code: the content is kept so the PDF can be checked later.
@@ -55,6 +61,7 @@ async function pdf(){
  catch{status.value='The PDF could not be prepared. The data file is still available.';}
  finally{busy.value=false;}
 }
+function reload(){location.reload();}
 function data(){const f=doc.value?.dataFile;if(f){downloadDataFile(f);track('export_data',{props:{kind:doc.value!.kind,format:f.label}});status.value='Saved '+f.filename+'.';}}
 const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
 </script>
@@ -73,7 +80,8 @@ const isLink=(s:Inline[number])=>!!s.href&&/^https:\/\//.test(s.href);
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       {{doc.dataFile.label}} file
      </button>
-     <button type="button" class="nfq-doc-primary" :disabled="busy" data-testid="doc-preview-pdf" @click="pdf">
+     <button v-if="stale" type="button" class="nfq-doc-primary" data-testid="doc-preview-reload" @click="reload">Reload page</button>
+     <button v-else type="button" class="nfq-doc-primary" :disabled="busy" data-testid="doc-preview-pdf" @click="pdf">
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13 M6 9h5M6 11.5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
       {{busy?'Preparing…':'Download PDF'}}
      </button>
