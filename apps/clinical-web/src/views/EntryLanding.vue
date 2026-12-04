@@ -115,7 +115,7 @@ const TOOLS=[
               <p class="nfq-l2-live"><span aria-hidden="true"></span>{{measured?'Checked '+measured:'Checked nightly'}}</p>
               <p class="nfq-l2-card-kind">{{catalogueVersion?'Catalogue version '+catalogueVersion:'Catalogue'}}</p>
             </div>
-            <h2 id="nfq-l2-card-title">Built from official sources</h2>
+            <h2 id="nfq-l2-card-title">Aligned with the latest references</h2>
             <ul v-if="sources.length" class="nfq-l2-sources">
               <li v-for="x in sources" :key="x.name"><strong>{{x.name}}</strong><span>{{x.what}}</span><time>{{x.when}}</time></li>
             </ul>
@@ -144,7 +144,7 @@ const TOOLS=[
       <div class="nfq-l3-show-copy">
         <p class="nfq-portal-kicker">GENOTYPE ANSWER</p>
         <h2 id="nfq-l3-show-title">One genotype.<br/>Every answer that applies.</h2>
-        <p>Enter two alleles and see each modulator under the EU authorisation, the FDA label and Spain's public financing, every line with its official source. Computed live; nothing about the person is stored.</p>
+        <p>Enter two alleles and see each modulator under the EU authorisation, the FDA label and Spain's public financing, aligned with the current EMA, FDA and Ministry of Health texts. Computed live; nothing about the person is stored.</p>
         <RouterLink :to="{path:'/genotype',query:{a:EXAMPLE.a,b:EXAMPLE.b}}" class="nfq-l3-show-link">Open this genotype <span aria-hidden="true">→</span></RouterLink>
       </div>
       <figure class="nfq-l3-device">
@@ -161,7 +161,7 @@ const TOOLS=[
             <span role="cell"><em v-if="snsChip(r.id,r.eu.status)" :data-tone="snsChip(r.id,r.eu.status)!.tone">{{snsChip(r.id,r.eu.status)!.t}}</em><em v-else data-tone="wait">—</em></span>
           </div>
         </div>
-        <p class="nfq-l3-device-foot">Sources: EMA product information, FDA prescribing information, Ministerio de Sanidad (CIPM). Not a prescription.</p>
+        <p class="nfq-l3-device-foot">Aligned with EMA, FDA and Ministerio de Sanidad. Not a prescription.</p>
       </figure>
     </section>
 
