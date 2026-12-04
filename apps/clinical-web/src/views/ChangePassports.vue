@@ -9,7 +9,7 @@ import {openPreview} from '../documents/preview';
 import {verifyUrl} from '../services/dataVersions';
 import {REGIMEN_SHORT} from '../services/genotypeAnswer';
 import {dayText} from '../services/sourceFreshness';
-import {affectedLine,changePassportDocument,ChangePassportError,configuredChangePassports,ROLE_TEXT,SIGNIFICANCE_TEXT,sourceLine,STATUS_TEXT,type ChangePassport,type PassportList} from '../services/changePassports';
+import {runLine,type ReferenceCheck,affectedLine,changePassportDocument,ChangePassportError,configuredChangePassports,ROLE_TEXT,SIGNIFICANCE_TEXT,sourceLine,STATUS_TEXT,type ChangePassport,type PassportList} from '../services/changePassports';
 import {refreshPassportCount} from '../services/passportCount';
 
 const api=configuredChangePassports(authController);
@@ -23,6 +23,16 @@ const armed=ref<{id:number;decision:'approved'|'dismissed'}|null>(null);
 const busy=ref<number|null>(null);
 const notice=ref('');
 
+// The before-and-after check behind the drafted passports. It never blocks the page.
+const check=ref<ReferenceCheck|null>(null);
+const checkNotice=ref('');
+async function loadCheck(){if(api&&allowed.value)check.value=await api.check().catch(()=>null);}
+async function runCheck(){
+ if(!api)return;
+ try{const id=await api.runCheck();checkNotice.value='Check '+id+' started. It runs in the background and takes about 12 minutes; a passport is drafted if any answer changed.';await loadCheck();}
+ catch(e){checkNotice.value=e instanceof ChangePassportError?e.message:'The check could not be started.';}
+}
+watch(allowed,()=>void loadCheck(),{immediate:true});
 async function load(){
  if(!api||!allowed.value)return;
  state.value='loading';
@@ -57,6 +67,15 @@ const when=(iso:string|null)=>iso?dayText(iso.slice(0,10)):'';
    <h1>What's changed</h1>
    <p>Each significant change in what the platform answers, with who it concerns, the effect per medicine, what to do and the sources with the date of their information. Approve one to share it with clinicians as a PDF with a verification code.</p>
   </header>
+  <section v-if="allowed&&check" class="nfq-cp-check" aria-labelledby="nfq-cp-check-title" data-testid="cp-check">
+   <div>
+    <h2 id="nfq-cp-check-title">Before-and-after check</h2>
+    <p class="nfq-cp-muted">{{check.genotypes.toLocaleString('en-GB')}} reference genotypes (every catalogue variant with F508del, with G542X as a class I partner and on both alleles, and the genotypes of saved and MDT cases) keep their accepted answer. Every night the platform recomputes them; any change is drafted as a passport here, and deciding it accepts the new answers.</p>
+    <ul><li v-for="r in check.runs.slice(0,3)" :key="r.id" :data-testid="'cp-run-'+r.id">{{when(r.startedAt)}} · {{runLine(r)}}</li></ul>
+    <p v-if="checkNotice" role="status" class="nfq-cp-muted" data-testid="cp-check-notice">{{checkNotice}}</p>
+   </div>
+   <button v-if="role==='administrator'" type="button" class="nfq-cp-dismiss" :disabled="!!check.runs[0]&&!check.runs[0].finishedAt" data-testid="cp-run-check" @click="runCheck">Run the check now</button>
+  </section>
   <p v-if="!allowed" class="nfq-cp-muted" data-testid="cp-forbidden">Change passports are for reviewers and administrators.</p>
   <p v-else-if="state==='loading'" role="status" class="nfq-loading">Loading the change passports…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-cp-muted">{{message}} <button type="button" class="nfq-cp-link" @click="load">Retry</button></p>
@@ -110,6 +129,8 @@ const when=(iso:string|null)=>iso?dayText(iso.slice(0,10)):'';
 .nfq-cp-head p{color:var(--nfq-ink-3);max-width:70ch;line-height:1.5}
 .nfq-cp-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--nfq-accent-text)}
 .nfq-cp-muted{color:var(--nfq-ink-3);font-size:13px}
+.nfq-cp-check{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--nfq-line);border-radius:12px;padding:14px 18px;margin:14px 0;background:var(--nfq-sunken)}
+.nfq-cp-check>div{flex:1;min-width:260px}.nfq-cp-check h2{font-size:15px;margin:0 0 4px}.nfq-cp-check ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 .nfq-cp-count{font-weight:650;margin:14px 0 6px}
 .nfq-cp-notice{padding:8px 12px;border-radius:8px;background:var(--nfq-sunken)}
 .nfq-cp{border:1px solid var(--nfq-line-strong);border-radius:14px;background:var(--nfq-paper);padding:18px 22px;margin:16px 0;color:var(--nfq-ink)}

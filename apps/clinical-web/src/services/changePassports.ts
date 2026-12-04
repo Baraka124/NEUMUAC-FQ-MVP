@@ -129,7 +129,33 @@ export async function decideChangePassport(config:ReadOnlyConfig,session:Pick<Au
  if(!isObj(p)||p.status!==decision)throw bad();
  return {status:decision,documentCode:s(p.documentCode,14)};
 }
+/** The before-and-after check: the reference genotypes and the last runs. */
+export interface ReferenceRun{readonly id:number;readonly startedAt:string;readonly finishedAt:string|null;readonly reason:'nightly'|'request'|'baseline';
+ readonly total:number;readonly checked:number;readonly added:number;readonly changed:number;readonly passportId:number|null;readonly rule:string|null}
+export interface ReferenceCheck{readonly genotypes:number;readonly runs:readonly ReferenceRun[]}
+export function decodeReferenceCheck(p:unknown):ReferenceCheck{
+ if(!isObj(p)||!Array.isArray(p.runs))throw bad();
+ const runs=p.runs.filter(isObj).filter(r=>int(r.id)!==null&&(r.reason==='nightly'||r.reason==='request'||r.reason==='baseline')).map(r=>Object.freeze({
+  id:int(r.id)!,startedAt:req(r.startedAt,40),finishedAt:s(r.finishedAt,40),reason:r.reason as ReferenceRun['reason'],
+  total:int(r.total)??0,checked:int(r.checked)??0,added:int(r.added)??0,changed:int(r.changed)??0,passportId:int(r.passportId),rule:s(r.rule,60)}));
+ return Object.freeze({genotypes:int(p.genotypes)??0,runs:Object.freeze(runs)});
+}
+/** One line for a run, in plain words. */
+export function runLine(r:ReferenceRun):string{
+ const what=r.reason==='baseline'?'Reference recorded':r.reason==='nightly'?'Nightly check':'Check on request';
+ if(!r.finishedAt)return what+': '+r.checked+' of '+r.total+' genotypes so far.';
+ if(r.reason==='baseline')return what+': '+r.checked+' genotypes under '+(r.rule??'the rules in force')+'.';
+ return what+': '+r.checked+' genotypes, '+(r.changed?r.changed+' with a different answer'+(r.passportId?' (passport '+r.passportId+')':''):'no answer changed')+(r.added?', '+r.added+' new':'')+'.';
+}
+export async function fetchReferenceCheck(config:ReadOnlyConfig,session:Pick<AuthController,'getAccessToken'>,transport:typeof fetch=fetch):Promise<ReferenceCheck>{
+ return decodeReferenceCheck(await call(config,session,'nfq_reference_check',{},transport));
+}
+export async function requestReferenceCheck(config:ReadOnlyConfig,session:Pick<AuthController,'getAccessToken'>,transport:typeof fetch=fetch):Promise<number>{
+ const p=await call(config,session,'nfq_reference_check_request',{},transport);
+ const id=isObj(p)?int(p.run):null;if(id===null)throw bad();return id;
+}
 export function configuredChangePassports(session:Pick<AuthController,'getAccessToken'>|null|undefined){
  if(!session)return null;const c=readConfigFromEnvironment();
- return c?{list:()=>fetchChangePassports(c,session),decide:(id:number,d:'approved'|'dismissed',note:string)=>decideChangePassport(c,session,id,d,note)}:null;
+ return c?{list:()=>fetchChangePassports(c,session),decide:(id:number,d:'approved'|'dismissed',note:string)=>decideChangePassport(c,session,id,d,note),
+  check:()=>fetchReferenceCheck(c,session),runCheck:()=>requestReferenceCheck(c,session)}:null;
 }

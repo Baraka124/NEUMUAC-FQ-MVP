@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import {affectedLine,changePassportDocument,ChangePassportError,decideChangePassport,decodePassportList,decodeShared,fetchChangePassports,isSharedPassport,sourceLine} from './changePassports';
+import {decodeReferenceCheck,runLine,affectedLine,changePassportDocument,ChangePassportError,decideChangePassport,decodePassportList,decodeShared,fetchChangePassports,isSharedPassport,sourceLine} from './changePassports';
 
 const SHARED={schema:'nfq-change-passport-1',passportId:2,effectiveOn:'2026-12-04',significance:'answer',
  headline:'22 variants named in the EU Alyftrek product information are now within the EU label for ETI and Alyftrek',
@@ -52,5 +52,16 @@ describe('change passports',()=>{
  it('reports a forbidden role plainly',async()=>{
   const t=vi.fn(async()=>new Response(JSON.stringify({code:'42501',message:'x'}),{status:403}));
   await expect(fetchChangePassports({endpoint:'https://x.supabase.co',publishableKey:'pk'} as never,{getAccessToken:async()=>'tok'},t as never)).rejects.toThrow('reviewers and administrators');
+ });
+ it('describes each run of the before-and-after check in plain words',()=>{
+  const c=decodeReferenceCheck({genotypes:6513,runs:[
+   {id:3,startedAt:'2026-12-05T02:23:00Z',finishedAt:'2026-12-05T02:35:00Z',reason:'nightly',total:6513,checked:6513,added:2,changed:14,passportId:4,rule:'genotype-answer-v6'},
+   {id:2,startedAt:'2026-12-04T22:00:00Z',finishedAt:null,reason:'request',total:6513,checked:1800,added:0,changed:0,passportId:null,rule:'genotype-answer-v5'},
+   {id:1,startedAt:'2026-12-04T20:31:00Z',finishedAt:'2026-12-04T20:43:00Z',reason:'baseline',total:6513,checked:6513,added:6513,changed:0,passportId:null,rule:'genotype-answer-v5'},
+   {id:9,reason:'other'}]});
+  expect(c.runs).toHaveLength(3);
+  expect(runLine(c.runs[0]!)).toBe('Nightly check: 6513 genotypes, 14 with a different answer (passport 4), 2 new.');
+  expect(runLine(c.runs[1]!)).toBe('Check on request: 1800 of 6513 genotypes so far.');
+  expect(runLine(c.runs[2]!)).toBe('Reference recorded: 6513 genotypes under genotype-answer-v5.');
  });
 });
