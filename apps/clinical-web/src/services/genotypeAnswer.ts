@@ -15,18 +15,25 @@ export type LabelStatus='eligible'|'not_eligible'|'undetermined'|'check';
 export interface LabelAnswer{readonly product:string;readonly status:LabelStatus;readonly basis:string;readonly flag:string|null;readonly minAge:number;readonly ageText:string;readonly source:string}
 export type RegimenId='eti'|'alyftrek'|'ivacaftor'|'tezacaftor_ivacaftor'|'lumacaftor_ivacaftor';
 export const REGIMEN_SHORT:Readonly<Record<RegimenId,string>>=Object.freeze({eti:'ETI',alyftrek:'Alyftrek',ivacaftor:'Ivacaftor',tezacaftor_ivacaftor:'Tez/iva',lumacaftor_ivacaftor:'Lum/iva'});
-export interface RegimenAnswer{readonly id:RegimenId;readonly name:string;readonly us:LabelAnswer;readonly eu:LabelAnswer}
+export type ComplexFinding='reduced'|'responds'|'mixed';
+/** Published response evidence for a complex allele of this genotype, for one regimen (rule v4). */
+export interface ComplexEvidence{readonly allele:1|2;readonly alleleName:string;readonly finding:ComplexFinding;readonly summary:string;readonly citation:string;readonly url:string}
+export interface RegimenAnswer{readonly id:RegimenId;readonly name:string;readonly us:LabelAnswer;readonly eu:LabelAnswer;readonly complexEvidence:readonly ComplexEvidence[]}
+/** Several variants in cis on one chromosome; the rules never count it silently as F508del. */
+export interface ComplexAllele{readonly components:readonly string[];readonly containsF508del:boolean;readonly nullComponent:boolean}
 export interface SourceVerdict{readonly value:string|null;readonly tone:string|null;readonly release:string|null;readonly stars:number|null;readonly accession:string|null;readonly reviewStatus:string|null}
 export interface AlleleAnswer{
  readonly id:number;readonly legacyName:string;readonly proteinName:string|null;readonly cdnaName:string|null;readonly cftrClass:string|null;
  readonly predicted:{readonly category:'null'|'not_null'|'undetermined';readonly basis:string}|null;
  readonly f508del:boolean;readonly fdaTable6:{readonly name:string;readonly sublist:string;readonly revision:string}|null;
  readonly catalogue:string|null;readonly cftr2:SourceVerdict;readonly clinvar:SourceVerdict;readonly status:string|null;
+ readonly complex:ComplexAllele|null;
 }
 export interface GenotypeAnswer{
  readonly rule:string;readonly computedAt:string;readonly alleles:readonly [AlleleAnswer,AlleleAnswer];
- readonly regimens:readonly RegimenAnswer[];readonly jurisdictionNote:string;readonly notice:string;
+ readonly regimens:readonly RegimenAnswer[];readonly jurisdictionNote:string;readonly notice:string;readonly phaseNote:string|null;
 }
+export const FINDING_TEXT:Readonly<Record<ComplexFinding,string>>=Object.freeze({reduced:'Reduced or no response reported',responds:'Response reported',mixed:'Mixed evidence'});
 export const STATUS_TEXT:Readonly<Record<LabelStatus,string>>=Object.freeze({eligible:'Within the label',not_eligible:'Outside the label',undetermined:'Cannot be decided',check:'Check the label'});
 
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
@@ -41,6 +48,18 @@ function label(v:unknown):LabelAnswer|null{
  if(!product||!basis||!source||!OFFICIAL.test(source)||minAge===null||!STATUSES.includes(v.status as LabelStatus))return null;
  return Object.freeze({product,status:v.status as LabelStatus,basis,flag:s(v.flag),minAge,ageText:s(v.ageText,40)??'age '+minAge+'+',source});
 }
+const EVIDENCE_URL=/^https:\/\/(pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|doi\.org|www\.frontiersin\.org|www\.mdpi\.com)\//;
+function evidence(v:unknown):ComplexEvidence|null{
+ if(!isObj(v))return null;
+ const summary=s(v.summary,600),citation=s(v.citation,200),url=s(v.url,300),alleleName=s(v.alleleName,200);
+ if(!summary||!citation||!url||!EVIDENCE_URL.test(url)||!alleleName||(v.allele!==1&&v.allele!==2)||!['reduced','responds','mixed'].includes(String(v.finding)))return null;
+ return Object.freeze({allele:v.allele,alleleName,finding:v.finding as ComplexFinding,summary,citation,url});
+}
+function complexOf(v:unknown):ComplexAllele|null{
+ if(!isObj(v)||!Array.isArray(v.components))return null;
+ const components=v.components.flatMap(c=>isObj(c)&&s(c.name,120)?[c.name as string]:[]);
+ return components.length>=2?Object.freeze({components:Object.freeze(components),containsF508del:v.containsF508del===true,nullComponent:v.nullComponent===true}):null;
+}
 function verdict(v:unknown):SourceVerdict{
  const o=isObj(v)?v:{};
  return Object.freeze({value:o.listed===false?null:s(o.value,80),tone:s(o.tone,30),release:s(o.release,20),stars:n(o.stars),accession:s(o.accession,20),reviewStatus:s(o.reviewStatus,120)});
@@ -53,19 +72,20 @@ function allele(v:unknown):AlleleAnswer|null{
   ?{category:v.predictedNull.category as 'null'|'not_null'|'undetermined',basis:v.predictedNull.basis as string}:null;
  return Object.freeze({id:v.id as number,legacyName:v.legacyName as string,predicted:pn,proteinName:s(v.proteinName,200),cdnaName:s(v.cdnaName,400),
   cftrClass:s(v.cftrClass,10),f508del:v.f508del===true,fdaTable6:t6,catalogue:isObj(src.catalogue)?s(src.catalogue.value,80):null,
-  cftr2:verdict(src.cftr2),clinvar:verdict(src.clinvar),status:s(src.status,40)});
+  cftr2:verdict(src.cftr2),clinvar:verdict(src.clinvar),status:s(src.status,40),complex:complexOf(v.complex)});
 }
 export function decodeGenotypeAnswer(p:unknown):GenotypeAnswer{
  if(!isObj(p)||!Array.isArray(p.alleles)||!Array.isArray(p.regimens))throw new Error('The genotype answer could not be verified.');
  const a=p.alleles.map(allele);
  const regimens=p.regimens.filter(isObj).flatMap(r=>{
   const us=label(r.us),eu=label(r.eu);
-  return typeof r.id==='string'&&r.id in REGIMEN_SHORT&&s(r.name,120)&&us&&eu?[Object.freeze({id:r.id as RegimenId,name:r.name as string,us,eu}) as RegimenAnswer]:[];
+  const complexEvidence=Object.freeze((Array.isArray(r.complexEvidence)?r.complexEvidence:[]).map(evidence).filter((x):x is ComplexEvidence=>x!==null));
+  return typeof r.id==='string'&&r.id in REGIMEN_SHORT&&s(r.name,120)&&us&&eu?[Object.freeze({id:r.id as RegimenId,name:r.name as string,us,eu,complexEvidence}) as RegimenAnswer]:[];
  });
  // ETI and Alyftrek are always answered; the older regimens (rule v3) are added when the server sends them.
  if(a.length!==2||!a[0]||!a[1]||!regimens.some(r=>r.id==='eti')||!regimens.some(r=>r.id==='alyftrek'))throw new Error('The genotype answer could not be verified.');
  return Object.freeze({rule:s(p.rule,40)??'',computedAt:s(p.computedAt,40)??'',alleles:Object.freeze([a[0],a[1]]) as readonly [AlleleAnswer,AlleleAnswer],
-  regimens:Object.freeze(regimens),jurisdictionNote:s(p.jurisdictionNote)??'',notice:s(p.notice)??''});
+  regimens:Object.freeze(regimens),jurisdictionNote:s(p.jurisdictionNote)??'',notice:s(p.notice)??'',phaseNote:s(p.phaseNote)});
 }
 export async function fetchGenotypeAnswer(config:ReadOnlyConfig,a:string|number,b:string|number,signal?:AbortSignal,transport:typeof fetch=fetch):Promise<GenotypeAnswer>{
  const url=new URL('/rest/v1/rpc/nfq_genotype_answer',config.endpoint);
@@ -94,6 +114,8 @@ export function classText(a:AlleleAnswer):string{
  if(!a.predicted||a.predicted.category==='undetermined')return 'Not recorded; not predictable from the change';
  return (a.predicted.category==='null'?'Predicted class I':'Predicted not class I')+' — '+a.predicted.basis;
 }
+/** The components of a complex allele, as one line. */
+export const complexText=(a:AlleleAnswer):string=>a.complex?'Complex allele: '+a.complex.components.join(' + ')+' in cis'+(a.complex.nullComponent?' (includes a change that stops protein production)':''):'Single variant';
 export const genotypeTitle=(g:GenotypeAnswer)=>g.alleles[0].legacyName+' / '+g.alleles[1].legacyName;
 const sourceLine=(v:SourceVerdict,kind:'cftr2'|'clinvar'):string=>{
  if(!v.value)return kind==='cftr2'?'Not listed':'Not in ClinVar';
@@ -102,22 +124,34 @@ const sourceLine=(v:SourceVerdict,kind:'cftr2'|'clinvar'):string=>{
 };
 const statusCell=(l:LabelAnswer):Inline=>[{text:STATUS_TEXT[l.status],strong:true},{text:' · '+l.product+', '+l.ageText+'. '+l.basis+(l.flag?' '+l.flag:'')}];
 
+function complexEvidenceBlocks(g:GenotypeAnswer):Block[]{
+ const rows=g.regimens.flatMap(r=>r.complexEvidence.map(e=>[inline(REGIMEN_SHORT[r.id],{strong:true}),inline(e.alleleName),
+  [{text:FINDING_TEXT[e.finding]+'. ',strong:true},{text:e.summary+' '},{text:e.citation,href:e.url}] as Inline]));
+ if(!rows.length)return [];
+ return [{type:'heading',level:2,text:'Published evidence for the complex allele'},
+  {type:'table',columns:[{label:'Medicine'},{label:'Allele'},{label:'Finding'}],rows},
+  {type:'paragraph',tone:'muted',text:inline('Published response evidence is shown beside the label decision; it does not change it.')}];
+}
+
 /** The designed PDF: answer first, then the evidence behind it. */
 export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
+  ...(g.phaseNote?[{type:'note',tone:'caution',text:inline(g.phaseNote)} as Block]:[]),
   {type:'heading',level:2,text:'Modulators: FDA label and EU authorisation'},
   {type:'table',columns:[{label:'Medicine'},{label:'EU (EMA) — applies in Spain'},{label:'US (FDA)'}],
    rows:g.regimens.map(r=>{const f=sns?.get(r.id);
     return [inline(r.name,{strong:true}),f?[...statusCell(r.eu),{text:' Spain · SNS: ',strong:true},{text:snsLine(f,r.eu.status).text}] as Inline:statusCell(r.eu),statusCell(r.us)];})},
   {type:'list',items:g.regimens.flatMap(r=>{const f=sns?.get(r.id);
    return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source}],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl}]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source}]] as Inline[];})},
+  ...complexEvidenceBlocks(g),
   {type:'heading',level:2,text:'Alleles'},
   {type:'table',columns:[{label:''},{label:'Allele 1'},{label:'Allele 2'}],rows:[
    [inline('Legacy name'),inline(a.legacyName,{strong:true}),inline(b.legacyName,{strong:true})],
    [inline('Protein'),inline(a.proteinName??'—'),inline(b.proteinName??'—')],
    [inline('cDNA'),inline(a.cdnaName??'—'),inline(b.cdnaName??'—')],
+   ...(a.complex||b.complex?[[inline('Structure'),inline(complexText(a)),inline(complexText(b))]]:[]),
    [inline('CFTR class'),inline(classText(a)),inline(classText(b))],
    [inline('CFTR2'),inline(sourceLine(a.cftr2,'cftr2')),inline(sourceLine(b.cftr2,'cftr2'))],
    [inline('ClinVar'),inline(sourceLine(a.clinvar,'clinvar')),inline(sourceLine(b.clinvar,'clinvar'))],

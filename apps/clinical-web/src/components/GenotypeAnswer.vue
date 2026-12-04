@@ -3,7 +3,7 @@
 // authorisation and the FDA label cover, with open trials. Nothing about the person is stored.
 import {onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {classText,configuredGenotypeAnswer,genotypeAnswerDocument,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
@@ -57,12 +57,18 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
     <p class="nfq-ga-kicker">Genotype answer</p>
     <h2 id="nfq-ga-title">{{answer?answer.alleles[0].legacyName+' / '+answer.alleles[1].legacyName:'Preparing the answer…'}}</h2>
     <p v-if="answer" class="nfq-ga-note">{{answer.jurisdictionNote}}</p>
+    <p v-if="answer?.phaseNote" class="nfq-ga-phase" data-testid="genotype-phase-note">{{answer.phaseNote}}</p>
    </div>
    <button v-if="answer" type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">Preview answer · PDF</button>
   </header>
   <p v-if="state==='loading'" role="status" class="nfq-ga-muted">Applying the label rules…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-ga-muted">The genotype answer could not be prepared. <button type="button" class="nfq-ga-link" @click="run">Retry</button></p>
   <template v-else-if="answer">
+   <div v-if="answer.alleles.some(a=>a.complex)" class="nfq-ga-complex" role="note" data-testid="genotype-complex">
+    <b>Complex allele</b>
+    <span v-for="(a,i) in answer.alleles" v-show="a.complex" :key="i">Allele {{i+1}} is {{a.complex?.components.join(' + ')}} on the same chromosome<template v-if="a.complex?.nullComponent">, including a change that stops protein production</template>.</span>
+    <span>The labels list some complex alleles by name; one that is not listed is not counted as its parts. Response can differ from that of each variant alone.</span>
+   </div>
    <div class="nfq-ga-grid" role="table" aria-label="Modulators under the EU authorisation and the FDA label">
     <div role="row" class="nfq-ga-row head">
      <span role="columnheader">Medicine</span>
@@ -82,6 +88,12 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
        <a :href="sns.get(r.id)!.sourceUrl" target="_blank" rel="noopener noreferrer" :title="sns.get(r.id)!.decision">{{sns.get(r.id)!.sourceLabel}}</a>
       </span>
      </span>
+     <ul v-if="r.complexEvidence.length" class="nfq-ga-evidence" :data-testid="'genotype-complex-evidence-'+r.id">
+      <li v-for="(e,k) in r.complexEvidence" :key="k" :data-finding="e.finding">
+       <b>{{FINDING_TEXT[e.finding]}}</b> · {{e.alleleName}}. {{e.summary}}
+       <a :href="e.url" target="_blank" rel="noopener noreferrer">{{e.citation}}</a>
+      </li>
+     </ul>
     </div>
    </div>
 
@@ -93,6 +105,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      <dl>
       <div><dt>CFTR2</dt><dd :data-tone="a.cftr2.tone">{{sourceText(a,'cftr2')}}</dd></div>
       <div><dt>ClinVar</dt><dd :data-tone="a.clinvar.tone">{{sourceText(a,'clinvar')}}</dd></div>
+      <div v-if="a.complex"><dt>Structure</dt><dd data-testid="genotype-allele-structure">{{complexText(a)}}</dd></div>
       <div><dt>Class</dt><dd :data-predicted="!a.cftrClass&&a.predicted?.category!=='undetermined'||undefined" data-testid="genotype-allele-class">{{classText(a)}}</dd></div>
       <div><dt>FDA ETI list</dt><dd>{{t6Text(a)}}</dd></div>
       <template v-if="passports[i]">
@@ -154,6 +167,13 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-trials{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
 .nfq-ga-trials a{font-weight:600;color:var(--nfq-accent-text)}
 .nfq-ga-trials small{color:var(--nfq-ink-3)}
+.nfq-ga-phase{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--nfq-ink-3);max-width:70ch}
+.nfq-ga-complex{display:grid;gap:4px;margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid var(--nfq-line-strong);border-left:3px solid var(--nfq-accent-text);background:var(--nfq-sunken);font-size:13px;line-height:1.5}
+.nfq-ga-complex b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--nfq-accent-text)}
+.nfq-ga-evidence{grid-column:1/-1;margin:2px 0 4px;padding:8px 12px 8px 26px;border-radius:8px;background:var(--nfq-sunken);font-size:12.5px;line-height:1.5}
+.nfq-ga-evidence li+li{margin-top:4px}
+.nfq-ga-evidence li[data-finding="reduced"] b{color:var(--nfq-danger,var(--nfq-ink))}
+.nfq-ga-evidence a{margin-left:4px}
 .nfq-ga-notice{margin:16px 0 0;font-size:12.5px;color:var(--nfq-ink-2);background:var(--nfq-sunken);border-radius:8px;padding:8px 12px}
 .nfq-ga-link{font:inherit;background:none;border:0;padding:0 4px;color:var(--nfq-accent-text);text-decoration:underline;cursor:pointer;min-height:40px}
 @media (max-width:720px){.nfq-ga-row{grid-template-columns:1fr}.nfq-ga-row.head{display:none}.nfq-ga-cell{border-top:0!important}.nfq-ga-head{flex-direction:column}}

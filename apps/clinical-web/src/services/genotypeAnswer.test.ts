@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {decodeEsFinancing} from './esFinancing';
-import {classText,decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
+import {classText,complexText,decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
 
 const allele=(id:number,legacyName:string,extra:Record<string,unknown>={})=>({id,legacyName,proteinName:null,cdnaName:null,cftrClass:'I',f508del:false,fdaTable6:null,
  sources:{cftr2:{value:'CF-causing',tone:'causing',listed:true,release:'2026-01-30'},clinvar:{value:'Pathogenic',stars:2,listed:true,accession:'VCV000000001'},status:'all_agree'},...extra});
@@ -65,4 +65,25 @@ describe('genotype answer',()=>{
   expect(table&&table.type==='table'?table.columns.map(c=>c.label):[]).toEqual(['Medicine','EU (EMA) — applies in Spain','US (FDA)']);
   expect(doc.meta.find(m=>m.label==='Patient data')?.value[0]?.text).toBe('None stored');
  });
+ it('rule v4: a complex allele is shown once, with its published evidence per medicine and the phase note',()=>{
+  const cx={components:[{name:'L467F'},{name:'F508del'}],containsF508del:true,nullComponent:false};
+  const ev={regimenId:'eti',finding:'reduced',summary:'No benefit in two patients.',citation:'Sondo 2022',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8952007/',allele:1,alleleName:'L467F;F508del'};
+  const v4={...payload,rule:'genotype-answer-v4',phaseNote:'Assumed in trans.',
+   alleles:[allele(540,'L467F;F508del',{cftrClass:'II',complex:cx}),allele(2,'G542X')],
+   regimens:payload.regimens.map((r,i)=>({...r,complexEvidence:i===0?[ev,{...ev,url:'https://evil.example/x'}]:[]}))};
+  const g=decodeGenotypeAnswer(v4);
+  expect(g.phaseNote).toBe('Assumed in trans.');
+  expect(complexText(g.alleles[0])).toBe('Complex allele: L467F + F508del in cis');
+  expect(complexText(g.alleles[1])).toBe('Single variant');
+  // Only evidence from a recognised literature host is kept.
+  expect(g.regimens[0]!.complexEvidence.map(e=>e.finding)).toEqual(['reduced']);
+  const doc=JSON.stringify(genotypeAnswerDocument(g,null));
+  expect(doc).toContain('Published evidence for the complex allele');
+  expect(doc).toContain('Reduced or no response reported');
+  expect(doc).toContain('Complex allele: L467F + F508del in cis');
+  expect(doc).toContain('Assumed in trans.');
+  // Older payloads without the v4 fields still decode.
+  expect(decodeGenotypeAnswer(payload).regimens[0]!.complexEvidence).toEqual([]);
+ });
 });
+
