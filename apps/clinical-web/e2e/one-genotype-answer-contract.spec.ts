@@ -179,3 +179,27 @@ test('the regulatory pack shows for an administrator and downloads as a PDF',asy
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByTestId('doc-preview-pdf').click()]);
  expect(download.suggestedFilename()).toBe('neumuacFQ-regulatory-pack-2026-12-04.pdf');
 });
+
+test('an age typed on the Genotype page gives a direct line per medicine, and is sent nowhere else',async({page})=>{
+ const asked:string[]=[];
+ const ages:string[]=[];const bodies:string[]=[];
+ page.on('request',r=>{if(!r.url().includes('nfq_age_check')&&r.postData())bodies.push(r.postData()!);});
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_answer')){await json(route,TODAY);return true;}
+  if(path.endsWith('/rpc/nfq_age_check')){ages.push(new URL(route.request().url()).search);
+   await json(route,[{regimenId:'eti',euFromMonths:24,euAge:'below',snsAge:'below',snsFromMonths:24,snsToMonths:null,formulation:null},
+    {regimenId:'alyftrek',euFromMonths:72,euAge:'below',snsAge:'below',snsFromMonths:72,snsToMonths:null,formulation:null}]);return true;}
+  return false;
+ },asked);
+ await page.goto('/#/genotype?a=724&b=19');
+ await page.getByTestId('genotype-age-years').fill('1');
+ await page.getByTestId('genotype-age-months').fill('6');
+ await expect(page.getByTestId('age-eti')).toHaveText('At 1 year 6 months: below the authorised age (from 2 years).');
+ await expect(page.getByTestId('age-alyftrek')).toContainText('below the authorised age (from 6 years)');
+ expect(ages.at(-1)).toBe('?p_age_months=18');
+ await page.getByTestId('genotype-age').scrollIntoViewIfNeeded();
+ await page.getByTestId('genotype-answer').screenshot({path:test.info().outputPath('age.png')});
+ // The age reaches the age check only: no other request carries it.
+ expect(bodies.filter(b=>/age|"18"|:18\b/i.test(b))).toEqual([]);
+ expect(asked).not.toContain('nfq_genotype_case_save');
+});

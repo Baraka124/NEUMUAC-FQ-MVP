@@ -4,7 +4,7 @@
 // The same component shows a saved case: it is then given the answer frozen at saving
 // (`frozen`) instead of asking the server, so the page, the saved case and the MDT report
 // can only ever show one answer.
-import {onUnmounted,ref,watch} from 'vue';
+import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
@@ -12,6 +12,7 @@ import {openPreview} from '../documents/preview';
 import {saveBlob} from '../documents/save';
 import {fhirFilename,genotypeAnswerBundle} from '../services/fhir/genomicsExport';
 import {track} from '../services/usage';
+import {ageLine,configuredAgeCheck,toMonths,type AgeRow} from '../services/ageCheck';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
 import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
 import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../services/safeStart';
@@ -39,6 +40,18 @@ const route=ref<readonly RouteStep[]|null>(null);
 if(loadRoute)void loadRoute().then(m=>{route.value=m;}).catch(()=>{});
 const startable=(g:GenotypeAnswer)=>g.regimens.filter(r=>(r.eu.status==='eligible'||r.eu.status==='check')&&safe.value?.byRegimen.has(r.id));
 const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
+// Age (optional, never stored): turns the authorised age and the SNS financing window into a direct line per medicine.
+const loadAge=configuredAgeCheck();
+const ageYears=ref('');const ageMonths=ref('');
+const ageMonthsTotal=computed(()=>toMonths(ageYears.value,ageMonths.value));
+const ageRows=ref<ReadonlyMap<RegimenId,AgeRow>|null>(null);
+const ageProblem=computed(()=>(ageYears.value.trim()||ageMonths.value.trim())&&ageMonthsTotal.value===null?'Enter whole years (0–120) and months (0–11).':'');
+let ageCtl:AbortController|null=null;let ageTimer:ReturnType<typeof setTimeout>|null=null;
+watch(ageMonthsTotal,m=>{
+ if(ageTimer)clearTimeout(ageTimer);ageCtl?.abort();
+ if(m===null||!loadAge){ageRows.value=null;return;}
+ ageTimer=setTimeout(()=>{const c=new AbortController();ageCtl=c;loadAge(m,c.signal).then(r=>{if(!c.signal.aborted)ageRows.value=r;}).catch(()=>{if(!c.signal.aborted)ageRows.value=null;});},250);
+});
 let ctl:AbortController|null=null;
 
 async function run(){
@@ -85,6 +98,12 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
     <h2 id="nfq-ga-title">{{answer?answer.alleles[0].legacyName+' / '+answer.alleles[1].legacyName:'Preparing the answer…'}}</h2>
     <p v-if="answer" class="nfq-ga-note">{{answer.jurisdictionNote}}</p>
     <p v-if="answer?.phaseNote" class="nfq-ga-phase" data-testid="genotype-phase-note">{{answer.phaseNote}}</p>
+    <div v-if="answer&&loadAge" class="nfq-ga-age" data-testid="genotype-age">
+     <span>Age (optional, not stored)</span>
+     <label>Years<input v-model="ageYears" inputmode="numeric" maxlength="3" autocomplete="off" data-testid="genotype-age-years"></label>
+     <label>Months<input v-model="ageMonths" inputmode="numeric" maxlength="2" autocomplete="off" data-testid="genotype-age-months"></label>
+     <small v-if="ageProblem" role="alert">{{ageProblem}}</small>
+    </div>
    </div>
    <div v-if="answer" class="nfq-ga-exports">
     <button type="button" class="nfq-ga-fhir" data-testid="genotype-answer-fhir" title="FHIR R4 · HL7 Genomics Reporting 3.0.0, for the health record" @click="fhir">FHIR · JSON</button>
@@ -116,6 +135,10 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
       <span v-if="l===r.eu&&sns?.get(r.id)" class="nfq-ga-sns" :data-tone="snsLine(sns.get(r.id)!,l.status).tone" :data-testid="'sns-'+r.id">
        <b>Spain · SNS</b> {{snsLine(sns.get(r.id)!,l.status).text}}
        <a :href="sns.get(r.id)!.sourceUrl" target="_blank" rel="noopener noreferrer" :title="sns.get(r.id)!.decision">{{sns.get(r.id)!.sourceLabel}}</a>
+      </span>
+      <span v-if="l===r.eu&&ageRows?.get(r.id)&&ageMonthsTotal!==null" class="nfq-ga-agerow" :data-tone="ageLine(ageRows.get(r.id)!,l.status,ageMonthsTotal).tone" :data-testid="'age-'+r.id">
+       {{ageLine(ageRows.get(r.id)!,l.status,ageMonthsTotal).text}}
+       <a v-if="ageRows.get(r.id)!.formulation" :href="ageRows.get(r.id)!.formulation!.url" target="_blank" rel="noopener noreferrer">{{ageRows.get(r.id)!.formulation!.source}}</a>
       </span>
      </span>
      <ul v-if="r.complexEvidence.length" class="nfq-ga-evidence" :data-testid="'genotype-complex-evidence-'+r.id">
@@ -266,6 +289,15 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-allele dd[data-predicted]{font-style:italic}
 .nfq-ga-allele dd[data-lab="responsive"]{color:var(--nfq-brand);font-weight:600}
 .nfq-ga-sources{margin-top:8px;font-size:12px}
+.nfq-ga-age{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-top:10px;font-size:12.5px;color:var(--nfq-ink-2)}
+.nfq-ga-age>span{width:100%;font-weight:600;color:var(--nfq-ink)}
+.nfq-ga-age label{display:grid;gap:2px;font-size:12px}
+.nfq-ga-age input{font:inherit;font-size:14px;width:72px;min-height:36px;padding:4px 8px;border:1px solid var(--nfq-line-strong);border-radius:6px;background:var(--nfq-paper);color:var(--nfq-ink)}
+.nfq-ga-age small{width:100%;color:var(--nfq-danger)}
+.nfq-ga-agerow{display:block;margin-top:6px;padding:6px 8px;border-radius:6px;font-size:12px;line-height:1.45;border-left:3px solid var(--nfq-line-strong);background:var(--nfq-sunken);color:var(--nfq-ink-2)}
+.nfq-ga-agerow[data-tone="yes"]{border-left-color:var(--nfq-success)}
+.nfq-ga-agerow[data-tone="no"]{border-left-color:var(--nfq-danger)}
+.nfq-ga-agerow[data-tone="maybe"]{border-left-color:var(--nfq-warning)}
 .nfq-ga-sns{display:block;margin-top:6px;padding:6px 8px;border-radius:6px;background:var(--nfq-sunken);font-size:12px;line-height:1.45;color:var(--nfq-ink-2)}
 .nfq-ga-sns b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--nfq-accent-text);margin-right:4px}
 .nfq-ga-sns[data-tone="no"] b{color:var(--nfq-ink-3)}
