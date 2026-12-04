@@ -14,6 +14,7 @@ import {connectedResearchDestination} from './domain/connectedResearchNavigation
 import {authController} from './services/authSession';
 import {researchVisitSession} from './domain/researchVisitSession';
 import {researcherRole} from './services/researchRole';
+import {clearPassportCount,openPassports,refreshPassportCount} from './services/passportCount';
 import {guestDesignation} from './services/guestDesignation';
 import {resolveWorkspacePersona,workspaceTitle} from './domain/workspacePersona';
 import {readConfigFromEnvironment} from './services/liveVariants';
@@ -158,7 +159,10 @@ function toggleSidebar(): void {
   try { window.localStorage.setItem(NAV_STORAGE_KEY, String(manualPreference)); }
   catch { /* Optional UI preference only; private storage may be unavailable. */ }
 }
-const availableSections = computed(()=>{locale.value;return researchWorkspaces.map(w=>({...w,name:t(('ws.'+w.id+'.name') as never),description:t(('ws.'+w.id+'.desc') as never),keywords:[...w.keywords,w.name.toLowerCase()]}));});
+// What's changed is for reviewers and administrators; its badge counts passports awaiting review.
+const canReviewChanges=computed(()=>persona.value==='administrator'||persona.value==='reviewer');
+watch(canReviewChanges,ok=>{if(ok)void refreshPassportCount();else clearPassportCount();},{immediate:true});
+const availableSections = computed(()=>{locale.value;return researchWorkspaces.filter(w=>w.id!=='changes'||canReviewChanges.value).map(w=>({...w,name:t(('ws.'+w.id+'.name') as never),description:t(('ws.'+w.id+'.desc') as never),keywords:[...w.keywords,w.name.toLowerCase()]}));});
 function switchLanguage(){setLocale(locale.value==='es'?'en':'es');}
 // A configured endpoint does not mean a successful authenticated connection.
 const sourceConfigured = Boolean(readConfigFromEnvironment());
@@ -201,6 +205,7 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
           :class="{ 'variant-route-active': section.path === '/variants' && route.path.startsWith('/variants/') }">
           <span class="nav-ico" aria-hidden="true"><NavGlyph :name="section.path"/></span>
           <span v-if="!sidebarCollapsed" class="nav-name">{{ section.name }}</span>
+          <span v-if="section.path==='/changes'&&openPassports" class="nav-badge" data-testid="nav-changes-badge" :aria-label="openPassports+' awaiting review'">{{openPassports}}</span>
         </RouterLink>
       </nav>
       <RouterLink class="staff-access-link" :to="workspaceTarget('/admin')" :aria-label="accountLinkLabel"

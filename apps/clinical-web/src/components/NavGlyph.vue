@@ -43,6 +43,11 @@ defineProps<{name:string}>();
    <rect class="g-fill" x="5.5" y="4.5" width="13" height="17" rx="2"/>
    <rect x="5.5" y="4.5" width="13" height="17" rx="2"/><path d="M9 4.5v-.7a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 3.8v.7"/><path d="M9 10h6M9 13.5h6M9 17h3.5"/>
   </template>
+  <!-- What's changed: a page with a fresh corner mark -->
+  <template v-else-if="name==='/changes'">
+   <rect class="g-fill" x="5" y="4" width="12" height="16" rx="2"/>
+   <rect x="5" y="4" width="12" height="16" rx="2"/><path d="M8.5 9h5M8.5 12.5h5M8.5 16h3"/><circle cx="18" cy="5.5" r="2.5"/>
+  </template>
   <!-- Governance: the institution and its pillars -->
   <template v-else-if="name==='/governance'">
    <path class="g-fill" d="M3.5 9h17L12 4.2Z"/>

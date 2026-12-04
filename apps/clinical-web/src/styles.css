@@ -1001,3 +1001,7 @@ main{background:var(--nfq-paper)}
  .variant-page .nfq-provenance-header{gap:6px}
  .variant-page .nfq-provenance-header .nfq-context-help summary{min-width:36px;min-height:36px}
 }
+/* What's changed: passports awaiting review */
+.workspace-nav .nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--nfq-brand);color:var(--nfq-on-accent);font-size:11px;font-weight:700;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+.sidebar-collapsed .workspace-nav a{position:relative}
+.sidebar-collapsed .workspace-nav .nav-badge{position:absolute;margin:0;top:2px;right:2px;height:16px;min-width:16px;padding:0 4px;font-size:10px}

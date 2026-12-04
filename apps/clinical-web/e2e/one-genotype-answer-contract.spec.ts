@@ -243,3 +243,53 @@ test('each decision shows where it comes from, how old that information is, and 
  await expect(page.getByTestId('fresh-us-eti')).toHaveAttribute('data-overdue','true');
  await expect(page.getByTestId('fresh-eu-alyftrek')).toHaveCount(0);
 });
+
+const PASSPORT={schema:'nfq-change-passport-1',passportId:2,effectiveOn:'2026-12-04',significance:'answer',
+ headline:'22 variants named in the EU Alyftrek product information are now within the EU label for ETI and Alyftrek',
+ summary:'Table 4 of the EU Alyftrek product information (section 5.1) names variants as responsive.',
+ before:'For these 22 variants the EU answer was "Cannot be decided" for 21.',after:'All 22 are now "Within the label" of the EU authorisation.',
+ concerns:[{label:'Variants named in EU Alyftrek Table 4 (22)',variants:'711+3A->G, E831X'}],
+ impact:[{regimenId:'eti',role:'eu',before:'Cannot be decided (21) · Outside the label (E831X)',after:'Within the label (22)'}],
+ action:'Review decisions made before 4 December 2026 for people carrying one of these 22 variants.',ruleFrom:'genotype-answer-v4',ruleTo:'genotype-answer-v5',supersedes:null,
+ sources:[{key:'ema_alyftrek',title:'Alyftrek product information (EU)',issuer:'EMA',url:'https://www.ema.europa.eu/en/medicines/human/EPAR/alyftrek',
+  revision:'VR/0000332466',issuedOn:'2026-07-23',issuedYear:2026,issuedText:'revised 23 Jul 2026',checkedOn:'2026-12-04'}]};
+
+test('a change passport is reviewed, approved with two clicks and shared as a PDF without case counts',async({page})=>{
+ let decided:Record<string,unknown>|null=null;
+ const row=()=>({...PASSPORT,createdAt:'2026-12-04T21:00:00Z',correctiveActionId:14,affected:{savedCases:2,validationCases:0,issuedDocuments:0},
+  ...(decided?{status:'approved',decidedAt:'2026-12-04T21:30:00Z',decidedBy:'Test Admin',decisionNote:null,documentCode:'ABCD-EFGH-JKLM'}
+   :{status:'draft',decidedAt:null,decidedBy:null,decisionNote:null,documentCode:null})});
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_change_passports')){await json(route,{open:decided?0:1,passports:[row()]});return true;}
+  if(path.endsWith('/rpc/nfq_change_passport_decide')){decided=JSON.parse(route.request().postData()??'{}');await json(route,{id:2,status:'approved',documentCode:'ABCD-EFGH-JKLM'});return true;}
+  return false;
+ },[]);
+ await page.goto('/#/changes');
+ await expect(page.getByTestId('cp-open')).toHaveText('1 awaiting review · 1 in total');
+ await expect(page.getByTestId('cp-impact-2')).toContainText('Within the label (22)');
+ await expect(page.getByTestId('cp-sources-2')).toContainText('EMA · revised 23 Jul 2026 (VR/0000332466) · checked 4 Dec 2026');
+ await expect(page.getByTestId('cp-affected-2')).toContainText('2 saved cases recorded before the change');
+ await page.getByTestId('cp-approve-2').click();
+ expect(decided).toBeNull();
+ await expect(page.getByTestId('cp-approve-2')).toHaveText('Confirm: approve and freeze');
+ await page.getByTestId('cp-approve-2').click();
+ await expect(page.getByTestId('cp-notice')).toHaveText('Passport 2 approved. Verification code ABCD-EFGH-JKLM.');
+ expect(decided).toEqual({p_id:2,p_decision:'approved',p_note:null});
+ await page.getByTestId('cp-share-2').click();
+ await expect(page.getByTestId('doc-preview-stamp')).toContainText('ABCD-EFGH-JKLM');
+ const preview=page.locator('[data-testid="doc-preview"]');
+ await expect(preview).toContainText('Within the label (22)');
+ await expect(preview).not.toContainText('saved case');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByTestId('doc-preview-pdf').click()]);
+ expect(download.suggestedFilename()).toBe('neumuacFQ-change-passport-2-2026-12-04.pdf');
+});
+
+test('the verification code of a shared passport opens the frozen passport',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_document_verify')){await json(route,{code:'ABCD-EFGH-JKLM',kind:'Change passport',title:PASSPORT.headline,issuedAt:'2026-12-04T21:30:00Z',sha256:'a'.repeat(64),dataVersions:{at:'2026-12-04T21:30:00Z',rules:{genotypeAnswer:'genotype-answer-v5'}},content:PASSPORT});return true;}
+  return false;
+ },[]);
+ await page.goto('/#/verify/ABCD-EFGH-JKLM');
+ await page.getByTestId('verify-view').click();
+ await expect(page.locator('[data-testid="doc-preview"]')).toContainText('What to do');
+});
