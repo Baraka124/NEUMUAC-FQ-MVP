@@ -9,6 +9,9 @@ import {RouterLink} from 'vue-router';
 import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {openPreview} from '../documents/preview';
+import {saveBlob} from '../documents/save';
+import {fhirFilename,genotypeAnswerBundle} from '../services/fhir/genomicsExport';
+import {track} from '../services/usage';
 import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
 import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
 import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../services/safeStart';
@@ -64,6 +67,13 @@ const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
 const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
+// The same answer for the health record: FHIR R4, HL7 Genomics Reporting IG 3.0.0. No patient is included.
+function fhir(){
+ if(!answer.value)return;
+ const code=props.saved?.caseCode??null;
+ saveBlob(new Blob([JSON.stringify(genotypeAnswerBundle(answer.value,{caseCode:code}),null,2)],{type:'application/fhir+json'}),fhirFilename(answer.value,code));
+ track('export_data',{props:{kind:'Genotype answer',format:'FHIR'}});
+}
 function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value,route.value,props.saved));}
 </script>
 
@@ -76,7 +86,10 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
     <p v-if="answer" class="nfq-ga-note">{{answer.jurisdictionNote}}</p>
     <p v-if="answer?.phaseNote" class="nfq-ga-phase" data-testid="genotype-phase-note">{{answer.phaseNote}}</p>
    </div>
-   <button v-if="answer" type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">{{saved?'MDT report · PDF':'Preview answer · PDF'}}</button>
+   <div v-if="answer" class="nfq-ga-exports">
+    <button type="button" class="nfq-ga-fhir" data-testid="genotype-answer-fhir" title="FHIR R4 · HL7 Genomics Reporting 3.0.0, for the health record" @click="fhir">FHIR · JSON</button>
+    <button type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">{{saved?'MDT report · PDF':'Preview answer · PDF'}}</button>
+   </div>
   </header>
   <p v-if="state==='loading'" role="status" class="nfq-ga-muted">Applying the label rules…</p>
   <p v-else-if="state==='error'" role="alert" class="nfq-ga-muted">The genotype answer could not be prepared. <button type="button" class="nfq-ga-link" @click="run">Retry</button></p>
@@ -187,6 +200,9 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-kicker{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nfq-accent-text)}
 .nfq-ga h2{margin:2px 0 0;font-size:22px}
 .nfq-ga-note,.nfq-ga-muted{margin:4px 0 0;font-size:13px;color:var(--nfq-ink-3);line-height:1.45}
+.nfq-ga-exports{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.nfq-ga-fhir{flex:none;font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--nfq-line-strong);background:var(--nfq-paper);color:var(--nfq-ink);cursor:pointer}
+.nfq-ga-fhir:hover{border-color:var(--nfq-brand);color:var(--nfq-accent-text)}
 .nfq-ga-pdf{flex:none;font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--nfq-brand);background:var(--nfq-brand);color:var(--nfq-on-accent);cursor:pointer}
 .nfq-ga-grid{margin-top:16px;border:1px solid var(--nfq-line);border-radius:10px;overflow:hidden}
 .nfq-ga-row{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 2fr}

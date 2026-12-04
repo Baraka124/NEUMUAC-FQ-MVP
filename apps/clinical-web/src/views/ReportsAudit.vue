@@ -11,6 +11,7 @@ import {recordedResearchChronology} from '../domain/recordedResearchChronology';
 import {recordedAuditCsv} from '../domain/recordedAuditExport';
 import ConflictReviewPreparation from '../components/ConflictReviewPreparation.vue';
 import ValidationStudy from '../components/ValidationStudy.vue';
+import RegulatoryPack from '../components/RegulatoryPack.vue';
 
 const route=useRoute(),router=useRouter();
 const config=readConfigFromEnvironment();
@@ -138,6 +139,7 @@ function exportCsv():void{
    </ContextHelp>
   </header>
 
+  <RegulatoryPack/>
   <ValidationStudy full/>
 
   <section class="nfq-audit-picker" aria-labelledby="nfq-audit-lookup-heading">

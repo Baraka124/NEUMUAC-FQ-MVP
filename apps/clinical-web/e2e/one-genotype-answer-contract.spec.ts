@@ -131,3 +131,51 @@ test('a page older than the published version is told to reload, not given a gen
  await expect(page.getByRole('dialog')).toContainText('A newer version of NeumuacFQ is live. Reload the page, then download again.');
  await expect(page.getByTestId('doc-preview-reload')).toBeVisible();
 });
+
+test('the FHIR export of a saved case carries the answer it was saved with',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_case_get')){await json(route,CASE7);return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype/report?case=7');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByTestId('genotype-answer').nth(0).getByTestId('genotype-answer-fhir').click()]);
+ expect(download.suggestedFilename()).toBe('neumuacFQ-case-MDT-7-W1282G-G542X.fhir.json');
+ const bundle=JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(),'utf8'));
+ expect(bundle.resourceType).toBe('Bundle');
+ const report=bundle.entry[0].resource;
+ expect(report.meta.profile).toEqual(['http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report']);
+ expect(report.identifier[0].value).toBe('MDT-7');
+ const eti=bundle.entry.map((e:{resource:Record<string,any>})=>e.resource).find((r:Record<string,any>)=>
+  r.component?.some((c:Record<string,any>)=>c.valueCodeableConcept?.text?.startsWith('Kaftrio')));
+ expect(eti.component.find((c:Record<string,any>)=>c.code.coding[0].code==='therapeutic-implication').valueCodeableConcept.coding[0].code).toBe('not_eligible');
+});
+
+const PACK={generatedAt:'2026-12-04T18:17:27Z',identity:[{key:'name',label:'Device',value:'NeumuacFQ: CFTR genotype answer for modulator decisions'}],
+ dataVersions:{rules:{genotypeAnswer:'genotype-answer-v4'}},
+ conditions:[{code:'d',source:'MDR Art. 5(5)(d)',status:'met',requirement:'Information on request.',platformEvidence:'This pack.',institutionAction:null},
+  {code:'es9',source:'RD 192/2023 art. 9',status:'institution',requirement:'Communicate to AEMPS before starting.',platformEvidence:'Documentation held.',institutionAction:'Send it.'}],
+ releases:[{rule:'genotype-answer-v4',family:'genotypeAnswer',summary:'Complex alleles.',migration:'m',retiredAt:null,releasedAt:'2026-12-04T13:18:32Z'}],
+ correctiveActions:[{id:12,kind:'rule',title:'Saved cases and the MDT report used the original rules',action:'One answer everywhere.',effect:null,source:null,foundOn:'2026-12-04',
+  problem:'Two rule sets.',trigger:'internal_review',affected:{savedCases:1,issuedDocuments:0,validationCases:0},closedAt:'2026-12-04T16:49:52Z',variants:0,migration:'m',supersededRule:'original-ef2d371'}],
+ helios:{approved:3},validation:{cases:[],total:0},benchmark:{total:295,passed:295,accuracy:100},qualityTakenAt:'2026-12-04T03:13:00Z',
+ references:[{name:'SmPC checks before starting',checkedOn:'2026-12-04'}],
+ marketScan:[{maker:'Saphetor SA',product:'VarSome Clinical',checkedOn:'2026-12-04',sourceUrl:'https://www.businesswire.com/news/home/20240724536462/en',whatItDoes:'Classifies variants.',regulatoryStatus:'CE-marked under IVDR',whyNotEquivalent:'No EU eligibility answer.'}],
+ access:{members:{administrator:1},neumdeskLinked:1}};
+
+test('the regulatory pack shows for an administrator and downloads as a PDF',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_regulatory_pack')){await json(route,PACK);return true;}
+  if(path.endsWith('/rpc/nfq_document_issue')){await route.fulfill({status:500,headers:cors,body:'{}'});return true;}
+  return false;
+ },[]);
+ await page.goto('/#/reports');
+ const pack=page.getByTestId('regulatory-pack');
+ await expect(pack).toContainText('Health-institution exemption · MDR Art. 5(5)');
+ await expect(page.getByTestId('regulatory-pack-totals')).toContainText('1 met by the platform');
+ await expect(page.getByTestId('rp-condition-es9')).toContainText('For the institution');
+ await pack.getByText('Corrective actions (1)').click();
+ await expect(page.getByTestId('rp-action-12').getByTestId('rp-affected')).toContainText('1 saved case recorded before the fix');
+ await page.getByTestId('regulatory-pack-pdf').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByTestId('doc-preview-pdf').click()]);
+ expect(download.suggestedFilename()).toBe('neumuacFQ-regulatory-pack-2026-12-04.pdf');
+});

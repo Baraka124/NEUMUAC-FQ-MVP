@@ -1,0 +1,453 @@
+{
+ "source": "hl7.fhir.uv.genomics-reporting 3.0.0 (STU3, FHIR R4), npm package published by grahamegrieve, sha1 44f10dac3af7917a72ea5efcb78c11da59fae0b6; extracted 2026-12-04",
+ "profiles": {
+  "genomic-report": {
+   "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report",
+   "type": "DiagnosticReport",
+   "required": [
+    "status",
+    "category",
+    "code"
+   ],
+   "patterns": {
+    "category": [
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+      "code": "GE"
+     }
+    ],
+    "code": {
+     "system": "http://loinc.org",
+     "code": "51969-4"
+    }
+   },
+   "components": {},
+   "forbidden": []
+  },
+  "variant": {
+   "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/variant",
+   "type": "Observation",
+   "required": [
+    "status",
+    "category",
+    "code"
+   ],
+   "patterns": {
+    "category": [
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+      "code": "laboratory"
+     },
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+      "code": "GE"
+     }
+    ],
+    "code": {
+     "system": "http://loinc.org",
+     "code": "69548-6"
+    }
+   },
+   "components": {
+    "conclusion-string": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "conclusion-string",
+     "valueMin": 0,
+     "valueTypes": [
+      "string"
+     ]
+    },
+    "gene-studied": {
+     "system": "http://loinc.org",
+     "code": "48018-6",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "cytogenetic-location": {
+     "system": "http://loinc.org",
+     "code": "48001-2",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "reference-sequence-assembly": {
+     "system": "http://loinc.org",
+     "code": "62374-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "chromosome-identifier": {
+     "system": "http://loinc.org",
+     "code": "48000-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "representative-coding-hgvs": {
+     "system": "http://loinc.org",
+     "code": "48004-6",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "genomic-hgvs": {
+     "system": "http://loinc.org",
+     "code": "81290-9",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "cytogenomic-nomenclature": {
+     "system": "http://loinc.org",
+     "code": "81291-7",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "genomic-ref-seq": {
+     "system": "http://loinc.org",
+     "code": "48013-7",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "representative-protein-ref-seq": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "protein-ref-seq",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "representative-transcript-ref-seq": {
+     "system": "http://loinc.org",
+     "code": "51958-7",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "exact-start-end": {
+     "system": "http://loinc.org",
+     "code": "81254-5",
+     "valueMin": 0,
+     "valueTypes": [
+      "Range"
+     ]
+    },
+    "inner-start-end": {
+     "system": "http://loinc.org",
+     "code": "81302-2",
+     "valueMin": 0,
+     "valueTypes": [
+      "Range"
+     ]
+    },
+    "outer-start-end": {
+     "system": "http://loinc.org",
+     "code": "81301-4",
+     "valueMin": 0,
+     "valueTypes": [
+      "Range"
+     ]
+    },
+    "coordinate-system": {
+     "system": "http://loinc.org",
+     "code": "92822-6",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "ref-allele": {
+     "system": "http://loinc.org",
+     "code": "69547-8",
+     "valueMin": 0,
+     "valueTypes": [
+      "string"
+     ]
+    },
+    "alt-allele": {
+     "system": "http://loinc.org",
+     "code": "69551-0",
+     "valueMin": 0,
+     "valueTypes": [
+      "string"
+     ]
+    },
+    "coding-change-type": {
+     "system": "http://loinc.org",
+     "code": "48019-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "genomic-source-class": {
+     "system": "http://loinc.org",
+     "code": "48002-0",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "sample-allelic-frequency": {
+     "system": "http://loinc.org",
+     "code": "81258-6",
+     "valueMin": 0,
+     "valueTypes": [
+      "Quantity"
+     ]
+    },
+    "allelic-read-depth": {
+     "system": "http://loinc.org",
+     "code": "82121-5",
+     "valueMin": 0,
+     "valueTypes": [
+      "Quantity"
+     ]
+    },
+    "allelic-state": {
+     "system": "http://loinc.org",
+     "code": "53034-5",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "variant-inheritance": {
+     "system": "http://loinc.org",
+     "code": "94186-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "variant-inheritance-basis": {
+     "system": "http://loinc.org",
+     "code": "82309-6",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "variation-code": {
+     "system": "http://loinc.org",
+     "code": "81252-9",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "representative-protein-hgvs": {
+     "system": "http://loinc.org",
+     "code": "48005-3",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "copy-number": {
+     "system": "http://loinc.org",
+     "code": "82155-3",
+     "valueMin": 0,
+     "valueTypes": [
+      "Quantity",
+      "Range"
+     ]
+    },
+    "variant-confidence-status": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "variant-confidence-status",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "repeat-motif": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "repeat-motif",
+     "valueMin": 1,
+     "valueTypes": [
+      "string"
+     ]
+    },
+    "repeat-number": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "repeat-number",
+     "valueMin": 1,
+     "valueTypes": [
+      "Quantity"
+     ]
+    }
+   },
+   "forbidden": []
+  },
+  "genotype": {
+   "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype",
+   "type": "Observation",
+   "required": [
+    "status",
+    "category",
+    "code",
+    "value[x]"
+   ],
+   "patterns": {
+    "category": [
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+      "code": "laboratory"
+     },
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+      "code": "GE"
+     }
+    ],
+    "code": {
+     "system": "http://loinc.org",
+     "code": "84413-4"
+    }
+   },
+   "components": {
+    "conclusion-string": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "conclusion-string",
+     "valueMin": 0,
+     "valueTypes": [
+      "string"
+     ]
+    },
+    "gene-studied": {
+     "system": "http://loinc.org",
+     "code": "48018-6",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "cytogenetic-location": {
+     "system": "http://loinc.org",
+     "code": "48001-2",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "reference-sequence-assembly": {
+     "system": "http://loinc.org",
+     "code": "62374-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "chromosome-identifier": {
+     "system": "http://loinc.org",
+     "code": "48000-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    }
+   },
+   "forbidden": []
+  },
+  "therapeutic-implication": {
+   "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication",
+   "type": "Observation",
+   "required": [
+    "status",
+    "category",
+    "code",
+    "derivedFrom"
+   ],
+   "patterns": {
+    "category": [
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+      "code": "laboratory"
+     },
+     {
+      "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+      "code": "GE"
+     }
+    ],
+    "code": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "therapeutic-implication"
+    }
+   },
+   "components": {
+    "conclusion-string": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "conclusion-string",
+     "valueMin": 0,
+     "valueTypes": [
+      "string"
+     ]
+    },
+    "evidence-level": {
+     "system": "http://loinc.org",
+     "code": "93044-6",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "clinical-significance": {
+     "system": "http://loinc.org",
+     "code": "53037-8",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "therapeutic-implication": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "therapeutic-implication",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "phenotypic-treatment-context": {
+     "system": "http://loinc.org",
+     "code": "81259-4",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "medication-assessed": {
+     "system": "http://loinc.org",
+     "code": "51963-7",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    },
+    "therapy-assessed": {
+     "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+     "code": "associated-therapy",
+     "valueMin": 1,
+     "valueTypes": [
+      "CodeableConcept"
+     ]
+    }
+   },
+   "forbidden": [
+    "value[x]"
+   ]
+  }
+ }
+}
