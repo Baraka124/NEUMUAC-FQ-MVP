@@ -310,3 +310,14 @@ test('the verification code of a shared passport opens the frozen passport',asyn
  await page.getByTestId('verify-view').click();
  await expect(page.locator('[data-testid="doc-preview"]')).toContainText('What to do');
 });
+
+test('the answer lists registered trials that have posted results for these variants',async({page})=>{
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_answer')){await json(route,TODAY);return true;}
+  if(path.endsWith('/rpc/nfq_trials_for')){await json(route,[{nctId:'NCT03506061',title:'Study of N1303K',status:'COMPLETED',resultsPosted:'2025-09-11',names:['N1303K']},{nctId:'NCT05668741',title:'Open study',status:'RECRUITING',resultsPosted:null,names:['G542X']}]);return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype?a=724&b=19');
+ await expect(page.getByTestId('trials-reported')).toContainText('Results posted 11 Sep 2025: NCT03506061 Study of N1303K names N1303K');
+ await expect(page.getByTestId('trials-reported').locator('li')).toHaveCount(1);
+});

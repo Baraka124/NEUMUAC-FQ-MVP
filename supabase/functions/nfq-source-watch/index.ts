@@ -6,6 +6,7 @@
 //  * openFDA: effective date of each US label.
 //  * Ministry of Health (CIPM): each new session's agreements, read for the CF medicines
 //    (body {"mode":"cipm"}, one session per call).
+//  * ClinicalTrials.gov (body {"mode":"trials"}): studies naming a CFTR variant, for the trial watch.
 // Authorised by a single-use token from public.nfq_refresh_token_issue('source_watch').
 // Body {"mode":"probe"} returns what each feed holds for the watched products, without recording.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -98,6 +99,64 @@ async function fda(watch: Watch[]) {
   return out;
 }
 
+// The tables of a US label (openFDA SPL), as rows of cell texts: the responsive-variant lists are
+// read from here, so a new label can be compared with the list the platform holds.
+export function tableRows(html: string): string[][] {
+  return [...html.matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(r => [...r[0].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+    .map(c => c[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim())
+    .filter(Boolean)).filter(r => r.length);
+}
+async function fdaTables(brand: string) {
+  const j = await getJson(`https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22${encodeURIComponent(brand)}%22&limit=5`);
+  const res = ((j.results ?? []) as Record<string, unknown>[]).sort((x, y) => String(y.effective_time ?? "").localeCompare(String(x.effective_time ?? "")));
+  const label = res[0]; if (!label) throw new Error("no openFDA label for " + brand);
+  const tables: Record<string, string[][][]> = {};
+  for (const [k, v] of Object.entries(label)) if (k.endsWith("_table") && Array.isArray(v)) tables[k] = v.map(h => tableRows(String(h)));
+  return { brand, effectiveTime: label.effective_time, version: label.version, setId: label.set_id, tables };
+}
+
+// ClinicalTrials.gov: cystic fibrosis studies updated in the last three years, with the CFTR
+// variant names found in their title, keywords and eligibility criteria. F508del is left out: the
+// studies enrolling it are the standard modulator programme. Names are resolved in the database.
+const VARIANT_RE = [
+  /\b[ACDEFGHIKLMNPQRSTVWY]\d{1,4}(?:[ACDEFGHIKLMNPQRSTVWYX]|del|dup|fs)\b/g,
+  /\b\d{2,4}[+-]\d+(?:kb)?[ACGT](?:->|>|\u2192)[ACGT]\b/g,
+  /\bc\.\d+(?:[+-]\d+)?(?:_\d+(?:[+-]\d+)?)?(?:[ACGT]>[ACGT]|del[ACGT]*|dup[ACGT]*|ins[ACGT]+)/g,
+];
+export function variantNames(text: string): string[] {
+  const out = new Set<string>();
+  for (const re of VARIANT_RE) for (const m of text.matchAll(re)) out.add(m[0].replace(/>|\u2192/g, "->").replace(/c\.(.*)->/, "c.$1>"));
+  out.delete("F508del");
+  return [...out].slice(0, 40);
+}
+async function trials() {
+  const since = new Date(Date.now() - 3 * 365 * 86400000).toISOString().slice(0, 10);
+  const fields = "NCTId,BriefTitle,OverallStatus,Phase,LeadSponsorName,InterventionName,StartDate,LastUpdatePostDate,ResultsFirstPostDate,Keyword,EligibilityCriteria";
+  const studies: Record<string, unknown>[] = [];
+  let token = "";
+  for (let page = 0; page < 10; page++) {
+    const u = new URL("https://clinicaltrials.gov/api/v2/studies");
+    u.searchParams.set("query.cond", "cystic fibrosis");
+    u.searchParams.set("filter.advanced", `AREA[LastUpdatePostDate]RANGE[${since},MAX]`);
+    u.searchParams.set("fields", fields); u.searchParams.set("pageSize", "200");
+    if (token) u.searchParams.set("pageToken", token);
+    const j = await getJson(u.toString());
+    for (const st of (j.studies ?? []) as Record<string, any>[]) {
+      const ps = st.protocolSection ?? {};
+      const text = [ps.identificationModule?.briefTitle, ...(ps.conditionsModule?.keywords ?? []), ps.eligibilityModule?.eligibilityCriteria].filter(Boolean).join(" \n ");
+      const names = variantNames(text);
+      if (!names.length) continue;
+      studies.push({ nctId: ps.identificationModule?.nctId, title: ps.identificationModule?.briefTitle, status: ps.statusModule?.overallStatus,
+        phases: ps.designModule?.phases ?? [], sponsor: ps.sponsorCollaboratorsModule?.leadSponsor?.name ?? null,
+        interventions: (ps.armsInterventionsModule?.interventions ?? []).map((i: any) => i?.name).filter(Boolean).slice(0, 6),
+        start: ps.statusModule?.startDateStruct?.date ?? null, lastUpdate: isoDay(ps.statusModule?.lastUpdatePostDateStruct?.date ?? null),
+        resultsPosted: isoDay(ps.statusModule?.resultsFirstPostDateStruct?.date ?? null), names });
+    }
+    token = j.nextPageToken ?? ""; if (!token) break;
+  }
+  return studies;
+}
+
 // Recent agreements are named Acuerdos_CIPM_<session>.pdf with a three-digit session number,
 // sometimes with a trailing "-" or "_"; older files carry a date prefix and another numbering.
 export function cipmSessions(html: string, base: string) {
@@ -150,6 +209,14 @@ Deno.serve(async (req: Request) => {
   const watch: Watch[] = await rpc("nfq_source_watch_list", {});
   const errors: string[] = [];
   const settle = async <T,>(name: string, f: () => Promise<T>) => { try { return await f(); } catch (e) { errors.push(`${name}: ${(e as Error).message}`); return null; } };
+  if (body?.mode === "trials") {
+    const st = await settle("ClinicalTrials.gov", () => trials());
+    if (!st) return Response.json({ errors });
+    const recorded = await rpc("nfq_trial_watch_record", { p: { studies: st, errors } });
+    return Response.json({ recorded, studies: st.length, errors });
+  }
+  // A US label's tables ({"mode":"fda-tables","brand":"KALYDECO"}); read only, nothing recorded.
+  if (body?.mode === "fda-tables" && /^[A-Z]{3,20}$/.test(body?.brand ?? "")) return Response.json(await settle("FDA tables", () => fdaTables(body.brand)) ?? { errors });
   // Control: read a given session without recording ({"mode":"cipm-test","session":269}).
   if (body?.mode === "cipm-test" && Number.isInteger(body?.session)) return Response.json({ cipm: await settle("CIPM", () => cipm(watch, true, body.session)), errors });
   if (onlyCipm) {

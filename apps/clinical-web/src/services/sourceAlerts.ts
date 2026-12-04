@@ -8,7 +8,7 @@ import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
 import {dayText} from './sourceFreshness';
 
-export type AlertKind='revised'|'new_session'|'safety_letter'|'unreadable';
+export type AlertKind='revised'|'new_session'|'safety_letter'|'unreadable'|'trial_new'|'trial_recruiting'|'trial_results';
 export type AlertStatus='open'|'closed'|'logged';
 export interface SourceAlert{
  readonly id:number;readonly foundAt:string;readonly sourceKey:string|null;readonly sourceTitle:string|null;readonly kind:AlertKind;readonly title:string;
@@ -19,8 +19,9 @@ export interface WatchRun{readonly ranAt:string;readonly confirmed:number;readon
 export interface SourceAlerts{readonly open:number;readonly lastRun:WatchRun|null;readonly alerts:readonly SourceAlert[]}
 export class SourceAlertError extends Error{constructor(readonly kind:'forbidden'|'unavailable'|'refused',message:string){super(message);this.name='SourceAlertError';}}
 
-export const KIND_TEXT:Readonly<Record<AlertKind,string>>={revised:'New revision',new_session:'New CIPM session',safety_letter:'Safety letter (DHPC)',unreadable:'Could not be read'};
-const KINDS:readonly AlertKind[]=['revised','new_session','safety_letter','unreadable'];
+export const KIND_TEXT:Readonly<Record<AlertKind,string>>={revised:'New revision',new_session:'New CIPM session',safety_letter:'Safety letter (DHPC)',unreadable:'Could not be read',
+ trial_new:'New trial',trial_recruiting:'Trial recruiting',trial_results:'Trial results posted'};
+const KINDS:readonly AlertKind[]=['revised','new_session','safety_letter','unreadable','trial_new','trial_recruiting','trial_results'];
 const STATUSES:readonly AlertStatus[]=['open','closed','logged'];
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const s=(v:unknown,max=2000)=>typeof v==='string'&&v.length>0&&v.length<=max?v:null;
