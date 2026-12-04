@@ -227,3 +227,19 @@ test('past MDT decisions are checked row by row before anything is recorded',asy
  await expect(page.getByTestId('validation-notice')).toHaveText('1 case recorded from mdt.csv.');
  expect(calls).toEqual([{dry:true,rows:2},{dry:false,rows:1}]);
 });
+
+test('each decision shows where it comes from, how old that information is, and when it was last checked',async({page})=>{
+ const src=(o:Record<string,unknown>)=>({title:'t',kind:'regulatory',url:'https://www.ema.europa.eu/k',issuedOn:null,checkedOn:'2026-12-04',recheckDays:30,overdue:false,...o});
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_answer')){await json(route,TODAY);return true;}
+  if(path.endsWith('/rpc/nfq_source_freshness')){await json(route,[
+   src({key:'ema_kaftrio',issuer:'EMA',revision:'VR/0000333715',issuedOn:'2026-03-18',issuedYear:2026,issuedText:'revised 18 Mar 2026',regimenId:'eti',role:'eu'}),
+   src({key:'fda_trikafta',issuer:'FDA',revision:'03/2026',issuedYear:2026,issuedText:'revised 03/2026',regimenId:'eti',role:'us',checkedOn:'2026-10-01',overdue:true})]);return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype?a=724&b=19');
+ await expect(page.getByTestId('fresh-eu-eti')).toHaveText('EMA · revised 18 Mar 2026 (VR/0000333715) · checked 4 Dec 2026');
+ await expect(page.getByTestId('fresh-us-eti')).toHaveText('FDA · revised 03/2026 · checked 1 Oct 2026 · recheck overdue');
+ await expect(page.getByTestId('fresh-us-eti')).toHaveAttribute('data-overdue','true');
+ await expect(page.getByTestId('fresh-eu-alyftrek')).toHaveCount(0);
+});
