@@ -1,0 +1,63 @@
+import {describe,expect,it} from 'vitest';
+import {basisEs,GLOSSARY,sentences,STATUS_ES} from './answerEs';
+
+// Every sentence pattern the answer rules produced over a sample of 723 reference genotypes
+// (4-5 Dec 2026), with real variant names, plus the notes on complex alleles.
+const PRODUCED=[
+ 'Allele 1 is F508del.','Both alleles are F508del.',
+ 'Both alleles are F508del, which is not listed in label Table 3 (revision 03/2026).',
+ 'Allele 2 is S945L, listed in label Table 3 (revision 03/2026). From 1 month.',
+ 'Allele 2 is N1303K, listed among the responsive variants in the label (label of 26 Aug 2026).',
+ 'Allele 1 is R117H, listed among the responsive mutations in the label (label of 21 Aug 2026).',
+ 'Allele 2 is listed in label Table 6 as G85E (clinical data, revision 06/2026).',
+ 'Allele 2 is listed in label Table 6 as L102R;F1016S (in vitro data, revision 06/2026).',
+ 'Neither allele is F508del or listed in label Table 6 (revision 06/2026).',
+ 'Neither allele is among the 97 ivacaftor-responsive mutations listed in the label (label of 23 Mar 2026).',
+ 'Neither allele is F508del or listed among the responsive variants in the label (label of 26 Aug 2026). The label notes that its list is not exhaustive.',
+ 'Not F508del homozygous, and neither allele is listed among the responsive mutations in the label (label of 21 Aug 2026).',
+ 'Only F508del homozygous genotypes are indicated.',
+ 'The EU indication requires at least one F508del allele; neither allele is F508del.',
+ 'Allele 1 is F508del and allele 2 is A455E, one of the fourteen named in the EU indication.',
+ 'Allele 2 is F508del, but allele 1 is not one of the fourteen mutations named in the EU indication.',
+ 'Neither allele is R117H or one of the nine gating mutations named in the EU monotherapy indication.',
+ 'Allele 2 is G551D, named in the EU monotherapy indication (R117H or a gating mutation). Granules from 1 month (3 kg to under 25 kg); tablets from 6 years (25 kg or more).',
+ 'For R117H the EU text asks for the poly-T phase to be determined following local clinical recommendations.',
+ 'Allele 1 (711+3A->G) is named in the Alyftrek EU product information (section 5.1, Table 4) as responsive (non-canonical splice variant): a CFTR protein is made, so it is not class I.',
+ 'Allele 2 (W1282G) is named in the Alyftrek EU product information (section 5.1, Table 4) as responsive: a CFTR protein is made, so it is not class I.',
+ 'Allele 2 is class II in the catalogue (not class I).','Allele 2 is class VI in the catalogue (not class I).',
+ 'Both alleles are class I in the catalogue (no CFTR protein produced).',
+ 'Allele 2 has no recorded class but is predicted not class I: missense change (p.Leu145His). The EU texts define class I as mutations producing no CFTR protein.',
+ 'Allele 1 has no recorded class but is predicted not class I: in-frame change (p.Ile507del): a protein is made, shorter or longer. The EU texts define class I as mutations producing no CFTR protein.',
+ 'The CFTR class of allele 2 is not recorded and cannot be predicted from the change, so the non-class I rule cannot be applied.',
+ 'The CFTR class of both alleles is not recorded and cannot be predicted from the change, so the non-class I rule cannot be applied.',
+ 'Neither allele qualifies: allele 1 is class I; allele 2 is a complex allele with a change that stops protein production.',
+ 'Both alleles are class I (no CFTR protein produced): allele 1 predicted from the change, nonsense change (p.Gly542Ter); allele 2 recorded as class I.',
+ 'The qualifying allele is listed in CFTR2 as "Varying clinical consequence". Confirm with the CF team that it explains the disease.',
+ 'The qualifying allele is not listed in CFTR2. Confirm with the CF team that it explains the disease.',
+ 'Allele 1 is the complex allele F508del;I1027T, which includes F508del (class II) and no change that stops protein production: not class I.',
+ 'Allele 1 is the complex allele F508del;L467F, which includes F508del. The labels list some complex alleles separately (for example F508del;R1438W); this one is not listed, so whether it meets the F508del criterion is a clinical judgement. The indication is F508del homozygous.',
+ 'Allele 1 (F508del;L467F) is a complex allele: several variants in cis. Response to modulators can differ from that of its parts.',
+];
+
+describe('Spanish answer',()=>{
+ it('has an approved Spanish rendering for every sentence the rules produce',()=>{
+  const missing=PRODUCED.filter(t=>!basisEs(t).complete);
+  expect(missing).toEqual([]);
+ });
+ it('keeps variant names and official wording',()=>{
+  expect(basisEs('Allele 2 is N1303K, listed among the responsive variants in the label (label of 26 Aug 2026).').text)
+   .toBe('El alelo 2 es N1303K, incluida entre las variantes con respuesta de la ficha técnica de la FDA (ficha del 26 ago 2026).');
+  expect(basisEs('Allele 2 has no recorded class but is predicted not class I: missense change (p.Leu145His). The EU texts define class I as mutations producing no CFTR protein.').text)
+   .toBe('El alelo 2 no tiene clase registrada, pero se predice que no es de Clase I: cambio de sentido (p.Leu145His). Los textos de la UE definen la Clase I como las mutaciones que no producen proteína CFTR.');
+  expect(STATUS_ES.eligible).toBe('Dentro de las condiciones autorizadas');
+ });
+ it('leaves a sentence without a template in English and says so',()=>{
+  const r=basisEs('Allele 1 is F508del. A sentence the rules do not produce yet.');
+  expect(r.complete).toBe(false);
+  expect(r.text).toBe('El alelo 1 es F508del. A sentence the rules do not produce yet.');
+ });
+ it('does not split inside variant names',()=>{
+  expect(sentences('Change (p.Leu145His) here. Next c.1521_1523delCTT one.')).toEqual(['Change (p.Leu145His) here.','Next c.1521_1523delCTT one.']);
+ });
+ it('cites a source for every glossary term',()=>{expect(GLOSSARY.every(g=>g.source.length>10)).toBe(true);});
+});

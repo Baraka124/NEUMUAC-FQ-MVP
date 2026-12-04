@@ -321,3 +321,17 @@ test('the answer lists registered trials that have posted results for these vari
  await expect(page.getByTestId('trials-reported')).toContainText('Results posted 11 Sep 2025: NCT03506061 Study of N1303K names N1303K');
  await expect(page.getByTestId('trials-reported').locator('li')).toHaveCount(1);
 });
+
+test('in Spanish, the decisions use the approved wording and say where a sentence has none yet',async({page})=>{
+ await page.addInitScript(()=>{window.localStorage.setItem('nfq-locale-v1','es');});
+ const es={...TODAY,regimens:[{...TODAY.regimens[0]!,eu:{...TODAY.regimens[0]!.eu,status:'eligible',basis:'Allele 2 (W1282G) is named in the Alyftrek EU product information (section 5.1, Table 4) as responsive: a CFTR protein is made, so it is not class I.'},
+  us:{...TODAY.regimens[0]!.us,basis:'A sentence the rules do not produce.'}},TODAY.regimens[1]!]};
+ await signedIn(page,async(path,route)=>{
+  if(path.endsWith('/rpc/nfq_genotype_answer')){await json(route,es);return true;}
+  return false;
+ },[]);
+ await page.goto('/#/genotype?a=724&b=19');
+ await expect(page.getByTestId('status-eu-eti')).toHaveText('Dentro de las condiciones autorizadas');
+ await expect(page.getByTestId('basis-eu-eti')).toHaveText('El alelo 2 (W1282G) figura en la ficha técnica de Alyftrek (UE, sección 5.1, tabla 4) como variante con respuesta: se produce proteína CFTR, por lo que no es de Clase I.');
+ await expect(page.getByTestId('basis-us-eti')).toHaveText('A sentence the rules do not produce. (texto original en inglés)');
+});
