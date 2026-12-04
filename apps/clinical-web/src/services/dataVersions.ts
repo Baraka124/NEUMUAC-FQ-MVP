@@ -13,7 +13,9 @@ export interface DataVersions{
  readonly fdaTable6:string|null;readonly literature:{readonly run:number;readonly to:string}|null;readonly rules:Readonly<Record<string,string>>;
 }
 export interface IssuedDocument{readonly code:string;readonly sha256:string;readonly dataVersions:DataVersions;readonly issuedAt:string}
-export interface VerifiedDocument extends IssuedDocument{readonly kind:string;readonly title:string;readonly content:ExportDocument|null}
+export interface VerifiedDocument extends IssuedDocument{readonly kind:string;readonly title:string;readonly content:ExportDocument|null;
+ /** Issued content that is not a document layout, such as a change passport; decoded by its own reader. */
+ readonly raw:unknown}
 
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const s=(v:unknown,max=200)=>typeof v==='string'&&v.length<=max?v:null;
@@ -66,7 +68,7 @@ export async function verifyDocument(config:ReadOnlyConfig,code:string,transport
  if(!isObj(p)||p.code!==c)return null;
  const content=isObj(p.content)&&Array.isArray(p.content.blocks)&&s(p.content.title,300)?p.content as unknown as ExportDocument:null;
  return Object.freeze({code:c,sha256:s(p.sha256,64)??'',dataVersions:decodeVersions(p.dataVersions),issuedAt:s(p.issuedAt,40)??'',
-  kind:s(p.kind,80)??'',title:s(p.title,300)??'',content});
+  kind:s(p.kind,80)??'',title:s(p.title,300)??'',content,raw:content?null:p.content??null});
 }
 export function configuredReproducibility(){const c=readConfigFromEnvironment();return c;}
 

@@ -5,6 +5,7 @@ import {computed,ref,watch} from 'vue';
 import {useRoute,useRouter} from 'vue-router';
 import {CODE,configuredReproducibility,verifyDocument,versionsLine,type VerifiedDocument} from '../services/dataVersions';
 import {openPreview} from '../documents/preview';
+import {changePassportDocument,decodeShared,isSharedPassport} from '../services/changePassports';
 
 const route=useRoute(),router=useRouter();
 const config=configuredReproducibility();
@@ -24,7 +25,10 @@ async function check(code:string){
 }
 watch(()=>route.params.code,c=>{input.value=String(c??'').toUpperCase();void check(input.value);},{immediate:true});
 function submit(){void router.replace('/verify/'+input.value.trim().toUpperCase());}
-function view(){const r=result.value;if(r?.content)openPreview({...r.content,stamp:{versions:versionsLine(r.dataVersions),code:r.code}});}
+// A change passport is kept as its own record and laid out here with the same reader as the review page.
+const passport=computed(()=>{const r=result.value;if(!r||r.content||!isSharedPassport(r.raw))return null;try{return decodeShared(r.raw);}catch{return null;}});
+function view(){const r=result.value;if(!r)return;const doc=r.content??(passport.value?changePassportDocument(passport.value):null);
+ if(doc)openPreview({...doc,stamp:{versions:versionsLine(r.dataVersions),code:r.code}});}
 </script>
 
 <template>
@@ -53,7 +57,7 @@ function view(){const r=result.value;if(r?.content)openPreview({...r.content,sta
     <div><dt>Content SHA-256</dt><dd><code class="nfq-verify-hash">{{result.sha256}}</code></dd></div>
    </dl>
    <p>Compare the PDF you hold with the issued content below. Any difference means the PDF was changed after it was issued.</p>
-   <button v-if="result.content" type="button" data-testid="verify-view" @click="view">View the issued document</button>
+   <button v-if="result.content||passport" type="button" data-testid="verify-view" @click="view">View the issued document</button>
   </section>
  </div>
 </template>
