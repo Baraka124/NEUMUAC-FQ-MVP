@@ -105,6 +105,15 @@ const submit=(f:HeliosFinding)=>act(async()=>{
 });
 const revalidate=()=>act(async()=>{const n=await props.client.revalidate();await load(0);
  return n?`${n} finding${n===1?'':'s'} no longer matched the live record and were marked superseded.`:'All open findings still match the live records.';});
+// Close the findings the overnight check contradicts: one click, but each closure is the reviewer's
+// own decision with its own trail entry and reason. A second click confirms.
+const confirmClose=ref(false);
+const closeContradicted=()=>{
+ if(!confirmClose.value){confirmClose.value=true;return;}
+ confirmClose.value=false;
+ return act(async()=>{const r=await props.client.closeContradicted();emit('decided');await load(0);
+  return `${r.closed} contradicted finding${r.closed===1?'':'s'} closed as your decision`+(r.skipped?`; ${r.skipped} skipped (claimed by another reviewer or changed).`:'.');});
+};
 const fmt=(v:string|null)=>v===null||v===''?'—':v.replace(/_/g,' ');
 const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(pmid)+'/';
 </script>
@@ -129,7 +138,9 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
    <button v-for="[t,n] in typeCounts" :key="t" type="button" :aria-pressed="itemType===t" @click="itemType=t">{{label(t)}} · {{n}}</button>
   </div>
   <p v-if="Object.keys(verdictTotals).length" class="hf-muted hf-precheck" data-testid="hf-precheck">Checked overnight against official sources:
-   {{verdictTotals.supported??0}} supported · {{verdictTotals.contradicted??0}} contradicted · {{verdictTotals.conflict??0}} disputed · {{verdictTotals.undecided??0}} not decided by them.</p>
+   {{verdictTotals.supported??0}} supported · {{verdictTotals.contradicted??0}} contradicted · {{verdictTotals.conflict??0}} disputed · {{verdictTotals.undecided??0}} not decided by them.
+   <button v-if="canReview&&(verdictTotals.contradicted??0)>0&&status==='pending'" type="button" class="hf-close-contradicted" :disabled="busy" data-testid="hf-close-contradicted" @click="closeContradicted">
+    {{confirmClose?`Confirm: close ${verdictTotals.contradicted} as your decision`:`Close the ${verdictTotals.contradicted} contradicted`}}</button></p>
   <p v-if="actionMessage" class="hf-message" role="status">{{actionMessage}}</p>
   <p v-if="phase==='loading'" role="status" class="nfq-loading">Loading findings…</p>
   <p v-else-if="phase==='empty'" role="status">No findings in this view.</p>
@@ -229,6 +240,7 @@ const pubmed=(pmid:string)=>'https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponen
 
 <style scoped>
 .hf-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid currentColor}
+.hf-close-contradicted{margin-left:.5rem;font:inherit;font-size:12.5px;font-weight:600;min-height:32px;padding:2px 10px;border-radius:6px;border:1px solid var(--nfq-line-strong);background:var(--nfq-paper);color:var(--nfq-ink);cursor:pointer}
 .hf-badge[data-verdict="supported"]{color:var(--nfq-success)}
 .hf-badge[data-verdict="contradicted"]{color:var(--nfq-danger)}
 .hf-badge[data-verdict="conflict"]{color:var(--nfq-warning)}

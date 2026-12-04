@@ -115,6 +115,14 @@ describe('NFQ-022/023 HELIOS client',()=>{
   expect(body).toMatchObject({p_item_id:'301',p_expected_updated_at:row.updatedAt,p_evidence_tier:'fda_approved'});
   expect(JSON.stringify(body)).not.toMatch(/clinician|reviewer_name/);
  });
+ it('closes the contradicted findings in one call and refuses an unconfirmed answer',async()=>{
+  const t=reply(200,{closed:254,skipped:0});
+  const client=createHeliosFindingsClient(config,session(),t as any);
+  await expect(client.closeContradicted()).resolves.toEqual({closed:254,skipped:0});
+  expect((t.mock.calls[0] as any)[0]).toBe('https://example.supabase.co/rest/v1/rpc/nfq_helios_close_contradicted');
+  expect(JSON.stringify(JSON.parse((t.mock.calls[0] as any)[1].body))).not.toMatch(/reviewer|clinician/);
+  await expect(createHeliosFindingsClient(config,session(),reply(200,{closed:'all'}) as any).closeContradicted()).rejects.toMatchObject({kind:'uncertain'});
+ });
  it('maps server codes to actionable errors',async()=>{
   for(const [code,kind] of [['40001','changed'],['55P03','claimed'],['42501','not-authorized'],['22023','invalid']] as const){
    const client=createHeliosFindingsClient(config,session(),reply(400,{code,message:'x'}) as any);

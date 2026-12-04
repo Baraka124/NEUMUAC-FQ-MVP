@@ -299,6 +299,13 @@ export function createHeliosFindingsClient(
   async verify(finding:HeliosFinding,signal?:AbortSignal):Promise<FindingVerification>{
    return decodeVerification(await rpc('nfq_helios_verify',{p_item_id:finding.id},signal),finding.id);
   },
+  /** Closes the pending findings the overnight check contradicts, each as the caller's own decision. */
+  async closeContradicted():Promise<{closed:number;skipped:number}>{
+   const raw=await rpc('nfq_helios_close_contradicted',{}) as Record<string,unknown>|null;
+   const ok=(x:unknown)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
+   if(!raw||!ok(raw.closed)||!ok(raw.skipped))throw new HeliosFindingsError('uncertain','The closure was not confirmed. Reload to see the current queue.');
+   return {closed:raw.closed as number,skipped:raw.skipped as number};
+  },
   async revalidate():Promise<number>{
    const raw=await rpc('nfq_helios_revalidate',{});
    if(typeof raw!=='number'||!Number.isSafeInteger(raw)||raw<0)throw new HeliosFindingsError('uncertain','Revalidation not confirmed.');
