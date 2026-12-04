@@ -18,6 +18,7 @@ import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFina
 import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../services/safeStart';
 import {alleleCausality,configuredRoute,routeReason,type RouteStep} from '../services/rareRoute';
 import type {RegimenId} from '../services/genotypeAnswer';
+import {configuredFreshness,freshnessText,type Freshness} from '../services/sourceFreshness';
 
 const props=withDefaults(defineProps<{first?:string;second?:string;frozen?:GenotypeAnswer|null;saved?:CaseDetails|null;kicker?:string}>(),{first:'',second:'',frozen:null,saved:null,kicker:'Genotype answer'});
 const load=configuredGenotypeAnswer();
@@ -38,6 +39,11 @@ if(loadSafe)void loadSafe().then(m=>{safe.value=m;}).catch(()=>{});
 const loadRoute=configuredRoute();
 const route=ref<readonly RouteStep[]|null>(null);
 if(loadRoute)void loadRoute().then(m=>{route.value=m;}).catch(()=>{});
+// Where each decision comes from and how old that information is. Loaded once; the answer stands without it.
+const loadFresh=configuredFreshness();
+const fresh=ref<Freshness|null>(null);
+if(loadFresh)void loadFresh().then(m=>{fresh.value=m;}).catch(()=>{});
+const srcOf=(id:RegimenId,role:'eu'|'us'|'sns')=>fresh.value?.get(id,role);
 const startable=(g:GenotypeAnswer)=>g.regimens.filter(r=>(r.eu.status==='eligible'||r.eu.status==='check')&&safe.value?.byRegimen.has(r.id));
 const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
 // Age (optional, never stored): turns the authorised age and the SNS financing window into a direct line per medicine.
@@ -87,7 +93,7 @@ function fhir(){
  saveBlob(new Blob([JSON.stringify(genotypeAnswerBundle(answer.value,{caseCode:code}),null,2)],{type:'application/fhir+json'}),fhirFilename(answer.value,code));
  track('export_data',{props:{kind:'Genotype answer',format:'FHIR'}});
 }
-function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value,route.value,props.saved));}
+function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,trials.value,passports.value,sns.value,safe.value,route.value,props.saved,fresh.value));}
 </script>
 
 <template>
@@ -132,9 +138,11 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
       <span>{{l.basis}}</span>
       <em v-if="l.flag">{{l.flag}}</em>
       <a :href="l.source" target="_blank" rel="noopener noreferrer">Official text</a>
+      <small v-if="srcOf(r.id,l===r.eu?'eu':'us')" class="nfq-ga-fresh" :data-overdue="srcOf(r.id,l===r.eu?'eu':'us')!.overdue||undefined" :data-testid="'fresh-'+(l===r.eu?'eu':'us')+'-'+r.id">{{freshnessText(srcOf(r.id,l===r.eu?'eu':'us')!)}}</small>
       <span v-if="l===r.eu&&sns?.get(r.id)" class="nfq-ga-sns" :data-tone="snsLine(sns.get(r.id)!,l.status).tone" :data-testid="'sns-'+r.id">
        <b>Spain · SNS</b> {{snsLine(sns.get(r.id)!,l.status).text}}
        <a :href="sns.get(r.id)!.sourceUrl" target="_blank" rel="noopener noreferrer" :title="sns.get(r.id)!.decision">{{sns.get(r.id)!.sourceLabel}}</a>
+       <small v-if="srcOf(r.id,'sns')" class="nfq-ga-fresh" :data-overdue="srcOf(r.id,'sns')!.overdue||undefined" :data-testid="'fresh-sns-'+r.id">{{freshnessText(srcOf(r.id,'sns')!)}}</small>
       </span>
       <span v-if="l===r.eu&&ageRows?.get(r.id)&&ageMonthsTotal!==null" class="nfq-ga-agerow" :data-tone="ageLine(ageRows.get(r.id)!,l.status,ageMonthsTotal).tone" :data-testid="'age-'+r.id">
        {{ageLine(ageRows.get(r.id)!,l.status,ageMonthsTotal).text}}
@@ -289,6 +297,8 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-allele dd[data-predicted]{font-style:italic}
 .nfq-ga-allele dd[data-lab="responsive"]{color:var(--nfq-brand);font-weight:600}
 .nfq-ga-sources{margin-top:8px;font-size:12px}
+.nfq-ga-fresh{display:block;font-size:11px;opacity:.75}
+.nfq-ga-fresh[data-overdue]{opacity:1;color:#9a5b00}
 .nfq-ga-age{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-top:10px;font-size:12.5px;color:var(--nfq-ink-2)}
 .nfq-ga-age>span{width:100%;font-weight:600;color:var(--nfq-ink)}
 .nfq-ga-age label{display:grid;gap:2px;font-size:12px}

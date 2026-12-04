@@ -11,6 +11,7 @@ import type {SourceCheckInput} from './liveSourceCheck';
 import {inline,type Block,type ExportDocument,type Inline,safeFilename,nowIso} from '../documents/model';
 import type {TrialSearch} from './liveTrials';
 import {STATUS_LABEL as TRIAL_STATUS,phaseLabel} from './liveTrials';
+import {freshnessText,type Freshness} from './sourceFreshness';
 import {classIText,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from './allelePassport';
 
 export type LabelStatus='eligible'|'not_eligible'|'undetermined'|'check';
@@ -170,7 +171,7 @@ export function safeStartBlocks(g:GenotypeAnswer,safe:SafeStart|null):Block[]{
 /** A saved MDT case: printed with the answer frozen when it was saved. */
 export interface CaseDetails{readonly caseCode:string|null;readonly note:string|null;readonly savedAt:string;readonly author:string;readonly changed:boolean}
 export const CASE_CHANGED_TEXT='The answer under today\'s rules differs from the one saved with this case. The saved answer is shown; open the genotype to see today\'s answer.';
-export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null,route:readonly RouteStep[]|null=null,saved:CaseDetails|null=null):ExportDocument{
+export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null,route:readonly RouteStep[]|null=null,saved:CaseDetails|null=null,fresh:Freshness|null=null):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
   ...(saved?.changed?[{type:'note',tone:'caution',text:inline(CASE_CHANGED_TEXT)} as Block]:[]),
@@ -182,7 +183,8 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,
    rows:g.regimens.map(r=>{const f=sns?.get(r.id);
     return [inline(r.name,{strong:true}),f?[...statusCell(r.eu),{text:' Spain · SNS: ',strong:true},{text:snsLine(f,r.eu.status).text}] as Inline:statusCell(r.eu),statusCell(r.us)];})},
   {type:'list',items:g.regimens.flatMap(r=>{const f=sns?.get(r.id);
-   return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source}],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl}]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source}]] as Inline[];})},
+   const age=(role:'eu'|'us'|'sns'):Inline=>{const x=fresh?.get(r.id,role);return x?[{text:' · '+freshnessText(x)}]:[];};
+   return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source},...age('eu')],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl},...age('sns')]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source},...age('us')]] as Inline[];})},
   ...complexEvidenceBlocks(g),
   ...routeBlocks(g,route),
   ...safeStartBlocks(g,safe),

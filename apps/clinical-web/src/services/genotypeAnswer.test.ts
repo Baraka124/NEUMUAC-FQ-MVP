@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {decodeEsFinancing} from './esFinancing';
+import {decodeFreshness} from './sourceFreshness';
 import {classText,complexText,decodeGenotypeAnswer,genotypeAnswerDocument,trialInput} from './genotypeAnswer';
 
 const allele=(id:number,legacyName:string,extra:Record<string,unknown>={})=>({id,legacyName,proteinName:null,cdnaName:null,cftrClass:'I',f508del:false,fdaTable6:null,
@@ -40,6 +41,16 @@ describe('genotype answer',()=>{
   expect(withSns).toContain('Financed by the SNS, from 4 months. Infants from 1 to under 4 months are not financed.');
   expect(withSns).toContain('Not financed for this genotype');
   expect(withSns).toContain('https://www.sanidad.gob.es/n.pdf');
+  // Each source carries the date of the information itself, then the date it was checked.
+  const base={title:'t',kind:'regulatory',url:'https://www.ema.europa.eu/k',issuedOn:null,checkedOn:'2026-12-04',recheckDays:30,overdue:false};
+  const fresh=decodeFreshness([
+   {...base,key:'ema_kalydeco',issuer:'EMA',revision:'WS2551',issuedYear:2025,issuedText:'revised 4 Apr 2025',regimenId:'ivacaftor',role:'eu'},
+   {...base,key:'sns_kalydeco',issuer:'Ministerio de Sanidad (CIPM)',kind:'financing',revision:null,issuedYear:2024,issuedText:'agreed 19 Jun 2024',regimenId:'ivacaftor',role:'sns'},
+   {...base,key:'fda_orkambi',issuer:'FDA',revision:'S-018',issuedYear:2024,issuedText:'label of 2024 (supplement 018)',regimenId:'lumacaftor_ivacaftor',role:'us',overdue:true}]);
+  const dated=JSON.stringify(genotypeAnswerDocument(g,null,[null,null],sns,null,null,null,fresh));
+  expect(dated).toContain('EMA · revised 4 Apr 2025 (WS2551) · checked 4 Dec 2026');
+  expect(dated).toContain('Ministerio de Sanidad (CIPM) · agreed 19 Jun 2024 · checked 4 Dec 2026');
+  expect(dated).toContain('FDA · label of 2024 (supplement 018) · checked 4 Dec 2026 · recheck overdue');
  });
  it('refuses label links that are not the official regulators',()=>{
   const bad={...payload,regimens:[{...payload.regimens[0],eu:{...payload.regimens[0]!.eu,source:'https://example.com/kaftrio'}},payload.regimens[1]]};
