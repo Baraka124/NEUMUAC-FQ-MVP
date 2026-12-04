@@ -5,6 +5,7 @@
  */
 import {snsLine,type EsFinancing} from './esFinancing';
 import {grouped,TOPIC_LABEL,type SafeStart} from './safeStart';
+import {alleleCausality,routeReason,type RouteStep} from './rareRoute';
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import type {SourceCheckInput} from './liveSourceCheck';
 import {inline,type Block,type ExportDocument,type Inline,safeFilename,nowIso} from '../documents/model';
@@ -134,6 +135,16 @@ function complexEvidenceBlocks(g:GenotypeAnswer):Block[]{
   {type:'paragraph',tone:'muted',text:inline('Published response evidence is shown beside the label decision; it does not change it.')}];
 }
 
+/** Outside the label: the ECFS next steps and the Spanish route, when they apply to this genotype. */
+export function routeBlocks(g:GenotypeAnswer,route:readonly RouteStep[]|null):Block[]{
+ const why=routeReason(g);
+ if(!route?.length||!why)return [];
+ return [{type:'heading',level:2,text:'Beyond the label: next steps'},
+  {type:'note',tone:'caution',text:inline(why)},
+  {type:'list',items:route.map(st=>[{text:st.title+'. ',strong:true},{text:st.body+(st.key==='confirm'?' '+g.alleles.map(alleleCausality).join(' '):'')+' ('},
+   {text:st.sourceLabel,href:st.sourceUrl},...(st.extra?[{text:'; '},{text:st.extra.label,href:st.extra.url}]:[]),{text:').'}] as Inline)}];
+}
+
 /** Before starting: the SmPC checks for each medicine within, or to check against, the EU label. */
 export function safeStartBlocks(g:GenotypeAnswer,safe:SafeStart|null):Block[]{
  if(!safe)return [];
@@ -152,7 +163,7 @@ export function safeStartBlocks(g:GenotypeAnswer,safe:SafeStart|null):Block[]{
 }
 
 /** The designed PDF: answer first, then the evidence behind it. */
-export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null):ExportDocument{
+export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,passports:readonly [AllelePassport|null,AllelePassport|null]=[null,null],sns:ReadonlyMap<RegimenId,EsFinancing>|null=null,safe:SafeStart|null=null,route:readonly RouteStep[]|null=null):ExportDocument{
  const [a,b]=g.alleles;
  const blocks:Block[]=[
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
@@ -164,6 +175,7 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,
   {type:'list',items:g.regimens.flatMap(r=>{const f=sns?.get(r.id);
    return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source}],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl}]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source}]] as Inline[];})},
   ...complexEvidenceBlocks(g),
+  ...routeBlocks(g,route),
   ...safeStartBlocks(g,safe),
   {type:'heading',level:2,text:'Alleles'},
   {type:'table',columns:[{label:''},{label:'Allele 1'},{label:'Allele 2'}],rows:[
