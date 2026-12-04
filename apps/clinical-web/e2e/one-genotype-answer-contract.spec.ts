@@ -261,11 +261,16 @@ test('a change passport is reviewed, approved with two clicks and shared as a PD
    :{status:'draft',decidedAt:null,decidedBy:null,decisionNote:null,documentCode:null})});
  await signedIn(page,async(path,route)=>{
   if(path.endsWith('/rpc/nfq_change_passports')){await json(route,{open:decided?0:1,passports:[row()]});return true;}
+  if(path.endsWith('/rpc/nfq_reference_check')){await json(route,{genotypes:6513,runs:[{id:1,startedAt:'2026-12-04T20:31:00Z',finishedAt:'2026-12-04T20:43:00Z',reason:'baseline',total:6513,checked:6513,added:6513,changed:0,passportId:null,rule:'genotype-answer-v5'}]});return true;}
+  if(path.endsWith('/rpc/nfq_reference_check_request')){await json(route,{run:2});return true;}
   if(path.endsWith('/rpc/nfq_change_passport_decide')){decided=JSON.parse(route.request().postData()??'{}');await json(route,{id:2,status:'approved',documentCode:'ABCD-EFGH-JKLM'});return true;}
   return false;
  },[]);
  await page.goto('/#/changes');
  await expect(page.getByTestId('cp-open')).toHaveText('1 awaiting review · 1 in total');
+ await expect(page.getByTestId('cp-run-1')).toHaveText('4 Dec 2026 · Reference recorded: 6513 genotypes under genotype-answer-v5.');
+ await page.getByTestId('cp-run-check').click();
+ await expect(page.getByTestId('cp-check-notice')).toContainText('Check 2 started.');
  await expect(page.getByTestId('cp-impact-2')).toContainText('Within the label (22)');
  await expect(page.getByTestId('cp-sources-2')).toContainText('EMA · revised 23 Jul 2026 (VR/0000332466) · checked 4 Dec 2026');
  await expect(page.getByTestId('cp-affected-2')).toContainText('2 saved cases recorded before the change');
