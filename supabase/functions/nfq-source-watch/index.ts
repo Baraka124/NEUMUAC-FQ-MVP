@@ -9,6 +9,7 @@
 //  * ClinicalTrials.gov (body {"mode":"trials"}): studies naming a CFTR variant, for the trial watch.
 // Authorised by a single-use token from public.nfq_refresh_token_issue('source_watch').
 // Body {"mode":"probe"} returns what each feed holds for the watched products, without recording.
+// Body {"mode":"swiss-doc","url":...} returns the text of a Swissmedic / FOPH document, without recording.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 
@@ -199,6 +200,33 @@ async function cipm(watch: Watch[], probe: boolean, only?: number) {
     remaining: links.filter(l => l.session > next.session).length, ...(probe ? { base, links: links.length } : {}) };
 }
 
+// Swiss sources (Swissmedic authorisation texts, FOPH/BAG lists), read only, for the Swiss column.
+// Hosts are fixed so the mode cannot be pointed elsewhere.
+const SWISS_HOSTS = new Set(["www.swissmedic.ch", "swissmedic.ch", "www.bag.admin.ch", "www.swissmedicinfo.ch", "swissmedicinfo.ch", "www.swissmedicinfo-pro.ch", "swissmedicinfo-pro.ch", "compendium.ch", "www.compendium.ch"]);
+export function swissUrl(u: unknown): URL | null {
+  if (typeof u !== "string" || u.length > 600) return null;
+  try { const x = new URL(u); return x.protocol === "https:" && SWISS_HOSTS.has(x.hostname) ? x : null; } catch { return null; }
+}
+async function docText(u: URL) {
+  const r = await fetch(u, { headers: { "User-Agent": UA, "Accept-Language": "de-CH,de;q=0.9,en;q=0.8" }, redirect: "follow" });
+  if (!r.ok) throw new Error(`${u.hostname} answered ${r.status}`);
+  const type = r.headers.get("content-type") ?? "";
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const isPdf = type.includes("pdf") || (buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46);
+  if (isPdf) {
+    const doc = await getDocumentProxy(buf);
+    const { text, totalPages } = await extractText(doc, { mergePages: false });
+    const pages = (Array.isArray(text) ? text : [text]).map(t => String(t));
+    return { url: r.url, type: "pdf", pages: totalPages, bytes: buf.length, text: pages.join("\n<<page>>\n").slice(0, 600000) };
+  }
+  const html = new TextDecoder().decode(buf);
+  const links = [...new Set([...html.matchAll(/href="([^"]+)"/gi)].map(m => { try { return new URL(m[1].replace(/&amp;/g, "&"), r.url).toString(); } catch { return ""; } })
+    .filter(h => /\.pdf|swissmedicinfo|compendium|ShowText|fachinformation|Fachinformation/i.test(h)))].slice(0, 200);
+  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<(td|th)[^>]*>/gi, "\t").replace(/<(br|p|tr|div|li|h\d)[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&rarr;/g, "→").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n");
+  return { url: r.url, type: "html", bytes: buf.length, links, text: text.slice(0, 600000) };
+}
+
 Deno.serve(async (req: Request) => {
   const token = req.headers.get("x-nfq-refresh-token") ?? "";
   if (!/^[0-9a-f-]{36}$/i.test(token)) return Response.json({ error: "unauthorised" }, { status: 401 });
@@ -215,6 +243,9 @@ Deno.serve(async (req: Request) => {
     const recorded = await rpc("nfq_trial_watch_record", { p: { studies: st, errors } });
     return Response.json({ recorded, studies: st.length, errors });
   }
+  // A Swiss document's text ({"mode":"swiss-doc","url":"https://www.bag.admin.ch/..."}); read only, nothing recorded.
+  if (body?.mode === "swiss-doc") { const u = swissUrl(body?.url); if (!u) return Response.json({ error: "only https Swissmedic / FOPH / swissmedicinfo addresses" }, { status: 400 });
+    return Response.json(await settle("Swiss document", () => docText(u)) ?? { errors }); }
   // A US label's tables ({"mode":"fda-tables","brand":"KALYDECO"}); read only, nothing recorded.
   if (body?.mode === "fda-tables" && /^[A-Z]{3,20}$/.test(body?.brand ?? "")) return Response.json(await settle("FDA tables", () => fdaTables(body.brand)) ?? { errors });
   // Control: read a given session without recording ({"mode":"cipm-test","session":269}).
