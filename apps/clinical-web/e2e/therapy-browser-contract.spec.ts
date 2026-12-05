@@ -89,7 +89,7 @@ test('Class I divergence opens an evidence workflow, not an auto-reclassificatio
  await expect(panel.locator('.nfq-therapy-row').nth(0).locator('.nfq-therapy-result')).toHaveText('Non-responsive');
  await expect(panel.locator('.nfq-therapy-row').nth(1).locator('.nfq-therapy-result')).toHaveText('Responsive');
  await panel.getByRole('button',{name:'Review details'}).click();
- await expect(panel.getByRole('region',{name:'Response review details'})).toContainText('ETI and Alyftrek have different');
+ await expect(panel.getByRole('region',{name:'Response review details'})).toContainText('ETI and Vanza/teza/deu have different');
  await expect(panel.getByRole('link',{name:'Inspect evidence'})).toHaveAttribute('href',/#\/evidence\?variant=35/);
  await expect(panel.getByRole('button',{name:/approve|reclassify/i})).toHaveCount(0);
 });
@@ -210,7 +210,7 @@ test('Alyftrek owns its source inspection even for Class I variant with no linke
  await expect(workspace.locator('.nfq-therapy-row').nth(0).locator('.nfq-therapy-result')).toHaveText('Non-responsive');
  await expect(workspace.locator('.nfq-therapy-row').nth(1).locator('.nfq-therapy-result')).toHaveText('Responsive');
  await workspace.locator('.nfq-therapy-row').nth(1).getByRole('button',{name:'Source evidence',exact:true}).click();
- const sources=workspace.getByRole('region',{name:'Alyftrek source evidence'});
+ const sources=workspace.getByRole('region',{name:'Vanza/teza/deu source evidence'});
  await expect(sources).toBeVisible();
  await expect(sources).toContainText('No linked Vanza/teza/deu response findings in this register.');
  await expect(workspace.locator('.nfq-therapy-row').nth(0).locator('.nfq-therapy-detail')).toHaveCount(0);
