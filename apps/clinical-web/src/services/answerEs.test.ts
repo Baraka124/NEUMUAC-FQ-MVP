@@ -59,6 +59,7 @@ describe('Spanish answer',()=>{
   expect(basisEs('Allele 1 (Y) produces CFTR protein: it is named as responsive in the Alyftrek EU product information (Table 4), so a protein is made. The label indication includes a variant that results in production of CFTR protein (label revised 03/2026).').complete).toBe(true);
   expect(basisEs('Neither allele is F508del or listed in label Table 6 (revision 06/2026), and neither allele produces CFTR protein (both class I).').complete).toBe(true);
   expect(basisEs('Neither allele is F508del or listed among the responsive variants in the label (Table 5), and neither allele produces CFTR protein (both class I).').complete).toBe(true);
+  expect(basisEs('The qualifying allele is listed in CFTR2 as "CF-causing". Burgel et al. 2025 (eClinicalMedicine, Table 3) list this allele among the true class I variants (no CFTR protein), while the catalogue records it as producing protein: confirm with the CF team.').complete).toBe(true);
   expect(basisEs('No allele is F508del or listed, and the CFTR class of allele 2 is not recorded and cannot be predicted from the change, so whether a CFTR protein is produced cannot be decided.').text)
    .toBe('Ningún alelo es F508del ni figura en la lista, y la clase CFTR del alelo 2 no está registrada ni puede predecirse a partir del cambio, por lo que no puede decidirse si se produce proteína CFTR.');
  });

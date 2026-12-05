@@ -112,6 +112,8 @@ const SENTENCES:readonly [RegExp,(m:RegExpMatchArray)=>string|null][]=[
   m=>`Ningún alelo es F508del ni figura en la tabla 6 de la ficha técnica de la FDA (revisión ${m[1]}), y ninguno produce proteína CFTR (ambos de Clase I).`],
  [/^Neither allele is F508del or listed among the responsive variants in the label \(Table 5\), and neither allele produces CFTR protein \(both class I\)\.$/,
   ()=>'Ningún alelo es F508del ni figura entre las variantes con respuesta de la ficha técnica de la FDA (tabla 5), y ninguno produce proteína CFTR (ambos de Clase I).'],
+ [/^Burgel et al\. 2025 \(eClinicalMedicine, Table 3\) list this allele among the true class I variants \(no CFTR protein\), while the catalogue records it as producing protein: confirm with the CF team\.$/,
+  ()=>'Burgel et al. 2025 (eClinicalMedicine, tabla 3) incluyen este alelo entre las variantes de Clase I verdaderas (sin proteína CFTR), mientras que el catálogo lo registra como productor de proteína: confírmelo con la unidad de FQ.'],
  [/^The qualifying allele is listed in CFTR2 as "(.+)"\.$/,m=>`El alelo que cumple figura en CFTR2 como «${m[1]}».`],
  [/^The qualifying allele is not listed in CFTR2\.$/,()=>'El alelo que cumple no figura en CFTR2.'],
  [/^Confirm with the CF team that it explains the disease\.$/,()=>'Confirme con la unidad de FQ que explica la enfermedad.'],
