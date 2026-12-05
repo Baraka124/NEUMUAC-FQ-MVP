@@ -13,7 +13,7 @@ import {inline,nowIso,safeFilename,type Block,type ExportDocument,type Inline} f
 export const PASSPORT_SCHEMA='nfq-change-passport-1';
 export type Significance='answer'|'safety'|'financing'|'evidence';
 export type PassportStatus='draft'|'approved'|'dismissed';
-export type ImpactRole='eu'|'us'|'sns';
+export type ImpactRole='eu'|'us'|'sns'|'ch';
 export interface PassportSource{readonly key:string;readonly title:string;readonly issuer:string;readonly url:string;readonly revision:string|null;readonly issuedText:string;readonly issuedYear:number;readonly checkedOn:string}
 export interface Impact{readonly regimenId:RegimenId;readonly role:ImpactRole;readonly before:string;readonly after:string}
 export interface Concern{readonly label:string;readonly variants:string}
@@ -35,7 +35,7 @@ export class ChangePassportError extends Error{constructor(readonly kind:'forbid
 
 export const SIGNIFICANCE_TEXT:Readonly<Record<Significance,string>>={answer:'Changes the genotype answer',safety:'Safety or dosing text',financing:'Spanish financing',evidence:'New evidence'};
 export const STATUS_TEXT:Readonly<Record<PassportStatus,string>>={draft:'Awaiting review',approved:'Approved · shareable',dismissed:'Dismissed'};
-export const ROLE_TEXT:Readonly<Record<ImpactRole,string>>={eu:'EU (EMA)',us:'US (FDA)',sns:'Spain · SNS'};
+export const ROLE_TEXT:Readonly<Record<ImpactRole,string>>={eu:'EU (EMA)',us:'US (FDA)',sns:'Spain · SNS',ch:'Switzerland (Swissmedic)'};
 
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const s=(v:unknown,max=2000)=>typeof v==='string'&&v.length>0&&v.length<=max?v:null;
@@ -48,7 +48,7 @@ const STATUSES:readonly PassportStatus[]=['draft','approved','dismissed'];
 export function decodeShared(p:unknown):SharedPassport{
  if(!isObj(p)||!Array.isArray(p.impact)||!Array.isArray(p.concerns)||!Array.isArray(p.sources))throw bad();
  const id=int(p.passportId);if(id===null||!SIG.includes(p.significance as Significance))throw bad();
- const impact=p.impact.filter(isObj).filter(i=>typeof i.regimenId==='string'&&i.regimenId in REGIMEN_SHORT&&(i.role==='eu'||i.role==='us'||i.role==='sns'))
+ const impact=p.impact.filter(isObj).filter(i=>typeof i.regimenId==='string'&&i.regimenId in REGIMEN_SHORT&&(i.role==='eu'||i.role==='us'||i.role==='sns'||i.role==='ch'))
   .map(i=>Object.freeze({regimenId:i.regimenId as RegimenId,role:i.role as ImpactRole,before:req(i.before,300),after:req(i.after,300)}));
  const concerns=p.concerns.filter(isObj).map(c=>Object.freeze({label:req(c.label,200),variants:req(c.variants)}));
  const sources=p.sources.filter(isObj).map(x=>{const url=req(x.url,400);if(!url.startsWith('https://'))throw bad();

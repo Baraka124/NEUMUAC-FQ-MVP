@@ -11,6 +11,8 @@ import AdminSearchActivity from '../components/AdminSearchActivity.vue';
 import MySearches from '../components/MySearches.vue';
 import {configuredSearchActivityClient} from '../services/searchActivity';
 import AdminUsagePanel from '../components/AdminUsagePanel.vue';
+import AdminSystemActivity from '../components/AdminSystemActivity.vue';
+import {createAdminActivityClient} from '../services/adminActivity';
 import {createAccessRequestAdminClient} from '../services/accessRequests';
 import {createUsageAdminClient} from '../services/usageAdmin';
 import {authController} from '../services/authSession';
@@ -105,6 +107,7 @@ const rosterClient=accessConfig&&authController?createResearchAccountDirectory(a
 const invitationClient=accessConfig&&authController?createAdminInvitationClient(accessConfig,authController):null;
 const accessRequestClient=accessConfig&&authController?createAccessRequestAdminClient(accessConfig,authController):null;
 const usageAdminClient=accessConfig&&authController?createUsageAdminClient(accessConfig,authController):null;
+const adminActivityClient=accessConfig&&authController?createAdminActivityClient(accessConfig,authController):null;
 const searchActivityClient=configuredSearchActivityClient(authController);
 const inviteGuest=invitationClient?(email:string)=>invitationClient.send(email,'guest'):null;
 const invitationPanelKey=ref(0);
@@ -512,6 +515,7 @@ const adminStatus=computed(()=>roleAssignment.value==='administrator'?'Verified 
     </aside>
    </div>
   </section>
+  <AdminSystemActivity v-if="isAdministrator" :client="adminActivityClient" />
   <AdminUsagePanel v-if="isAdministrator" :client="usageAdminClient" />
   <AdminSearchActivity v-if="isAdministrator" :client="searchActivityClient" />
   <section v-if="isAdministrator" class="admin-readiness" aria-label="Research operations readiness">
