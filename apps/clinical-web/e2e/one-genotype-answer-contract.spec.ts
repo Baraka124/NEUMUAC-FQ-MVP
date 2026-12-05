@@ -56,7 +56,7 @@ test('the Genotype page shows one answer and never asks the retired rules',async
  await expect(page.getByTestId('genotype-answer').getByTestId('genotype-regimen-eti').getByRole('cell').nth(1)).toContainText('predicted not class I');
  await expect(page.getByTestId('genotype-interpretation')).toHaveCount(0);
  // Saved cases list the EU answer frozen with each case.
- await expect(page.getByTestId('case-eu-7')).toHaveText('EU ETI ✗ · Alyftrek ✗');
+ await expect(page.getByTestId('case-eu-7')).toHaveText('EU ETI ✗ · Vanza/teza/deu ✗');
  await expect(page.getByTestId('case-eu-2')).toHaveText('saved under the retired original rules');
  expect(asked.filter(a=>a.includes('interpret'))).toEqual([]);
 });

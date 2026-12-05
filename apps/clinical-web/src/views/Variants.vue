@@ -701,7 +701,7 @@ function select(id:string):void{
            <span v-if="selected.alyftrekPrediction" class="nfq-recorded-fact" :data-response="selected.alyftrekPrediction"><span>Vanza/teza/deu</span> <strong>{{selected.alyftrekPrediction==='non_responsive'?'Non-responsive':selected.alyftrekPrediction==='responsive'?'Responsive':'Unknown'}}</strong></span>
            <ContextHelp label="About recorded class and treatment response" title="Independent scientific fields">
             <p>Class subtype is recorded independently of ETI and Vanza/teza/deu predictions. Exceptional does not by itself prove responsiveness, efficacy or prescribing eligibility.</p>
-            <p>Kalydeco, Symkevi and Orkambi have separate genotype-level research rules but no individual variant-response category in the archived register. Inspect all five regimens and their source references below.</p>
+            <p>Ivacaftor, Teza/iva and Luma/iva have separate genotype-level research rules but no individual variant-response category in the archived register. Inspect all five regimens and their source references below.</p>
            </ContextHelp>
           </div>
         </template>

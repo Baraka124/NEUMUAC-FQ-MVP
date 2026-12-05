@@ -251,7 +251,7 @@ test('compact phone keeps scientific therapy findings navigable without horizont
  await workspace.getByRole('link',{name:/Genotype rules/}).click();
  await expect(workspace.locator('.nfq-therapy-row').nth(2).getByRole('button',{name:'Assessment context'})).toBeFocused();
  await workspace.locator('.nfq-therapy-row').nth(2).getByRole('button',{name:'Assessment context'}).click();
- await expect(workspace.locator('.nfq-therapy-row').nth(2).getByRole('region',{name:/Kalydeco research details/})).toBeVisible();
+ await expect(workspace.locator('.nfq-therapy-row').nth(2).getByRole('region',{name:/Ivacaftor research details/})).toBeVisible();
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  await expect(workspace.locator('.nfq-therapy-row').first().locator('.nfq-therapy-result')).toHaveText('Non-responsive');
  await expect(workspace.locator('.nfq-therapy-row').nth(1).locator('.nfq-therapy-result')).toHaveText('Responsive');
@@ -607,7 +607,7 @@ test('14H125 exceptional Class I remains independently tagged and response-coded
  const facts=page.getByTestId('variant-response-summary');
  await expect(facts).toContainText('Subtype exceptional');
  await expect(facts).toContainText('ETI Responsive');
- await expect(facts).toContainText('Alyftrek Unknown');
+ await expect(facts).toContainText('Vanza/teza/deu Unknown');
  const therapy=page.getByTestId('five-therapy-workspace');
  await expectFiveRows(therapy);
  const references=therapy.getByRole('region',{name:'Drug references'});
@@ -625,7 +625,7 @@ test('14H125 G542X stays exceptional but recorded ETI nonresponsive',async({page
  const facts=page.getByTestId('variant-response-summary');
  await expect(facts).toContainText('Subtype exceptional');
  await expect(facts).toContainText('ETI Non-responsive');
- await expect(facts).toContainText('Alyftrek Unknown');
+ await expect(facts).toContainText('Vanza/teza/deu Unknown');
  await expect(page.getByTestId('five-therapy-workspace').getByTestId('eti-recorded-category')).toHaveText('Non-responsive');
 });
 test('14H150 source-coded response labels stay readable and exact-match remains a subtle tag',async({page})=>{
@@ -718,7 +718,7 @@ test('14H133 original review signals and five-regimen provenance stay readable o
  await eti.getByRole('button',{name:'Details'}).click();
  await expect(eti.getByRole('region',{name:'ETI research rule details'})).toContainText('Rule basis · Evidence not confirmed');
  await aly.getByRole('button',{name:'Details'}).click();
- await expect(aly.getByRole('region',{name:'Alyftrek research rule details'})).toContainText('Rule basis · Recorded variant evidence tier');
+ await expect(aly.getByRole('region',{name:'Vanza/teza/deu research rule details'})).toContainText('Rule basis · Recorded variant evidence tier');
  await expect(aly).toContainText('multidisciplinary review');
  await expect(aly).toContainText('does not establish ETI ineligibility');
  await expect(pair.locator('.pair-drugs-row')).toHaveCount(5);
