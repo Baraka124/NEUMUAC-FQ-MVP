@@ -127,7 +127,16 @@ def main():
             el.clear()
     json.dump({"source": START, "xml": xml_name, "products": found}, open(os.path.join(OUT, "aips_cf.json"), "w"), ensure_ascii=False, indent=1)
     log("products:", len(found))
-    if not found: raise SystemExit("no CFTR modulator found in the AIPS XML")
+    if not found:
+        raw = z.read(xml_name)
+        log("HEAD:", raw[:1500].decode("utf-8", "replace"))
+        tags = {}
+        for ev, el in ET.iterparse(io.BytesIO(raw), events=("start",)):
+            k = el.tag.split("}")[-1]; tags[k] = tags.get(k, 0) + 1
+        log("TAGS:", sorted(tags.items(), key=lambda x: -x[1])[:30])
+        i = raw.find(b"Alyftrek")
+        log("ALYFTREK CONTEXT:", raw[max(0, i - 1500):i + 500].decode("utf-8", "replace") if i >= 0 else "not found")
+        raise SystemExit("no CFTR modulator found in the AIPS XML")
 
 if __name__ == "__main__":
     main()
