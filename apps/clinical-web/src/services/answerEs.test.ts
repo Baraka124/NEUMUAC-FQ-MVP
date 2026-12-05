@@ -63,6 +63,15 @@ describe('Spanish answer',()=>{
   expect(basisEs('No allele is F508del or listed, and the CFTR class of allele 2 is not recorded and cannot be predicted from the change, so whether a CFTR protein is produced cannot be decided.').text)
    .toBe('Ningún alelo es F508del ni figura en la lista, y la clase CFTR del alelo 2 no está registrada ni puede predecirse a partir del cambio, por lo que no puede decidirse si se produce proteína CFTR.');
  });
+ it('translates the Swiss reasons of rule v8',()=>{
+  const r=basisEs('Allele 1 is N1303K, listed in the Swiss product information (Table 4, valid from 1 Sep 2026).');
+  expect(r.complete).toBe(true);
+  expect(r.text).toBe('El alelo 1 es N1303K, incluida en la información profesional suiza (tabla 4, vigente desde el 1 sept 2026).');
+  for(const t of ['Neither allele is F508del or listed in the Swiss product information (Table 7, valid from 1 Jul 2026).',
+   'Allele 2 is G551D, named in the Swiss indication (R117H or a gating mutation).','Neither allele is R117H or one of the nine gating mutations named in the Swiss indication.',
+   'Allele 1 is F508del and allele 2 is A455E, one of the fourteen named in the Swiss indication.','Allele 1 is F508del, but allele 2 is not one of the fourteen mutations named in the Swiss indication.',
+   'The Swiss indication requires at least one F508del allele; neither allele is F508del.'])expect(basisEs(t).complete).toBe(true);
+ });
  it('leaves a sentence without a template in English and says so',()=>{
   const r=basisEs('Allele 1 is F508del. A sentence the rules do not produce yet.');
   expect(r.complete).toBe(false);

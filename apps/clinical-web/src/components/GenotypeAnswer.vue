@@ -6,7 +6,7 @@
 // can only ever show one answer.
 import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,REGIMEN_BRANDS,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,REGIMEN_BRANDS,STATUS_TEXT,type RegimenAnswer,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {configuredRegister,withResults,type RegisteredTrial} from '../services/trialRegister';
 import {dayText} from '../services/sourceFreshness';
@@ -54,12 +54,13 @@ const statusText=(l:LabelAnswer)=>es.value?STATUS_ES[l.status]:STATUS_TEXT[l.sta
 const say=(t:string|null)=>es.value?basisEs(t):{text:t??'',complete:true};
 const freshnessText=(s:SourceFreshness)=>es.value?freshnessTextEs(s):freshnessEn(s);
 const W=computed(()=>es.value
- ?{medicine:'Medicamento',eu:'UE (EMA) · aplica en España',us:'EE. UU. (FDA)',official:'Texto oficial',sns:'España · SNS',original:'texto original en inglés',route:'Más allá de la ficha técnica · siguientes pasos',safe:'Antes de empezar · ficha técnica (UE)',passport:'Los dos alelos · pasaporte de evidencia',trials:'Ensayos clínicos',posted:'Resultados publicados'}
- :{medicine:'Medicine',eu:'EU (EMA) · applies in Spain',us:'US (FDA)',official:'Official text',sns:'Spain · SNS',original:'original English text',route:'Beyond the label · next steps',safe:'Before starting · EU product information',passport:'The two alleles · evidence passport',trials:'Clinical trials',posted:'Results posted'});
+ ?{medicine:'Medicamento',eu:'UE (EMA) · aplica en España',us:'EE. UU. (FDA)',ch:'Suiza (Swissmedic)',official:'Texto oficial',sns:'España · SNS',original:'texto original en inglés',route:'Más allá de la ficha técnica · siguientes pasos',safe:'Antes de empezar · ficha técnica (UE)',passport:'Los dos alelos · pasaporte de evidencia',trials:'Ensayos clínicos',posted:'Resultados publicados'}
+ :{medicine:'Medicine',eu:'EU (EMA) · applies in Spain',us:'US (FDA)',ch:'Switzerland (Swissmedic)',official:'Official text',sns:'Spain · SNS',original:'original English text',route:'Beyond the label · next steps',safe:'Before starting · EU product information',passport:'The two alleles · evidence passport',trials:'Clinical trials',posted:'Results posted'});
 const loadFresh=configuredFreshness();
 const fresh=ref<Freshness|null>(null);
 if(loadFresh)void loadFresh().then(m=>{fresh.value=m;}).catch(()=>{});
-const srcOf=(id:RegimenId,role:'eu'|'us'|'sns')=>fresh.value?.get(id,role);
+const srcOf=(id:RegimenId,role:'eu'|'us'|'sns'|'ch')=>fresh.value?.get(id,role);
+const cells=(r:RegimenAnswer)=>[{role:'eu' as const,l:r.eu},{role:'us' as const,l:r.us},...(r.ch?[{role:'ch' as const,l:r.ch}]:[])];
 const startable=(g:GenotypeAnswer)=>g.regimens.filter(r=>(r.eu.status==='eligible'||r.eu.status==='check')&&safe.value?.byRegimen.has(r.id));
 const trialState=ref<'idle'|'loading'|'ready'|'error'>('idle');
 // Age (optional, never stored): turns the authorised age and the SNS financing window into a direct line per medicine.
@@ -141,21 +142,22 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
     <span v-for="(a,i) in answer.alleles" v-show="a.complex" :key="i">Allele {{i+1}} is {{a.complex?.components.join(' + ')}} on the same chromosome<template v-if="a.complex?.nullComponent">, including a change that stops protein production</template>.</span>
     <span>The labels list some complex alleles by name; one that is not listed is not counted as its parts. Response can differ from that of each variant alone.</span>
    </div>
-   <div class="nfq-ga-grid" role="table" aria-label="Modulators under the EU authorisation and the FDA label">
+   <div class="nfq-ga-grid" role="table" aria-label="Modulators: one answer per jurisdiction" :data-cols="answer.regimens.some(r=>r.ch)?3:2">
     <div role="row" class="nfq-ga-row head">
      <span role="columnheader">{{W.medicine}}</span>
      <span role="columnheader">{{W.eu}}</span>
      <span role="columnheader">{{W.us}}</span>
+     <span v-if="answer.regimens.some(r=>r.ch)" role="columnheader">{{W.ch}}</span>
     </div>
     <div v-for="r in answer.regimens" :key="r.id" role="row" class="nfq-ga-row" :data-testid="'genotype-regimen-'+r.id">
      <span role="cell" class="nfq-ga-drug"><strong>{{REGIMEN_SHORT[r.id]}}</strong><small>{{r.name}} · {{REGIMEN_BRANDS[r.id]}}</small></span>
-     <span v-for="l in [r.eu,r.us]" :key="l.source" role="cell" class="nfq-ga-cell" :data-tone="tone(l)">
-      <b :data-testid="'status-'+(l===r.eu?'eu':'us')+'-'+r.id">{{statusText(l)}}</b>
+     <span v-for="{role,l} in cells(r)" :key="role" role="cell" class="nfq-ga-cell" :data-tone="tone(l)">
+      <b :data-testid="'status-'+role+'-'+r.id">{{statusText(l)}}</b>
       <small>{{l.product}} · {{l.ageText}}</small>
-      <span :data-testid="'basis-'+(l===r.eu?'eu':'us')+'-'+r.id">{{say(l.basis).text}}<small v-if="!say(l.basis).complete" class="nfq-ga-orig"> ({{W.original}})</small></span>
+      <span :data-testid="'basis-'+role+'-'+r.id">{{say(l.basis).text}}<small v-if="!say(l.basis).complete" class="nfq-ga-orig"> ({{W.original}})</small></span>
       <em v-if="l.flag">{{say(l.flag).text}}<small v-if="!say(l.flag).complete" class="nfq-ga-orig"> ({{W.original}})</small></em>
       <a :href="l.source" target="_blank" rel="noopener noreferrer">{{W.official}}</a>
-      <small v-if="srcOf(r.id,l===r.eu?'eu':'us')" class="nfq-ga-fresh" :data-overdue="(srcOf(r.id,l===r.eu?'eu':'us')!.overdue||!!srcOf(r.id,l===r.eu?'eu':'us')!.pending)||undefined" :data-testid="'fresh-'+(l===r.eu?'eu':'us')+'-'+r.id">{{freshnessText(srcOf(r.id,l===r.eu?'eu':'us')!)}}</small>
+      <small v-if="srcOf(r.id,role)" class="nfq-ga-fresh" :data-overdue="(srcOf(r.id,role)!.overdue||!!srcOf(r.id,role)!.pending)||undefined" :data-testid="'fresh-'+role+'-'+r.id">{{freshnessText(srcOf(r.id,role)!)}}</small>
       <span v-if="l===r.eu&&sns?.get(r.id)" class="nfq-ga-sns" :data-tone="snsLine(sns.get(r.id)!,l.status).tone" :data-testid="'sns-'+r.id">
        <b>{{W.sns}}</b> {{snsLine(sns.get(r.id)!,l.status).text}}
        <a :href="sns.get(r.id)!.sourceUrl" target="_blank" rel="noopener noreferrer" :title="sns.get(r.id)!.decision">{{sns.get(r.id)!.sourceLabel}}</a>
@@ -257,6 +259,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 .nfq-ga-pdf{flex:none;font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--nfq-brand);background:var(--nfq-brand);color:var(--nfq-on-accent);cursor:pointer}
 .nfq-ga-grid{margin-top:16px;border:1px solid var(--nfq-line);border-radius:10px;overflow:hidden}
 .nfq-ga-row{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 2fr}
+.nfq-ga-grid[data-cols="3"] .nfq-ga-row{grid-template-columns:minmax(140px,1fr) 2fr 2fr 2fr}
 .nfq-ga-row>span{padding:12px 14px;border-top:1px solid var(--nfq-line)}
 .nfq-ga-row.head>span{border-top:0;background:var(--nfq-sunken);font-size:12px;font-weight:650;color:var(--nfq-ink-2)}
 .nfq-ga-drug{display:grid;gap:2px}

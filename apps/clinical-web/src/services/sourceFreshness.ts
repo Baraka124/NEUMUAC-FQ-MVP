@@ -5,7 +5,7 @@
 import {readConfigFromEnvironment,type ReadOnlyConfig} from './liveVariants';
 import {REGIMEN_SHORT,type RegimenId} from './genotypeAnswer';
 
-export type SourceRole='eu'|'us'|'sns';
+export type SourceRole='eu'|'us'|'sns'|'ch';
 export type SourceKind='regulatory'|'financing'|'database'|'publication'|'guidance'|'law';
 export interface SourceFreshness{
  readonly key:string;readonly title:string;readonly issuer:string;readonly kind:SourceKind;readonly url:string;
@@ -33,7 +33,7 @@ export function decodeFreshness(raw:unknown):Freshness{
   const days=typeof r.recheckDays==='number'&&Number.isInteger(r.recheckDays)&&r.recheckDays>0?r.recheckDays:null;
   if(!key||!title||!issuer||!url||!url.startsWith('https://')||!issuedText||!checkedOn||!kind||year===null||days===null||typeof r.overdue!=='boolean')continue;
   const regimenId=typeof r.regimenId==='string'&&r.regimenId in REGIMEN_SHORT?r.regimenId as RegimenId:null;
-  const role=r.role==='eu'||r.role==='us'||r.role==='sns'?r.role:null;
+  const role=r.role==='eu'||r.role==='us'||r.role==='sns'||r.role==='ch'?r.role:null;
   const pv=isObj(r.pending)?str(r.pending.value,80):null;
   const pending=pv&&isObj(r.pending)?Object.freeze({value:pv,issuedOn:isoDate(r.pending.issuedOn)}):null;
   all.push(Object.freeze({key,title,issuer,kind,url,revision:str(r.revision,80),issuedOn:isoDate(r.issuedOn),issuedYear:year,issuedText,
