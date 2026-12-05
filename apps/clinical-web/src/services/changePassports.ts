@@ -26,7 +26,10 @@ export interface SharedPassport{
 }
 export interface Affected{readonly savedCases:number;readonly validationCases:number;readonly issuedDocuments:number}
 /** The reviewer's view: the shared copy plus the decision and, for the administrator, what it touched. */
+/** The first of the two approvals a passport needs; mine = given by the signed-in reviewer. */
+export interface FirstApproval{readonly by:string|null;readonly at:string;readonly mine:boolean;readonly note:string|null}
 export interface ChangePassport extends SharedPassport{
+ readonly firstApproval:FirstApproval|null;
  readonly status:PassportStatus;readonly createdAt:string;readonly decidedAt:string|null;readonly decidedBy:string|null;readonly decisionNote:string|null;
  readonly documentCode:string|null;readonly affected:Affected|null;
 }
@@ -68,7 +71,8 @@ export function decodePassportList(p:unknown):PassportList{
   const st=x.status as PassportStatus;if(!STATUSES.includes(st))throw bad();
   const a=isObj(x.affected)?Object.freeze({savedCases:int(x.affected.savedCases)??0,validationCases:int(x.affected.validationCases)??0,issuedDocuments:int(x.affected.issuedDocuments)??0}):null;
   return Object.freeze({...decodeShared(x),status:st,createdAt:req(x.createdAt,40),decidedAt:s(x.decidedAt,40),decidedBy:s(x.decidedBy,200),
-   decisionNote:s(x.decisionNote,1000),documentCode:s(x.documentCode,14),affected:a});
+   decisionNote:s(x.decisionNote,1000),documentCode:s(x.documentCode,14),affected:a,
+   firstApproval:isObj(x.firstApproval)?Object.freeze({by:s(x.firstApproval.by,200),at:req(x.firstApproval.at,40),mine:x.firstApproval.mine===true,note:s(x.firstApproval.note,1000)}):null});
  });
  return Object.freeze({open:int(p.open)??passports.filter(x=>x.status==='draft').length,passports:Object.freeze(passports)});
 }
@@ -123,11 +127,12 @@ async function call(config:ReadOnlyConfig,session:Pick<AuthController,'getAccess
 export async function fetchChangePassports(config:ReadOnlyConfig,session:Pick<AuthController,'getAccessToken'>,transport:typeof fetch=fetch):Promise<PassportList>{
  return decodePassportList(await call(config,session,'nfq_change_passports',{},transport));
 }
-export async function decideChangePassport(config:ReadOnlyConfig,session:Pick<AuthController,'getAccessToken'>,id:number,decision:'approved'|'dismissed',note:string,transport:typeof fetch=fetch):Promise<{status:PassportStatus;documentCode:string|null}>{
+export async function decideChangePassport(config:ReadOnlyConfig,session:Pick<AuthController,'getAccessToken'>,id:number,decision:'approved'|'dismissed',note:string,transport:typeof fetch=fetch):Promise<{status:PassportStatus;documentCode:string|null;firstSignoff:boolean}>{
  if(decision==='dismissed'&&!note.trim())throw new ChangePassportError('refused','Say why the passport is dismissed.');
  const p=await call(config,session,'nfq_change_passport_decide',{p_id:id,p_decision:decision,p_note:note.trim()||null},transport);
+ if(isObj(p)&&decision==='approved'&&p.status==='draft'&&p.signoff==='first')return {status:'draft',documentCode:null,firstSignoff:true};
  if(!isObj(p)||p.status!==decision)throw bad();
- return {status:decision,documentCode:s(p.documentCode,14)};
+ return {status:decision,documentCode:s(p.documentCode,14),firstSignoff:false};
 }
 /** The before-and-after check: the reference genotypes and the last runs. */
 export interface ReferenceRun{readonly id:number;readonly startedAt:string;readonly finishedAt:string|null;readonly reason:'nightly'|'request'|'baseline';
