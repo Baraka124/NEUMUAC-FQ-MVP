@@ -49,8 +49,7 @@ async function decide(p:ChangePassport,decision:'approved'|'dismissed'){
  armed.value=null;busy.value=p.passportId;
  try{
   const r=await api.decide(p.passportId,decision,notes.value[p.passportId]??'');
-  notice.value=r.firstSignoff?'Your approval of passport '+p.passportId+' is recorded (1 of 2). It takes effect when a second reviewer approves it.'
-   :decision==='approved'?'Passport '+p.passportId+' approved by two reviewers. Verification code '+r.documentCode+'.':'Passport '+p.passportId+' dismissed.';
+  notice.value=decision==='approved'?'Passport '+p.passportId+' approved. Verification code '+r.documentCode+'.':'Passport '+p.passportId+' dismissed.';
   await load();void refreshPassportCount();
  }catch(e){notice.value=e instanceof ChangePassportError?e.message:'The decision was not recorded.';}
  finally{busy.value=null;}
@@ -110,11 +109,10 @@ const when=(iso:string|null)=>iso?dayText(iso.slice(0,10)):'';
     </ul>
     <p v-if="p.affected" class="nfq-cp-admin" :data-testid="'cp-affected-'+p.passportId"><b>On this platform (not shared):</b> {{affectedLine(p.affected)}}.</p>
     <p v-if="p.supersedes" class="nfq-cp-muted">Follows passport {{p.supersedes.passportId}}<template v-if="p.supersedes.code"> ({{p.supersedes.code}})</template>: {{p.supersedes.headline}}</p>
-    <p v-if="p.status==='draft'&&p.firstApproval" class="nfq-cp-first" :data-testid="'cp-first-'+p.passportId"><b>Approved 1 of 2</b> by {{p.firstApproval.mine?'you':(p.firstApproval.by??'a reviewer')}} {{when(p.firstApproval.at)}}<template v-if="p.firstApproval.note"> · {{p.firstApproval.note}}</template>. {{p.firstApproval.mine?'A second reviewer must approve it before it takes effect.':'Your approval completes it.'}}</p>
     <footer v-if="p.status==='draft'" class="nfq-cp-decide">
      <label>Note (required to dismiss)<textarea v-model="notes[p.passportId]" maxlength="1000" rows="2" :data-testid="'cp-note-'+p.passportId"></textarea></label>
      <div>
-      <button type="button" class="nfq-cp-approve" :disabled="busy===p.passportId||p.firstApproval?.mine===true" :data-testid="'cp-approve-'+p.passportId" @click="decide(p,'approved')">{{p.firstApproval?.mine?'Waiting for a second reviewer':armed?.id===p.passportId&&armed.decision==='approved'?(p.firstApproval?'Confirm: second approval, freeze and share':'Confirm: first approval (1 of 2)'):(p.firstApproval?'Give the second approval':'Approve (1 of 2)')}}</button>
+      <button type="button" class="nfq-cp-approve" :disabled="busy===p.passportId" :data-testid="'cp-approve-'+p.passportId" @click="decide(p,'approved')">{{armed?.id===p.passportId&&armed.decision==='approved'?'Confirm: approve and freeze':'Approve for sharing'}}</button>
       <button type="button" class="nfq-cp-dismiss" :disabled="busy===p.passportId" :data-testid="'cp-dismiss-'+p.passportId" @click="decide(p,'dismissed')">{{armed?.id===p.passportId&&armed.decision==='dismissed'?'Confirm: dismiss':'Dismiss'}}</button>
      </div>
     </footer>
@@ -155,7 +153,6 @@ const when=(iso:string|null)=>iso?dayText(iso.slice(0,10)):'';
 .nfq-cp-action{font-size:14px}
 .nfq-cp-sources{font-size:12.5px;color:var(--nfq-ink-2);padding-left:18px}
 .nfq-cp-admin{font-size:12.5px;color:var(--nfq-ink-3);border-top:1px dashed var(--nfq-line);padding-top:8px}
-.nfq-cp-first{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#fff6e0;color:#6b4e00;font-size:13px}
 .nfq-cp-decide{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;border-top:1px solid var(--nfq-line);padding-top:12px;margin-top:10px}
 .nfq-cp-decide label{display:flex;flex-direction:column;font-size:12px;gap:4px;flex:1;min-width:240px}
 .nfq-cp-decide textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--nfq-line-strong);border-radius:8px}
