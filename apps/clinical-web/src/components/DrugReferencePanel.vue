@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {onUnmounted,ref} from 'vue';
-import {THERAPIES} from '../domain/therapyRegistry';
+import {THERAPIES,brandText} from '../domain/therapyRegistry';
 import {configuredDrugReferenceSource,type DrugReferenceRegister} from '../services/drugReferenceSource';
 import ContextHelp from './ContextHelp.vue';
 const source=configuredDrugReferenceSource();
@@ -46,7 +46,7 @@ onUnmounted(()=>active?.abort());
     <div class="drug-register-list">
      <div v-for="therapy in THERAPIES" :key="therapy.id" class="drug-register-entry">
       <div class="drug-register-row">
-       <strong>{{therapy.label}}</strong>
+       <strong>{{therapy.label}} <small class="drug-register-muted">{{brandText(therapy)}}</small></strong>
        <span v-if="register.rules.some(r=>r.therapy===therapy.id)" class="drug-register-muted">EU reference recorded</span>
        <span v-else class="drug-register-muted">No EU rule in this register</span>
        <button type="button" :aria-expanded="expanded===therapy.id" :aria-controls="'drug-register-detail-'+therapy.id" @click="expanded=expanded===therapy.id?null:therapy.id">{{expanded===therapy.id?'Close':'Details'}}</button>

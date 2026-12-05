@@ -18,7 +18,9 @@ import {classIText,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} fro
 export type LabelStatus='eligible'|'not_eligible'|'undetermined'|'check';
 export interface LabelAnswer{readonly product:string;readonly status:LabelStatus;readonly basis:string;readonly flag:string|null;readonly minAge:number;readonly ageText:string;readonly source:string}
 export type RegimenId='eti'|'alyftrek'|'ivacaftor'|'tezacaftor_ivacaftor'|'lumacaftor_ivacaftor';
-export const REGIMEN_SHORT:Readonly<Record<RegimenId,string>>=Object.freeze({eti:'ETI',alyftrek:'Alyftrek',ivacaftor:'Ivacaftor',tezacaftor_ivacaftor:'Tez/iva',lumacaftor_ivacaftor:'Lum/iva'});
+export const REGIMEN_SHORT:Readonly<Record<RegimenId,string>>=Object.freeze({eti:'ETI',alyftrek:'Vanza/teza/deu',ivacaftor:'Ivacaftor',tezacaftor_ivacaftor:'Teza/iva',lumacaftor_ivacaftor:'Luma/iva'});
+/** Brand names, EU then US where they differ: shown under the active ingredient, never instead of it. */
+export const REGIMEN_BRANDS:Readonly<Record<RegimenId,string>>=Object.freeze({eti:'Kaftrio + Kalydeco / Trikafta',alyftrek:'Alyftrek',ivacaftor:'Kalydeco',tezacaftor_ivacaftor:'Symkevi / Symdeko',lumacaftor_ivacaftor:'Orkambi'});
 export type ComplexFinding='reduced'|'responds'|'mixed';
 /** Published response evidence for a complex allele of this genotype, for one regimen (rule v4). */
 export interface ComplexEvidence{readonly allele:1|2;readonly alleleName:string;readonly finding:ComplexFinding;readonly summary:string;readonly citation:string;readonly url:string}

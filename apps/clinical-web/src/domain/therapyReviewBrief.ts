@@ -1,6 +1,6 @@
 import type {VariantTherapyProfile} from './therapyRegistry';
 import type {ClassIReviewFinding} from './classIReviewSignals';
-import {getTherapy} from './therapyRegistry';
+import {brandText,getTherapy} from './therapyRegistry';
 import {historicalFlagFindings} from './historicalModulatorFlags';
 
 /** A portable, nonidentifying research worklist entry. It is not a clinical
@@ -27,7 +27,7 @@ export function buildTherapyReviewBrief(
  ];
  for(const entry of profile.entries){
   const therapy=getTherapy(entry.therapy);
-  lines.push('- '+therapy.label+' ['+(entry.coverage==='variant-response'?'recorded variant response':'genotype rule only')+']: '+(entry.coverage==='variant-response'?
+  lines.push('- '+therapy.label+' ('+brandText(therapy)+') ['+(entry.coverage==='variant-response'?'recorded variant response':'genotype rule only')+']: '+(entry.coverage==='variant-response'?
    safe(entry.response==='non_responsive'?'non-responsive':entry.response==='unknown'?'Unknown':entry.response):'No per-variant response recorded')+
    (entry.coverage==='variant-response'?' | evidence level: '+safe(entry.evidenceLevel)+
      ' | tier: '+safe(entry.evidenceTier)+' | source label: '+safe(entry.authoritySource):''));

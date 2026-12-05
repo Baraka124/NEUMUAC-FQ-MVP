@@ -163,7 +163,7 @@ test('live five-regimen workspace keeps Class I exceptions and separated ETI/Aly
  await expect(workspace.getByTestId('eti-recorded-category')).toHaveText('Non-responsive',{timeout:25000});
  await expect(workspace.getByText('Responsive',{exact:true})).toBeVisible();
  await workspace.getByRole('button',{name:'Review details'}).click();
- await expect(workspace.getByRole('region',{name:'Response review details'})).toContainText('ETI and Alyftrek have different');
+ await expect(workspace.getByRole('region',{name:'Response review details'})).toContainText('ETI and Vanza/teza/deu have different');
  await expect(workspace.getByRole('link',{name:'Inspect evidence'})).toHaveAttribute('href',/#\/evidence\?variant=35/);
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });

@@ -11,7 +11,7 @@ const date=ref(today);
 const result=ref<VariantAsOf|null>(null);
 const state=ref<'idle'|'loading'|'ready'|'error'>('idle');
 const FIELDS:readonly [string,string][]=[['finalDetermination','Determination'],['cftrClass','CFTR class'],['proteinName','Protein'],['cdnaName','cDNA'],
- ['etiPrediction','ETI prediction'],['alyftrekPrediction','Alyftrek prediction'],['clinvarSignificance','ClinVar (catalogue copy)']];
+ ['etiPrediction','ETI prediction'],['alyftrekPrediction','Vanza/teza/deu prediction'],['clinvarSignificance','ClinVar (catalogue copy)']];
 const rows=computed(()=>result.value?.catalogue.recorded?FIELDS.map(([k,l])=>[l,String(result.value!.catalogue.recorded?result.value!.catalogue.content[k]??'—':'—')]):[]);
 async function load(){
  if(!config)return;state.value='loading';

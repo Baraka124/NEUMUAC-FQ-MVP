@@ -6,7 +6,7 @@
 // can only ever show one answer.
 import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
+import {classText,complexText,FINDING_TEXT,configuredGenotypeAnswer,genotypeAnswerDocument,type CaseDetails,REGIMEN_SHORT,REGIMEN_BRANDS,STATUS_TEXT,trialInput,type AlleleAnswer,type GenotypeAnswer,type LabelAnswer} from '../services/genotypeAnswer';
 import {searchTrials,STATUS_LABEL as TRIAL_STATUS,phaseLabel,type TrialSearch} from '../services/liveTrials';
 import {configuredRegister,withResults,type RegisteredTrial} from '../services/trialRegister';
 import {dayText} from '../services/sourceFreshness';
@@ -148,7 +148,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      <span role="columnheader">{{W.us}}</span>
     </div>
     <div v-for="r in answer.regimens" :key="r.id" role="row" class="nfq-ga-row" :data-testid="'genotype-regimen-'+r.id">
-     <span role="cell" class="nfq-ga-drug"><strong>{{REGIMEN_SHORT[r.id]}}</strong><small>{{r.name}}</small></span>
+     <span role="cell" class="nfq-ga-drug"><strong>{{REGIMEN_SHORT[r.id]}}</strong><small>{{r.name}} · {{REGIMEN_BRANDS[r.id]}}</small></span>
      <span v-for="l in [r.eu,r.us]" :key="l.source" role="cell" class="nfq-ga-cell" :data-tone="tone(l)">
       <b :data-testid="'status-'+(l===r.eu?'eu':'us')+'-'+r.id">{{statusText(l)}}</b>
       <small>{{l.product}} · {{l.ageText}}</small>

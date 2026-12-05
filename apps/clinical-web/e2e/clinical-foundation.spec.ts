@@ -1453,7 +1453,7 @@ test('14H137C3 filtered variant rail retains all scientific preferences in origi
  await panel.locator('#variant-sort').selectOption('name-desc');
  await panel.locator('#search-mode').selectOption('exact-name');
  await expect(panel.locator('select')).toHaveCount(5);
- await expect(panel.getByText(/Kalydeco, Symkevi and Orkambi/)).toBeVisible();
+ await expect(panel.getByText(/Ivacaftor, Teza\/iva and Luma\/iva/)).toBeVisible();
  await expect(panel.locator('#variant-sort')).toHaveValue('name-desc');
  await panel.getByRole('button',{name:'Done'}).click();
  await filter.click();

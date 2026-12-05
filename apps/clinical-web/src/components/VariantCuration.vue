@@ -220,7 +220,7 @@ const identityLine=computed(()=>[props.variant.proteinName,props.variant.cdnaNam
     <p v-else-if="!loading&&!queue.length" class="nfq-curation-note">No pending corrections for this variant.</p>
     <ul v-if="queue.length" class="nfq-curation-items">
      <li v-for="item in queue" :key="item.id">
-      <div class="nfq-cw-item-head"><strong>{{fields.find(f=>f.value===item.field)?.label||({eti_recommendation:'ETI recommendation',alyftrek_recommendation:'Alyftrek recommendation'} as Record<string,string>)[item.field]||item.field}}</strong><small>#{{item.id}} · {{shortDate(item.submittedAt.slice(0,10))}}</small></div>
+      <div class="nfq-cw-item-head"><strong>{{fields.find(f=>f.value===item.field)?.label||({eti_recommendation:'ETI recommendation',alyftrek_recommendation:'Vanza/teza/deu recommendation'} as Record<string,string>)[item.field]||item.field}}</strong><small>#{{item.id}} · {{shortDate(item.submittedAt.slice(0,10))}}</small></div>
       <div class="nfq-cw-diff"><code class="from">{{item.recordedValue||'Not recorded'}}</code><span aria-hidden="true">→</span><code class="to">{{item.proposedValue}}</code></div>
       <p v-if="proposalCheck(item)" class="nfq-cw-pcheck" :data-tone="TONE[proposalCheck(item)!.summary]">
        <span class="nfq-cw-label">Bot check</span>

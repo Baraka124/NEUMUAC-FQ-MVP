@@ -2,6 +2,8 @@ import type {ModulatorId} from './modulatorEvidence';
 import type {HistoricalModulatorFlags} from './historicalModulatorFlags';
 
 /** Five distinct regimens implemented by the frozen five-drug calculator.
+ * label is the active-ingredient short name (clinical convention: ingredient first, brand second);
+ * brands are shown underneath, EU first then US where they differ.
  * Brand aliases do not create additional therapies.
  * This is a functional inventory, not a current formulary or eligibility table.
  */
@@ -18,10 +20,10 @@ export interface TherapyDefinition{
 }
 export const THERAPIES:readonly TherapyDefinition[]=Object.freeze([
  Object.freeze({id:'ETI',label:'ETI',brands:Object.freeze(['Kaftrio','Trikafta']),ingredients:Object.freeze(['elexacaftor','tezacaftor','ivacaftor']),responseField:'eti_prediction',originalCalculator:true,originalEuRule:true}),
- Object.freeze({id:'ALYFTREK',label:'Alyftrek',brands:Object.freeze(['Alyftrek']),ingredients:Object.freeze(['vanzacaftor','tezacaftor','deutivacaftor']),responseField:'alyftrek_prediction',originalCalculator:true,originalEuRule:true}),
- Object.freeze({id:'IVACAFTOR',label:'Kalydeco',brands:Object.freeze(['Kalydeco']),ingredients:Object.freeze(['ivacaftor']),responseField:null,originalCalculator:true,originalEuRule:true}),
- Object.freeze({id:'TEZACAFTOR_IVACAFTOR',label:'Symkevi / Symdeko',brands:Object.freeze(['Symkevi','Symdeko']),ingredients:Object.freeze(['tezacaftor','ivacaftor']),responseField:null,originalCalculator:true,originalEuRule:true}),
- Object.freeze({id:'LUMACAFTOR_IVACAFTOR',label:'Orkambi',brands:Object.freeze(['Orkambi']),ingredients:Object.freeze(['lumacaftor','ivacaftor']),responseField:null,originalCalculator:true,originalEuRule:false})
+ Object.freeze({id:'ALYFTREK',label:'Vanza/teza/deu',brands:Object.freeze(['Alyftrek']),ingredients:Object.freeze(['vanzacaftor','tezacaftor','deutivacaftor']),responseField:'alyftrek_prediction',originalCalculator:true,originalEuRule:true}),
+ Object.freeze({id:'IVACAFTOR',label:'Ivacaftor',brands:Object.freeze(['Kalydeco']),ingredients:Object.freeze(['ivacaftor']),responseField:null,originalCalculator:true,originalEuRule:true}),
+ Object.freeze({id:'TEZACAFTOR_IVACAFTOR',label:'Teza/iva',brands:Object.freeze(['Symkevi','Symdeko']),ingredients:Object.freeze(['tezacaftor','ivacaftor']),responseField:null,originalCalculator:true,originalEuRule:true}),
+ Object.freeze({id:'LUMACAFTOR_IVACAFTOR',label:'Luma/iva',brands:Object.freeze(['Orkambi']),ingredients:Object.freeze(['lumacaftor','ivacaftor']),responseField:null,originalCalculator:true,originalEuRule:false})
 ]);
 const names=new Map<string,CoreModulatorId>();
 function normalize(value:string):string{return value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'');}
@@ -32,6 +34,8 @@ for(const therapy of THERAPIES){
   names.set(key,therapy.id);
  }
 }
+/** Brand names for the second line under the active-ingredient label. */
+export function brandText(therapy:TherapyDefinition):string{return therapy.brands.join(' / ');}
 export function resolveTherapyName(value:unknown):CoreModulatorId|null{
  if(typeof value!=='string'||value.length>100)return null;
  return names.get(normalize(value))??null;

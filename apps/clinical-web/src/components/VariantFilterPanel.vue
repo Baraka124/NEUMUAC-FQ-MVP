@@ -57,7 +57,7 @@ const changed=computed(()=>Number(classFilter.value!=='all')+
     <div class="nfq-filter-group-title">
      <h4>Recorded response</h4>
      <ContextHelp label="Why the response filter lists two therapies" title="Separate variant and genotype evidence">
-      <p>ETI and Alyftrek have independent recorded variant response fields. They are not inferred from functional class or from one another.</p>
+      <p>ETI and Vanza/teza/deu have independent recorded variant response fields. They are not inferred from functional class or from one another.</p>
       <p>The other three modulator regimens are compared using genotype research rules rather than individual variant-response fields. All five treatments remain available in therapy comparison.</p>
      </ContextHelp>
     </div>
@@ -69,13 +69,13 @@ const changed=computed(()=>Number(classFilter.value!=='all')+
        <option value="eti-responsive">Recorded responsive</option>
        <option value="eti-non-responsive">Recorded non-responsive</option>
       </optgroup>
-      <optgroup label="Alyftrek">
+      <optgroup label="Vanza/teza/deu · Alyftrek">
        <option value="alyftrek-responsive">Recorded responsive</option>
        <option value="alyftrek-non-responsive">Recorded non-responsive</option>
       </optgroup>
      </select>
     </div>
-    <p class="nfq-response-filter-note">Kalydeco, Symkevi and Orkambi use genotype rules, not individual variant-response fields. All five therapies remain in the comparison.</p>
+    <p class="nfq-response-filter-note">Ivacaftor, Teza/iva and Luma/iva use genotype rules, not individual variant-response fields. All five therapies remain in the comparison.</p>
    </section>
    <section class="nfq-filter-group" aria-label="Find and organize recorded records">
     <h4>Find &amp; organize</h4>
