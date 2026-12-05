@@ -128,6 +128,11 @@ def main():
                           "url": url, "indication": ind, "variantCount": len(names), "variants": names,
                           "tables": [t for t in p.tables if len(t) <= 400][:40]})
             log(f"  {desc} {auth}: {len(names)} variant names, valid from {d.findtext(f'{NS}Period/{NS}Start')}")
+            for t in p.tables:
+                flat = [c.strip(" *†‡§¶") for row in t for c in row]
+                if sum(1 for c in flat if c and VARIANT.match(c)) >= 10:
+                    log("    UNMATCHED:", [c for c in flat if c and not VARIANT.match(c)][:80])
+            if not names: log("    INDICATION:", ind)
     json.dump({"source": START, "xml": xml_name, "generatedOn": root.get("generatedOn"), "products": found},
               open(os.path.join(OUT, "aips_cf.json"), "w"), ensure_ascii=False, indent=1)
     log("products:", len(found))
