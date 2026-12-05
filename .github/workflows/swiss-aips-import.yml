@@ -1,0 +1,40 @@
+name: Swiss AIPS import (CFTR modulators)
+
+# Reads the Swissmedic AIPS download (professional information, XML) for the CFTR modulators and
+# publishes the extracted lists as an artifact for review. Nothing is written to the database.
+on:
+  schedule:
+    - cron: "41 4 3 * *"   # monthly
+  workflow_dispatch:
+  push:
+    branches: [feat/swiss-aips-import]
+    paths: [tools/swiss/**, .github/workflows/swiss-aips-import.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract the CFTR modulators from AIPS
+        run: python tools/swiss/aips_extract.py
+        env:
+          OUT_DIR: out
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f out/aips_cf.json ]; then
+            python -c "import json;d=json.load(open('out/aips_cf.json'));[print(p['title'],'|',p['authNrs'],'|',p['variantCount']) for p in d['products']]" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aips-cf
+          path: out/
+          if-no-files-found: warn

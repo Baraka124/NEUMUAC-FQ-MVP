@@ -24,7 +24,7 @@ export const REGIMEN_BRANDS:Readonly<Record<RegimenId,string>>=Object.freeze({et
 export type ComplexFinding='reduced'|'responds'|'mixed';
 /** Published response evidence for a complex allele of this genotype, for one regimen (rule v4). */
 export interface ComplexEvidence{readonly allele:1|2;readonly alleleName:string;readonly finding:ComplexFinding;readonly summary:string;readonly citation:string;readonly url:string}
-export interface RegimenAnswer{readonly id:RegimenId;readonly name:string;readonly us:LabelAnswer;readonly eu:LabelAnswer;readonly complexEvidence:readonly ComplexEvidence[]}
+export interface RegimenAnswer{readonly id:RegimenId;readonly name:string;readonly us:LabelAnswer;readonly eu:LabelAnswer;readonly ch:LabelAnswer|null;readonly complexEvidence:readonly ComplexEvidence[]}
 /** Several variants in cis on one chromosome; the rules never count it silently as F508del. */
 export interface ComplexAllele{readonly components:readonly string[];readonly containsF508del:boolean;readonly nullComponent:boolean}
 export interface SourceVerdict{readonly value:string|null;readonly tone:string|null;readonly release:string|null;readonly stars:number|null;readonly accession:string|null;readonly reviewStatus:string|null}
@@ -87,9 +87,9 @@ export function decodeGenotypeAnswer(p:unknown):GenotypeAnswer{
  if(!isObj(p)||!Array.isArray(p.alleles)||!Array.isArray(p.regimens))throw new Error('The genotype answer could not be verified.');
  const a=p.alleles.map(allele);
  const regimens=p.regimens.filter(isObj).flatMap(r=>{
-  const us=label(r.us),eu=label(r.eu);
+  const us=label(r.us),eu=label(r.eu),ch=isObj(r.ch)?label(r.ch):null;
   const complexEvidence=Object.freeze((Array.isArray(r.complexEvidence)?r.complexEvidence:[]).map(evidence).filter((x):x is ComplexEvidence=>x!==null));
-  return typeof r.id==='string'&&r.id in REGIMEN_SHORT&&s(r.name,120)&&us&&eu?[Object.freeze({id:r.id as RegimenId,name:r.name as string,us,eu,complexEvidence}) as RegimenAnswer]:[];
+  return typeof r.id==='string'&&r.id in REGIMEN_SHORT&&s(r.name,120)&&us&&eu?[Object.freeze({id:r.id as RegimenId,name:r.name as string,us,eu,ch,complexEvidence}) as RegimenAnswer]:[];
  });
  // ETI and Alyftrek are always answered; the older regimens (rule v3) are added when the server sends them.
  if(a.length!==2||!a[0]||!a[1]||!regimens.some(r=>r.id==='eti')||!regimens.some(r=>r.id==='alyftrek'))throw new Error('The genotype answer could not be verified.');
@@ -183,13 +183,13 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,
   ...(saved?.note?[{type:'paragraph',text:[{text:'Case note: ',strong:true},{text:saved.note}]} as Block]:[]),
   {type:'note',tone:'info',text:inline(g.jurisdictionNote)},
   ...(g.phaseNote?[{type:'note',tone:'caution',text:inline(g.phaseNote)} as Block]:[]),
-  {type:'heading',level:2,text:'Modulators: FDA label and EU authorisation'},
-  {type:'table',columns:[{label:'Medicine'},{label:'EU (EMA) — applies in Spain'},{label:'US (FDA)'}],
+  {type:'heading',level:2,text:'Modulators: one answer per jurisdiction'},
+  {type:'table',columns:[{label:'Medicine'},{label:'EU (EMA) — applies in Spain'},{label:'US (FDA)'},...(g.regimens.some(r=>r.ch)?[{label:'Switzerland (Swissmedic)'}]:[])],
    rows:g.regimens.map(r=>{const f=sns?.get(r.id);
-    return [inline(r.name,{strong:true}),f?[...statusCell(r.eu,lang),{text:lang==='es'?' España · SNS: ':' Spain · SNS: ',strong:true},{text:snsLine(f,r.eu.status).text}] as Inline:statusCell(r.eu,lang),statusCell(r.us,lang)];})},
+    return [inline(r.name,{strong:true}),f?[...statusCell(r.eu,lang),{text:lang==='es'?' España · SNS: ':' Spain · SNS: ',strong:true},{text:snsLine(f,r.eu.status).text}] as Inline:statusCell(r.eu,lang),statusCell(r.us,lang),...(g.regimens.some(x=>x.ch)?[r.ch?statusCell(r.ch,lang):inline('—')]:[])];})},
   {type:'list',items:g.regimens.flatMap(r=>{const f=sns?.get(r.id);
-   const age=(role:'eu'|'us'|'sns'):Inline=>{const x=fresh?.get(r.id,role);return x?[{text:' · '+(lang==='es'?freshnessTextEs(x):freshnessText(x))}]:[];};
-   return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source},...age('eu')],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl},...age('sns')]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source},...age('us')]] as Inline[];})},
+   const age=(role:'eu'|'us'|'sns'|'ch'):Inline=>{const x=fresh?.get(r.id,role);return x?[{text:' · '+(lang==='es'?freshnessTextEs(x):freshnessText(x))}]:[];};
+   return [[{text:r.eu.product+' (EU): '},{text:r.eu.source,href:r.eu.source},...age('eu')],...(f?[[{text:f.product+' (Spain, SNS): '+f.decision+' '},{text:f.sourceLabel,href:f.sourceUrl},...age('sns')]]:[]),[{text:r.us.product+' (US): '},{text:r.us.source,href:r.us.source},...age('us')],...(r.ch?[[{text:r.ch.product+' (Switzerland): '},{text:r.ch.source,href:r.ch.source},...age('ch')]]:[])] as Inline[];})},
   ...complexEvidenceBlocks(g),
   ...routeBlocks(g,route),
   ...safeStartBlocks(g,safe),
