@@ -97,6 +97,23 @@ const SENTENCES:readonly [RegExp,(m:RegExpMatchArray)=>string|null][]=[
   const parts=m[1]!.split('; ').map(p=>{const x=p.match(/^allele ([12]) (?:recorded as class I|predicted from the change, (.+))$/);
    if(!x)return null;if(!x[2])return `alelo ${x[1]} registrado como Clase I`;const pr=predicted(x[2]);return pr?`alelo ${x[1]} predicho a partir del cambio, ${pr}`:null;});
   return parts.every(Boolean)?`Ambos alelos son de Clase I (no se produce proteína CFTR): ${parts.join('; ')}.`:null;}],
+ [/^Allele ([12]) \((.+)\) produces CFTR protein: (.+)\.$/,m=>{
+  const r=m[3]!;let es:string|null=null;
+  if(r==='it is named as responsive in the Alyftrek EU product information (Table 4), so a protein is made')es='figura como variante con respuesta en la ficha técnica de Alyftrek de la UE (tabla 4), por lo que se produce proteína';
+  else if(r==='it is a complex allele that includes F508del and no change that stops protein production')es='es un alelo complejo que incluye F508del y ningún cambio que detenga la producción de proteína';
+  else{const c=r.match(/^it is class (\S+) in the catalogue \(not class I\)$/);if(c)es=`es de Clase ${c[1]} en el catálogo (no es de Clase I)`;
+   else{const q=r.match(/^no class is recorded, and it is predicted not class I: (.+)$/);const pr=q?predicted(q[1]!):null;if(pr)es=`no tiene clase registrada y se predice que no es de Clase I: ${pr}`;}}
+  return es?`El alelo ${m[1]} (${m[2]}) produce proteína CFTR: ${es}.`:null;}],
+ [/^The label indication includes a variant that results in production of CFTR protein \(label revised (\S+)\)\.$/,
+  m=>`La indicación de la ficha técnica de la FDA incluye las variantes que dan lugar a la producción de proteína CFTR (ficha revisada ${m[1]}).`],
+ [/^No allele is F508del or listed, and the CFTR class of (?:both alleles is|allele ([12]) is) not recorded and cannot be predicted from the change, so whether a CFTR protein is produced cannot be decided\.$/,
+  m=>`Ningún alelo es F508del ni figura en la lista, y la clase CFTR ${m[1]?'del alelo '+m[1]:'de ambos alelos'} no está registrada ni puede predecirse a partir del cambio, por lo que no puede decidirse si se produce proteína CFTR.`],
+ [/^Neither allele is F508del or listed in label Table 6 \(revision (\S+)\), and neither allele produces CFTR protein \(both class I\)\.$/,
+  m=>`Ningún alelo es F508del ni figura en la tabla 6 de la ficha técnica de la FDA (revisión ${m[1]}), y ninguno produce proteína CFTR (ambos de Clase I).`],
+ [/^Neither allele is F508del or listed among the responsive variants in the label \(Table 5\), and neither allele produces CFTR protein \(both class I\)\.$/,
+  ()=>'Ningún alelo es F508del ni figura entre las variantes con respuesta de la ficha técnica de la FDA (tabla 5), y ninguno produce proteína CFTR (ambos de Clase I).'],
+ [/^Burgel et al\. 2025 \(eClinicalMedicine, Table 3\) list this allele among the true class I variants \(no CFTR protein\), while the catalogue records it as producing protein: confirm with the CF team\.$/,
+  ()=>'Burgel et al. 2025 (eClinicalMedicine, tabla 3) incluyen este alelo entre las variantes de Clase I verdaderas (sin proteína CFTR), mientras que el catálogo lo registra como productor de proteína: confírmelo con la unidad de FQ.'],
  [/^The qualifying allele is listed in CFTR2 as "(.+)"\.$/,m=>`El alelo que cumple figura en CFTR2 como «${m[1]}».`],
  [/^The qualifying allele is not listed in CFTR2\.$/,()=>'El alelo que cumple no figura en CFTR2.'],
  [/^Confirm with the CF team that it explains the disease\.$/,()=>'Confirme con la unidad de FQ que explica la enfermedad.'],
