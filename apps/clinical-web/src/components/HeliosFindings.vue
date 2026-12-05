@@ -18,7 +18,7 @@ const TYPE_LABELS:Record<string,string>={
  MISS_RESOLVED:'Search miss resolved',HUMAN_MISS_FLAG:'Clinician flag',REGIONAL_SIGNAL:'Regional signal',
  EXTERNAL_GUIDELINE:'Guideline',DRIFT_ALERT:'Drift',PATTERN_SIGNAL:'Pattern'
 };
-const FIELD_LABELS:Record<string,string>={eti_prediction:'ETI response',alyftrek_prediction:'Alyftrek response',
+const FIELD_LABELS:Record<string,string>={eti_prediction:'ETI response',alyftrek_prediction:'Vanza/teza/deu response',
  cftr_class:'CFTR class',class_subtype:'Class subtype',legacy_name:'Legacy name'};
 const TIER_LABELS:Record<string,string>={fda_approved:'FDA label: approved',fda_non_responsive:'FDA: non-responsive',
  literature:'Peer-reviewed literature',insufficient:'Insufficient evidence',clinical_trial:'Clinical trial',

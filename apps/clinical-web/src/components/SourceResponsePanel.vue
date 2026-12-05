@@ -45,13 +45,13 @@ onUnmounted(()=>abort?.abort());
 <template>
  <section class="nfq-source-response" :aria-labelledby="'nfq-source-response-title-'+selectedTherapy">
   <div class="source-head">
-   <h4 :id="'nfq-source-response-title-'+selectedTherapy">{{selectedTherapy==='ALYFTREK'?'Alyftrek source evidence':'Source evidence'}}</h4>
+   <h4 :id="'nfq-source-response-title-'+selectedTherapy">{{selectedTherapy==='ALYFTREK'?'Vanza/teza/deu source evidence':'Source evidence'}}</h4>
    <span v-if="ready&&visibleRows.length" class="source-count">{{visibleRows.length}} {{visibleRows.length===1?'record':'records'}}</span>
   </div>
   <p v-if="loading" role="status" class="nfq-loading source-status">Loading source records…</p>
   <div v-else-if="error" role="alert" class="source-error"><span>{{error}}</span><button type="button" @click="retryCount++">Retry</button></div>
   <p v-else-if="!source" role="status" class="source-status">Source evidence unavailable.</p>
-  <p v-else-if="ready&&!visibleRows.length" role="status" class="source-empty">{{selectedTherapy==='ALYFTREK'?'No linked Alyftrek response findings in this register.':'No linked source findings.'}}</p>
+  <p v-else-if="ready&&!visibleRows.length" role="status" class="source-empty">{{selectedTherapy==='ALYFTREK'?'No linked Vanza/teza/deu response findings in this register.':'No linked source findings.'}}</p>
   <div v-else-if="ready" class="source-list">
    <article v-for="item in visibleRows" :key="item.id" class="source-row">
     <div class="source-row-heading">
@@ -60,7 +60,7 @@ onUnmounted(()=>abort?.abort());
     </div>
     <dl class="source-findings">
      <div v-if="selectedTherapy==='ETI'"><dt>ETI</dt><dd>{{describeSourceFinding(item.eti)}}</dd></div>
-     <div v-if="selectedTherapy==='ALYFTREK'||item.alyftrek!==null"><dt>Alyftrek</dt><dd>{{describeSourceFinding(item.alyftrek)}}</dd></div>
+     <div v-if="selectedTherapy==='ALYFTREK'||item.alyftrek!==null"><dt>Vanza/teza/deu</dt><dd>{{describeSourceFinding(item.alyftrek)}}</dd></div>
     </dl>
     <div class="source-foot">
      <span>{{item.source.type.replaceAll('_',' ')}}</span>

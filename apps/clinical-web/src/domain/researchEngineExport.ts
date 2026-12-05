@@ -1,5 +1,5 @@
 import type {MultiTherapyResearchReport} from './multiTherapyResearch';
-import {THERAPIES} from './therapyRegistry';
+import {THERAPIES,brandText} from './therapyRegistry';
 
 /** Research worksheet, not an adjudication or an export of source documents. */
 const escape=(value:string):string=>value.replace(/[\u0000-\u001f\u007f]/g,' ')
@@ -29,7 +29,7 @@ export function researchEngineWorksheet(
  for(const def of THERAPIES){
   const row=report.assessedTherapies.find(x=>x.therapy===def.id);
   if(!row)throw new Error('Incomplete five-regimen report');
-  lines.push('| '+escape(def.label)+' | '+response(row.recordedResponse)+
+  lines.push('| '+escape(def.label+' ('+brandText(def)+')')+' | '+response(row.recordedResponse)+
    ' | '+row.sourceAssessment.verifiedStudyFamilies+' independent study families | '+row.state+' |');
  }
  lines.push('','## Source discrepancies requiring independent review','');

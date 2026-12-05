@@ -83,7 +83,7 @@ function download():void{
       <span v-if="item.recordedClass">Class {{item.recordedClass}}</span>
       <span v-if="item.subtype">{{item.subtype}} subtype</span>
       <span v-if="item.eti">ETI · {{item.eti}}</span>
-      <span v-if="item.alyftrek">Alyftrek · {{item.alyftrek}}</span>
+      <span v-if="item.alyftrek">Vanza/teza/deu · {{item.alyftrek}}</span>
       <span v-if="item.validations!==null">{{item.validations}} recorded validations</span>
      </div>
      <small>First {{stamp(item.firstViewedAt)}} · latest {{stamp(item.lastViewedAt)}} · {{item.views}} {{item.views===1?'view':'views'}}</small>

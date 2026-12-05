@@ -2,7 +2,7 @@
 import {previewExport} from '../documents/preview';
 import {computed,nextTick,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
-import {THERAPIES,type VariantTherapyProfile,type TherapyEntry} from '../domain/therapyRegistry';
+import {THERAPIES,brandText,type VariantTherapyProfile,type TherapyEntry} from '../domain/therapyRegistry';
 import {classIReviewSignals} from '../domain/classIReviewSignals';
 import {historicalFlagFindings} from '../domain/historicalModulatorFlags';
 import {buildTherapyReviewBrief} from '../domain/therapyReviewBrief';
@@ -95,7 +95,7 @@ onUnmounted(()=>active?.abort());
   <div class="nfq-therapy-heading">
    <h3 id="nfq-therapy-heading">Modulator research</h3>
    <ContextHelp label="About modulator results" title="Response and genotype rules">
-    <p>ETI and Alyftrek have recorded variant-response fields. Kalydeco, Symkevi and Orkambi are displayed for their genotype-rule research coverage. No individual response is inferred from CFTR class.</p>
+    <p>ETI and Vanza/teza/deu have recorded variant-response fields. Ivacaftor, Teza/iva and Luma/iva are displayed for their genotype-rule research coverage. No individual response is inferred from CFTR class.</p>
     <p>Recorded categories are research data, not treatment recommendations. An individual treatment decision requires clinical interpretation of the full genotype and evidence.</p>
    </ContextHelp>
   </div>
@@ -130,7 +130,7 @@ onUnmounted(()=>active?.abort());
      <div class="nfq-therapy-row-main">
       <div class="nfq-therapy-name">
        <strong>{{therapy.label}}</strong>
-       <small v-if="therapy.id==='ETI'">Kaftrio / Trikafta</small>
+       <small>{{brandText(therapy)}}</small>
        <small class="nfq-therapy-source-type">{{!entry?'Source unavailable':entry.coverage==='variant-response'?'Recorded variant response':'Genotype assessment not performed'}}</small>
       </div>
       <span :data-testid="therapy.id==='ETI'?'eti-recorded-category':undefined" class="nfq-therapy-result" :class="{'nfq-therapy-unknown':entry?.response==='unknown'||entry?.response===null}">{{resultLabel(entry)}}</span>

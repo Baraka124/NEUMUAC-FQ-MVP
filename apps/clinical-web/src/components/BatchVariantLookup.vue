@@ -120,7 +120,7 @@ const unresolvedTerms=computed(()=>[...new Set(results.value.filter(r=>r.kind===
        <span>{{variantDisplayName(row.match)}} · Record #{{row.match.id}}</span>
        <span v-if="row.match.recordedClass">Class {{row.match.recordedClass}}</span>
        <span v-if="row.match.etiPrediction&&row.match.etiPrediction!=='unknown'">Recorded ETI: {{row.match.etiPrediction}}</span>
-       <span v-if="row.match.alyftrekPrediction&&row.match.alyftrekPrediction!=='unknown'">Recorded Alyftrek: {{row.match.alyftrekPrediction}}</span>
+       <span v-if="row.match.alyftrekPrediction&&row.match.alyftrekPrediction!=='unknown'">Recorded Vanza/teza/deu: {{row.match.alyftrekPrediction}}</span>
        <button type="button" :aria-label="'Open confirmed variant '+row.match.id" @click="open(row.match.id)">Open dossier</button>
       </div>
      </template>

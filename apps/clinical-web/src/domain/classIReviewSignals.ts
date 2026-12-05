@@ -27,7 +27,7 @@ export function classIReviewSignals(profile:VariantTherapyProfile):readonly Clas
  if(profile.classSubtype==='exceptional'&&eti!=='responsive')
   emit('exceptional-subtype-without-eti-response','Exceptional subtype and ETI response should be reviewed separately.','inspect-evidence');
  if(eti==='non_responsive'&&aly==='responsive')
-  emit('class-i-drug-divergence','ETI and Alyftrek have different recorded response categories.','inspect-evidence');
+  emit('class-i-drug-divergence','ETI and Vanza/teza/deu have different recorded response categories.','inspect-evidence');
  if(profile.validationCount===0||profile.validationCount===null)
   emit('validation-not-recorded','No completed validation is recorded for this variant.','review-record');
  return Object.freeze(results);

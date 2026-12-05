@@ -212,7 +212,7 @@ test('Alyftrek owns its source inspection even for Class I variant with no linke
  await workspace.locator('.nfq-therapy-row').nth(1).getByRole('button',{name:'Source evidence',exact:true}).click();
  const sources=workspace.getByRole('region',{name:'Alyftrek source evidence'});
  await expect(sources).toBeVisible();
- await expect(sources).toContainText('No linked Alyftrek response findings in this register.');
+ await expect(sources).toContainText('No linked Vanza/teza/deu response findings in this register.');
  await expect(workspace.locator('.nfq-therapy-row').nth(0).locator('.nfq-therapy-detail')).toHaveCount(0);
  await expect(workspace.locator('.nfq-therapy-row').nth(1).locator('.nfq-therapy-detail')).toBeFocused();
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
