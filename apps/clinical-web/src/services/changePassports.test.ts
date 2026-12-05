@@ -43,11 +43,19 @@ describe('change passports',()=>{
   const t=vi.fn(async()=>new Response(JSON.stringify({id:2,status:'approved',documentCode:'ABCD-EFGH-JKLM'}),{status:200}));
   await expect(decideChangePassport(cfg,session,2,'dismissed','  ',t as never)).rejects.toThrow('Say why');
   expect(t).not.toHaveBeenCalled();
-  expect(await decideChangePassport(cfg,session,2,'approved','',t as never)).toEqual({status:'approved',documentCode:'ABCD-EFGH-JKLM'});
+  expect(await decideChangePassport(cfg,session,2,'approved','',t as never)).toEqual({status:'approved',documentCode:'ABCD-EFGH-JKLM',firstSignoff:false});
   const [url,init]=t.mock.calls[0] as unknown as [string,RequestInit];
   expect(url).toBe('https://x.supabase.co/rest/v1/rpc/nfq_change_passport_decide');
   expect(JSON.parse(init.body as string)).toEqual({p_id:2,p_decision:'approved',p_note:null});
   expect((init.headers as Record<string,string>).Authorization).toBe('Bearer tok');
+ });
+ it('records a first approval as 1 of 2 and keeps the passport a draft',async()=>{
+  const session={getAccessToken:async()=>'tok'};const cfg={endpoint:'https://x.supabase.co',publishableKey:'pk'} as never;
+  const t=vi.fn(async()=>new Response(JSON.stringify({id:2,status:'draft',signoff:'first'}),{status:200}));
+  expect(await decideChangePassport(cfg,session,2,'approved','',t as never)).toEqual({status:'draft',documentCode:null,firstSignoff:true});
+  const l=decodePassportList({open:1,passports:[{...ROW,status:'draft',decidedAt:null,decidedBy:null,documentCode:null,firstApproval:{by:'Dr A',at:'2026-12-05T10:00:00Z',mine:true,note:null}}]});
+  expect(l.passports[0]!.firstApproval).toEqual({by:'Dr A',at:'2026-12-05T10:00:00Z',mine:true,note:null});
+  expect(decodePassportList({open:0,passports:[ROW]}).passports[0]!.firstApproval).toBeNull();
  });
  it('reports a forbidden role plainly',async()=>{
   const t=vi.fn(async()=>new Response(JSON.stringify({code:'42501',message:'x'}),{status:403}));
