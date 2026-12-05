@@ -102,41 +102,36 @@ def names_in(tables):
         if k not in seen: seen.add(k); uniq.append(n)
     return uniq
 
+NS = "{https://simisinfo.refdata.ch/MedicinalDocuments/1.0/}"
 def main():
     os.makedirs(OUT, exist_ok=True)
     blob = download()
     z = zipfile.ZipFile(io.BytesIO(blob))
     xml_name = max((n for n in z.namelist() if n.lower().endswith(".xml")), key=lambda n: z.getinfo(n).file_size)
-    log("xml:", xml_name, z.getinfo(xml_name).file_size, "bytes")
+    root = ET.fromstring(z.read(xml_name))
+    log("xml:", xml_name, "generated", root.get("generatedOn"))
     found = []
-    with z.open(xml_name) as f:
-        for ev, el in ET.iterparse(f, events=("end",)):
-            if el.tag.split("}")[-1] != "medicalInformation": continue
-            typ, lang = el.get("type"), el.get("lang")
-            title = (el.findtext("{*}title") or el.findtext("title") or "").strip()
-            if typ == "fi" and lang == "de" and any(p.lower() in title.lower() for p in PRODUCTS):
-                content = el.findtext("{*}content") or el.findtext("content") or ""
-                p = Tables(); p.feed(content)
-                names = names_in(p.tables)
-                ind = next((x for x in p.paras if re.search(r"zystische[rn]? Fibrose|CF\)", x)), None)
-                found.append({"title": title, "authNrs": (el.findtext("{*}authNrs") or el.findtext("authNrs") or "").strip(),
-                              "holder": (el.findtext("{*}authHolder") or el.findtext("authHolder") or "").strip(),
-                              "indication": ind, "variantCount": len(names), "variants": names,
-                              "tables": [t for t in p.tables if len(t) <= 400][:40]})
-                log(f"  {title}: {len(names)} variant names in mutation tables")
-            el.clear()
-    json.dump({"source": START, "xml": xml_name, "products": found}, open(os.path.join(OUT, "aips_cf.json"), "w"), ensure_ascii=False, indent=1)
+    for b in root.iter(NS + "MedicinalDocumentsBundle"):
+        if (b.findtext(NS + "Type") or "") != "SmPC" or (b.findtext(NS + "Domain") or "") != "Human": continue
+        auth = [i.text for i in b.findall(f"{NS}RegulatedAuthorization/{NS}Identifier")]
+        holder = b.findtext(f"{NS}Holder/{NS}Name") or ""
+        for d in b.findall(NS + "AttachedDocument"):
+            desc = (d.findtext(NS + "Description") or "").strip()
+            if (d.findtext(NS + "Language") or "") != "de" or not any(p.lower() in desc.lower() for p in PRODUCTS): continue
+            url = next((r.findtext(NS + "Url") for r in d.findall(NS + "DocumentReference") if (r.findtext(NS + "ContentType") or "") == "text/html"), None)
+            if not url: continue
+            with opener.open(url, timeout=120) as r: page = r.read().decode("utf-8", "replace")
+            p = Tables(); p.feed(page)
+            names = names_in(p.tables)
+            ind = next((x for x in p.paras if re.search(r"[Zz]ystische[rn]? Fibrose", x) and re.search(r"indiziert|Behandlung", x)), None)
+            found.append({"title": desc, "authNrs": auth, "holder": holder, "validFrom": d.findtext(f"{NS}Period/{NS}Start"),
+                          "url": url, "indication": ind, "variantCount": len(names), "variants": names,
+                          "tables": [t for t in p.tables if len(t) <= 400][:40]})
+            log(f"  {desc} {auth}: {len(names)} variant names, valid from {d.findtext(f'{NS}Period/{NS}Start')}")
+    json.dump({"source": START, "xml": xml_name, "generatedOn": root.get("generatedOn"), "products": found},
+              open(os.path.join(OUT, "aips_cf.json"), "w"), ensure_ascii=False, indent=1)
     log("products:", len(found))
-    if not found:
-        raw = z.read(xml_name)
-        log("HEAD:", raw[:1500].decode("utf-8", "replace"))
-        tags = {}
-        for ev, el in ET.iterparse(io.BytesIO(raw), events=("start",)):
-            k = el.tag.split("}")[-1]; tags[k] = tags.get(k, 0) + 1
-        log("TAGS:", sorted(tags.items(), key=lambda x: -x[1])[:30])
-        i = raw.find(b"Alyftrek")
-        log("ALYFTREK CONTEXT:", raw[max(0, i - 1500):i + 500].decode("utf-8", "replace") if i >= 0 else "not found")
-        raise SystemExit("no CFTR modulator found in the AIPS XML")
+    if not found: raise SystemExit("no CFTR modulator found in the AIPS index")
 
 if __name__ == "__main__":
     main()
