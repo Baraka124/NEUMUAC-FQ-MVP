@@ -49,6 +49,10 @@ describe('change passports',()=>{
   expect(JSON.parse(init.body as string)).toEqual({p_id:2,p_decision:'approved',p_note:null});
   expect((init.headers as Record<string,string>).Authorization).toBe('Bearer tok');
  });
+ it('keeps the Swiss impact rows',()=>{
+  const l=decodePassportList({open:1,passports:[{...ROW,impact:[{regimenId:'eti',role:'ch',before:'No answer before',after:'Within the label (12 genotypes)'},{regimenId:'eti',role:'xx',before:'a',after:'b'}]}]});
+  expect(l.passports[0]!.impact).toEqual([{regimenId:'eti',role:'ch',before:'No answer before',after:'Within the label (12 genotypes)'}]);
+ });
  it('reports a forbidden role plainly',async()=>{
   const t=vi.fn(async()=>new Response(JSON.stringify({code:'42501',message:'x'}),{status:403}));
   await expect(fetchChangePassports({endpoint:'https://x.supabase.co',publishableKey:'pk'} as never,{getAccessToken:async()=>'tok'},t as never)).rejects.toThrow('reviewers and administrators');
