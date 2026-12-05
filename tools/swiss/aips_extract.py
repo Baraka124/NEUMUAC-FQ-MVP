@@ -88,12 +88,12 @@ class Tables(HTMLParser):
         elif self._p is not None: self._p.append(d)
 
 # A CFTR variant name as the labels print it (legacy, protein or splice notation, complex with ";").
-VARIANT = re.compile(r"^(?:[ACDEFGHIKLMNPQRSTVWY]\d{1,4}(?:[ACDEFGHIKLMNPQRSTVWYX]|del|dup|fs)?[A-Za-z0-9]*|\d{2,5}(?:[+-]\d+(?:kb)?)?[ACGT]?(?:->|→|>)[ACGT]|\d{2,5}(?:[+-]\d+)?(?:ins|del|dup)[ACGT0-9]*|\d+del\d+|5T;TG1[23]|F508del|[A-Z]\d+.*;.*)$")
+VARIANT = re.compile(r"^(?:\d{2,5}_\d{2,5}del\d+|\d{3,5}[ACGT]/[ACGT]|deltaM\d+|[A-Z]\d+[A-Z]/[A-Z]\d+[A-Z]|c\.\d+_ ?\d+dup[ACGT]+|CFTRdup[\d,-]+|[A-Z]\d+[A-Z]\([ACGT]{3}\)|[A-Z]\d+[A-Z]#|[ACDEFGHIKLMNPQRSTVWY]\d{1,4}(?:[ACDEFGHIKLMNPQRSTVWYX]|del|dup|fs)?[A-Za-z0-9]*|\d{2,5}(?:[+-]\d+(?:kb)?)?[ACGT]?(?:->|→|>)[ACGT]|\d{2,5}(?:[+-]\d+)?(?:ins|del|dup)[ACGT0-9]*|\d+del\d+|5T;TG1[23]|F508del|[A-Z]\d+.*;.*)$")
 def names_in(tables):
     out = []
     for t in tables:
         flat = [c for row in t for c in row]
-        cand = [c.strip(" *†‡§¶") for c in flat]
+        cand = [c.strip(" *†‡§¶#") for c in flat]
         hits = [c for c in cand if c and VARIANT.match(c)]
         if len(hits) >= 10: out.extend(hits)   # a mutation table, not a PK or AE table
     seen, uniq = set(), []
@@ -129,10 +129,11 @@ def main():
                           "tables": [t for t in p.tables if len(t) <= 400][:40]})
             log(f"  {desc} {auth}: {len(names)} variant names, valid from {d.findtext(f'{NS}Period/{NS}Start')}")
             for t in p.tables:
-                flat = [c.strip(" *†‡§¶") for row in t for c in row]
+                flat = [c.strip(" *†‡§¶#") for row in t for c in row]
                 if sum(1 for c in flat if c and VARIANT.match(c)) >= 10:
                     log("    UNMATCHED:", [c for c in flat if c and not VARIANT.match(c)][:80])
             if not names: log("    INDICATION:", ind)
+            if names: log("    NAMES:", json.dumps(names, ensure_ascii=False))
     json.dump({"source": START, "xml": xml_name, "generatedOn": root.get("generatedOn"), "products": found},
               open(os.path.join(OUT, "aips_cf.json"), "w"), ensure_ascii=False, indent=1)
     log("products:", len(found))
