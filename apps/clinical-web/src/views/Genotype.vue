@@ -136,7 +136,7 @@ async function lookup(slot:Slot):Promise<void>{
   const ids=(res?.matches??[]).slice(0,4);
   const recs=(await Promise.all(ids.map(m=>variants.get(String(m.variantId),controller.signal).catch(()=>null)))).filter((r):r is RealVariant=>Boolean(r));
   if(controller.signal.aborted||run!==sequence[slot])return;
-  foundVia[slot].value=Object.fromEntries(ids.map(m=>[String(m.variantId),m.via[0]?`${({catalogue:'catalogue',cftr2:'CFTR2',clinvar:'ClinVar'} as Record<string,string>)[m.via[0].origin]} ${m.via[0].kind} name ${m.via[0].raw}`:'name index']));
+  foundVia[slot].value=Object.fromEntries(ids.map(m=>[String(m.variantId),m.reading?m.reading:m.via[0]?`${({catalogue:'catalogue',cftr2:'CFTR2',clinvar:'ClinVar'} as Record<string,string>)[m.via[0].origin]} ${m.via[0].kind} name ${m.via[0].raw}`:'name index']));
   results[slot].value=recs;
  }catch{
   if(!controller.signal.aborted&&run===sequence[slot])error[slot].value='Variant search is unavailable.';
