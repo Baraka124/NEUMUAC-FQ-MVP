@@ -18,10 +18,10 @@ test('real-data-only boundary, navigation and horizontal containment', async ({ 
   }
   await expect(page.getByRole('heading', { name: 'Variants', exact:true })).toBeVisible();
   if (page.viewportSize()!.width > 760) {
-    await expect(page.getByRole('navigation', { name: 'Workspaces' }).getByRole('link', { name: 'Evidence & Curation' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Workspaces' }).getByRole('link', { name: 'Sources & evidence' })).toBeVisible();
   } else {
     await page.getByRole('button', { name: /workspaces/i }).click();
-    await expect(page.getByRole('navigation', { name: 'Mobile workspaces' }).getByRole('link', { name: 'Evidence & Curation' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Mobile workspaces' }).getByRole('link', { name: 'Sources & evidence' })).toBeVisible();
   }
   await expect(page.getByRole('navigation', { name: 'Workspaces' }).getByRole('link', { name: 'Helios Review' })).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('public variant catalog has not been connected yet');
@@ -110,7 +110,7 @@ test('evidence module never substitutes static records when live source is uncon
 
 test('genotype is a real-record two-variant workflow whose interpretation is labelled and never claims allelic phase',async({page})=>{
  await page.goto('/#/genotype');
- await expect(page.getByRole('heading',{name:'Variant comparison'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Modulator answer'})).toBeVisible();
  await expect(page.getByRole('region',{name:'Variant 1'})).toBeVisible();
  await expect(page.getByRole('region',{name:'Variant 2'})).toBeVisible();
  await expect(page.getByRole('note',{name:'About this research comparison'})).toHaveCount(0);
@@ -185,8 +185,8 @@ test('Phase 3C research workbench exposes shortcuts and preserves variant workli
  await page.getByRole('button',{name:'Open workspace switcher'}).click();
  await expect(page.getByRole('dialog',{name:'Research workspace switcher'})).toBeVisible();
  await page.getByRole('searchbox',{name:'Find a research workspace'}).fill('genotype');
- await page.getByRole('dialog',{name:'Research workspace switcher'}).getByRole('button',{name:/Genotype/}).click();
- await expect(page.getByRole('heading',{name:'Variant comparison'})).toBeVisible();
+ await page.getByRole('dialog',{name:'Research workspace switcher'}).getByRole('button',{name:/Modulator answer/}).click();
+ await expect(page.getByRole('heading',{name:'Modulator answer'})).toBeVisible();
  await page.goto('/#/variants?class=I&q=R117H');
  await page.getByRole('button',{name:/Filters/}).click();
  await expect(page.locator('#class-filter')).toHaveValue('I');
@@ -814,7 +814,7 @@ test('4F-10A paired variant routes keep identity and avoid false reference state
  for(const width of [320,390,768,1366]){
   await page.setViewportSize({width,height:850});
   await page.goto('/#/genotype?a=18&b=383');
-  await expect(page.getByRole('heading',{name:'Variant comparison'})).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Modulator answer'})).toHaveCount(1);
   await expect(page.getByRole('region',{name:'Variant 1'}).getByRole('alert')).toContainText('Live CFTR access is not configured');
   await expect(page.getByRole('region',{name:'Variant 2'}).getByRole('alert')).toContainText('Live CFTR access is not configured');
   await expect(page.getByText('No links are recorded for this variant in the accessible register.')).toHaveCount(0);
@@ -891,7 +891,7 @@ test('Helios Signals offers real read-only evidence navigation without enabling 
  await page.goto('/#/helios');
  await page.getByTestId('helios-tab-signals').click();
  const signals=page.getByTestId('helios-panel-signals');
- await expect(signals.getByRole('link',{name:'Evidence & Curation'})).toHaveAttribute('href',/#?\/?evidence/);
+ await expect(signals.getByRole('link',{name:'Sources & evidence'})).toHaveAttribute('href',/#?\/?evidence/);
  await signals.locator('.helios-area-intro summary').click();
  await expect(signals.getByRole('note',{name:'Signals'})).toContainText('does not perform or authorize a Helios scan');
  await page.keyboard.press('Escape');
@@ -1173,7 +1173,7 @@ test('14H137A original blue signature and calm research controls preserve deskto
  await expect(page.locator('.app-frame')).toBeVisible();
  await page.getByRole('button',{name:/workspaces/i}).click();
  await expect(page.getByRole('navigation',{name:'Mobile workspaces'})).toBeVisible();
- await page.getByRole('navigation',{name:'Mobile workspaces'}).getByRole('link',{name:'Evidence & Curation'}).click();
+ await page.getByRole('navigation',{name:'Mobile workspaces'}).getByRole('link',{name:'Sources & evidence'}).click();
  await expect(page.getByRole('heading',{name:'Evidence & provenance'})).toBeVisible();
  await expect(page.getByRole('navigation',{name:'Mobile workspaces'})).toHaveCount(0);
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
@@ -1197,7 +1197,7 @@ test('14H137B original midnight workspace persists across scientific views and r
  await expect(frame).toHaveAttribute('data-nfq-theme','midnight');
  await expect(page.locator('.record-rail')).toHaveCSS('background-color','rgb(16, 39, 58)');
  await page.goto('/#/genotype');
- await expect(page.getByRole('heading',{name:'Variant comparison'})).toHaveCSS('color','rgb(238, 245, 255)');
+ await expect(page.getByRole('heading',{name:'Modulator answer'})).toHaveCSS('color','rgb(238, 245, 255)');
  await page.goto('/#/evidence');
  await expect(page.getByRole('heading',{name:'Evidence & provenance'})).toHaveCSS('color','rgb(238, 245, 255)');
  await page.goto('/#/helios');
@@ -1225,7 +1225,7 @@ test('14H137B mobile midnight switch stays in navigation and never steals clinic
  await nav.getByRole('button',{name:'Switch to midnight theme'}).click();
  await expect(page.locator('.app-frame')).toHaveAttribute('data-nfq-theme','midnight');
  await expect(nav).toHaveCSS('background-color','rgb(12, 31, 48)');
- await nav.getByRole('link',{name:'Evidence & Curation'}).click();
+ await nav.getByRole('link',{name:'Sources & evidence'}).click();
  await expect(nav).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Evidence & provenance'})).toBeVisible();
  await expect(page.locator('.workspace-frame')).toHaveCSS('background-color','rgb(9, 26, 41)');
@@ -1360,8 +1360,8 @@ test('14H137C2 research shell preserves compact navigation, accessible launcher 
  await page.getByRole('button',{name:/workspaces/i}).click();
  const mobileNav=page.getByRole('navigation',{name:'Mobile workspaces'});
  await expect(mobileNav).toBeVisible();
- await mobileNav.getByRole('link',{name:'Genotype'}).click();
- await expect(page.getByRole('heading',{name:'Variant comparison'})).toBeVisible();
+ await mobileNav.getByRole('link',{name:'Modulator answer'}).click();
+ await expect(page.getByRole('heading',{name:'Modulator answer'})).toBeVisible();
  await expect(mobileNav).toHaveCount(0);
  await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
 });

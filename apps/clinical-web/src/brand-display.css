@@ -84,3 +84,14 @@
 .app-frame.sidebar-collapsed .workspace-nav a,.app-frame.sidebar-collapsed .staff-access-link{padding:6px!important;justify-content:center}
 .app-frame.sidebar-collapsed .workspace-nav a[aria-current="page"]{box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.app-frame .nav-ico{transition:none}}
+
+/* Sidebar groups: Clinical · Evidence · Governance, and the live status line. */
+.app-frame .workspace-nav .nfq-nav-group{margin:14px 0 4px!important;padding-left:12px!important;font-size:10.5px!important;letter-spacing:.12em;font-weight:600;color:var(--nfq-side-muted)!important}
+.app-frame .workspace-nav .nfq-nav-group:first-child{margin-top:4px!important}
+.app-frame .workspace-nav .nfq-nav-divider{display:block;height:1px;margin:8px 10px;background:var(--nfq-side-muted);opacity:.25}
+.app-frame .workspace-nav .nav-name{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.app-frame .workspace-nav .nav-sub{font-size:11px;font-weight:450;color:var(--nfq-side-muted);letter-spacing:.01em;margin-top:2px}
+.app-frame .nfq-side-status{margin:14px 6px 6px;padding:10px 12px;border-radius:10px;background:var(--nfq-side-raised);font-size:11.5px;line-height:1.45;color:var(--nfq-side-muted)}
+.app-frame .nfq-side-status p{margin:0}
+.app-frame .nfq-side-status p:first-child{color:var(--nfq-side-text);font-weight:560;display:flex;align-items:center;gap:7px}
+.app-frame .nfq-side-live{flex:none;width:7px;height:7px;border-radius:50%;background:#34c38f;box-shadow:0 0 0 3px rgba(52,195,143,.18)}

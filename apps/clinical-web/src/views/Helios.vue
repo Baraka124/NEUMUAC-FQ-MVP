@@ -153,7 +153,7 @@ const areas=[
       <div><strong>Consistency</strong><span class="helios-restricted" data-testid="helios-locked-capability" title="Unavailable in this build; authorization is not yet connected"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Contradictions and drift · Not connected</span></div>
       <div><strong>Monitoring</strong><span class="helios-restricted" data-testid="helios-locked-capability" title="Unavailable in this build; authorization is not yet connected"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Watch targets and scheduled checks · Not connected</span></div>
      </div>
-     <p class="helios-source-continuity"><RouterLink to="/evidence" data-testid="helios-recorded-evidence-link">Evidence &amp; Curation</RouterLink></p>
+     <p class="helios-source-continuity"><RouterLink to="/evidence" data-testid="helios-recorded-evidence-link">Sources &amp; evidence</RouterLink></p>
     </template>
     <HeliosHistory v-if="area.id==='history'&&canReadFindings&&findingsClient" :client="findingsClient" :refresh-key="historyKey"/>
     <template v-if="area.id==='history'&&!canReadFindings">

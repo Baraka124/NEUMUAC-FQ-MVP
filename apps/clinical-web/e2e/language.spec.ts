@@ -10,13 +10,13 @@ test.describe('interface language',()=>{
   await expect(page.locator('html')).toHaveAttribute('lang','es');
   const nav=page.getByRole('navigation',{name:'Workspaces'});
   await expect(nav.getByRole('link',{name:'Variantes'})).toBeVisible();
-  await expect(nav.getByRole('link',{name:'Genotipo'})).toBeVisible();
+  await expect(nav.getByRole('link',{name:'Respuesta de moduladores'})).toBeVisible();
   await page.getByTestId('nfq-language-switch').click();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await expect(nav.getByRole('link',{name:'Variants',exact:true})).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
-  await expect(nav.getByRole('link',{name:'Genotype',exact:true})).toBeVisible();
+  await expect(nav.getByRole('link',{name:'Modulator answer',exact:true})).toBeVisible();
  });
  test('phones switch language from the workspace menu',async({page,isMobile})=>{
   test.skip(!isMobile,'phone menu only');

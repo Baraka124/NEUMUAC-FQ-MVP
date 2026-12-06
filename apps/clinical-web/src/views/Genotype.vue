@@ -211,7 +211,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
     <p>{{t('geno.mdExport')}}</p>
    </ContextHelp></div>
   </header>
-  <nav v-if="returnToVariant" class="nfq-research-trail" :aria-label="t('geno.returnPath')"><RouterLink :to="returnToVariant" data-testid="comparison-context-return">{{t('geno.returnDossier')}}</RouterLink><span class="nfq-research-trail-current" aria-current="page">Variant comparison</span></nav>
+  <nav v-if="returnToVariant" class="nfq-research-trail" :aria-label="t('geno.returnPath')"><RouterLink :to="returnToVariant" data-testid="comparison-context-return">{{t('geno.returnDossier')}}</RouterLink><span class="nfq-research-trail-current" aria-current="page">{{t('geno.title')}}</span></nav>
   <p v-if="shareNotice" role="status" class="nfq-pair-copy-status">{{shareNotice}}</p>
   <p v-if="exportNotice" role="status" class="nfq-pair-copy-status">{{exportNotice}}</p>
   <div class="genotype-comparison">
