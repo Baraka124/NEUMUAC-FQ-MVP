@@ -9,7 +9,8 @@ import NavGlyph from './components/NavGlyph.vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import DocumentPreview from './components/DocumentPreview.vue';
-import { researchWorkspaces, researchShortcuts } from './domain/researchWorkspaces';
+import { researchWorkspaces, researchShortcuts, WORKSPACE_GROUPS } from './domain/researchWorkspaces';
+import {configuredPlatformStatus,ruleShort,type PlatformStatus} from './services/platformStatus';
 import {connectedResearchDestination} from './domain/connectedResearchNavigation';
 import {authController} from './services/authSession';
 import {researchVisitSession} from './domain/researchVisitSession';
@@ -18,7 +19,7 @@ import {clearPassportCount,openPassports,refreshPassportCount} from './services/
 import {guestDesignation} from './services/guestDesignation';
 import {resolveWorkspacePersona,workspaceTitle} from './domain/workspacePersona';
 import {readConfigFromEnvironment} from './services/liveVariants';
-import {locale,setLocale,t} from './i18n';
+import {dateTime,locale,setLocale,t} from './i18n';
 import {nextResearchTheme,parseResearchTheme,RESEARCH_THEME_STORAGE_KEY,type ResearchTheme} from './domain/researchTheme';
 
 // The visit ledger is owned by this browser tab and the current authenticated identity.
@@ -163,6 +164,27 @@ function toggleSidebar(): void {
 const canReviewChanges=computed(()=>persona.value==='administrator'||persona.value==='reviewer');
 watch(canReviewChanges,ok=>{if(ok)void refreshPassportCount();else clearPassportCount();},{immediate:true});
 const availableSections = computed(()=>{locale.value;return researchWorkspaces.filter(w=>w.id!=='changes'||canReviewChanges.value).map(w=>({...w,name:t(('ws.'+w.id+'.name') as never),description:t(('ws.'+w.id+'.desc') as never),keywords:[...w.keywords,w.name.toLowerCase()]}));});
+// Clinical (the answer), Evidence (the proof behind it), Governance (who controls it).
+const groupedSections=computed(()=>WORKSPACE_GROUPS.map(group=>({group,items:availableSections.value.filter(s=>s.group===group)})).filter(g=>g.items.length));
+// Status line: read from what the nightly jobs record, never typed in.
+const loadStatus=configuredPlatformStatus();
+const platformStatus=ref<PlatformStatus|null>(null);
+async function refreshStatus():Promise<void>{if(!loadStatus)return;try{platformStatus.value=await loadStatus();}catch{platformStatus.value=null;}}
+const JURISDICTION_ES:Record<string,string>={EU:'UE',US:'EE.UU.',CH:'CH'};
+const statusLines=computed(()=>{
+ locale.value;const st=platformStatus.value;if(!st)return [];
+ const fmt=(n:number)=>n.toLocaleString(locale.value==='es'?'es-ES':'en-GB');
+ const lines:string[]=[];
+ if(st.sourcesCheckedAt){
+  const d=new Date(st.sourcesCheckedAt),now=new Date();
+  const when=d.toDateString()===now.toDateString()?t('status.today',{time:d.toLocaleTimeString(locale.value==='es'?'es-ES':'en-GB',{hour:'2-digit',minute:'2-digit'})}):dateTime(d);
+  lines.push(t('status.checked',{when}));
+ }
+ if(st.jurisdictions.length&&st.rule)lines.push(t('status.jurisdictions',{rule:ruleShort(st.rule)??'',list:st.jurisdictions.map(j=>locale.value==='es'?JURISDICTION_ES[j]??j:j).join(' · ')}));
+ if(st.recheck)lines.push(t('status.recheck',{n:fmt(st.recheck.checked)}));
+ return lines;
+});
+onMounted(()=>{void refreshStatus();});
 function switchLanguage(){setLocale(locale.value==='es'?'en':'es');}
 // A configured endpoint does not mean a successful authenticated connection.
 const sourceConfigured = Boolean(readConfigFromEnvironment());
@@ -197,17 +219,23 @@ function closeNavigation(): void { mobileMenuOpen.value = false; }
       </button>
       </div>
 
-      <div v-if="!sidebarCollapsed" class="sidebar-caption">{{t('shell.workspaces')}}</div>
       <nav id="primary-workspace-nav" class="workspace-nav" aria-label="Workspaces">
-        <RouterLink v-for="section in availableSections" :key="section.path" :to="workspaceTarget(section.path)"
+       <template v-for="g in groupedSections" :key="g.group">
+        <p v-if="!sidebarCollapsed" class="sidebar-caption nfq-nav-group" :data-group="g.group">{{t(('ws.group.'+g.group) as never)}}</p>
+        <span v-else class="nfq-nav-divider" aria-hidden="true"></span>
+        <RouterLink v-for="section in g.items" :key="section.path" :to="workspaceTarget(section.path)"
           :aria-current="(route.path===section.path || (section.path==='/variants' && route.path.startsWith('/variants/')))?'page':undefined"
           :aria-label="section.name" :title="sidebarCollapsed ? section.name : undefined"
           :class="{ 'variant-route-active': section.path === '/variants' && route.path.startsWith('/variants/') }">
           <span class="nav-ico" aria-hidden="true"><NavGlyph :name="section.path"/></span>
-          <span v-if="!sidebarCollapsed" class="nav-name">{{ section.name }}</span>
+          <span v-if="!sidebarCollapsed" class="nav-name">{{ section.name }}<small v-if="section.id==='genotype'" class="nav-sub">{{t('ws.genotype.sub')}}</small></span>
           <span v-if="section.path==='/changes'&&openPassports" class="nav-badge" data-testid="nav-changes-badge" :aria-label="openPassports+' awaiting review'">{{openPassports}}</span>
         </RouterLink>
+       </template>
       </nav>
+      <section v-if="!sidebarCollapsed&&statusLines.length" class="nfq-side-status" :aria-label="t('status.label')" data-testid="sidebar-status">
+        <p v-for="(line,i) in statusLines" :key="i"><span v-if="i===0" class="nfq-side-live" aria-hidden="true"></span>{{line}}</p>
+      </section>
       <RouterLink class="staff-access-link" :to="workspaceTarget('/admin')" :aria-label="accountLinkLabel"
         :title="sidebarCollapsed ? accountLinkLabel : undefined">
         <span class="nav-ico" aria-hidden="true"><NavGlyph :name="persona==='administrator'?'account-admin':'account'"/></span>

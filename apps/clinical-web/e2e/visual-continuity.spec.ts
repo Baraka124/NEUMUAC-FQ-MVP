@@ -92,7 +92,7 @@ test('14H139 scientific route sweep maintains responsive surfaces in both themes
  // gated actions and live data writes out of the visual verification.
  const routes=[
   {path:'/variants',heading:'Variants',surface:'.record-rail'},
-  {path:'/genotype',heading:'Variant comparison',surface:'.genotype-locus'},
+  {path:'/genotype',heading:'Modulator answer',surface:'.genotype-locus'},
   {path:'/evidence',heading:'Evidence & provenance',surface:'.nfq-evidence-heading'},
   {path:'/helios',heading:'Helios',surface:'.helios-panel'},
   {path:'/admin',heading:'Research access',surface:'.research-entry-aside'}

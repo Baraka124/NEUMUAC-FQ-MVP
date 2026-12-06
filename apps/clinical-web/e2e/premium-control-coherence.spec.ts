@@ -239,7 +239,7 @@ test('14H153 workspace launcher stays compact with legible original blue hierarc
   expect(size).not.toBeNull();
   expect(size!.width).toBeLessThanOrEqual(37);
   await search.fill('genotype');
-  await expect(dialog.getByRole('button',{name:/Genotype/})).toBeVisible();
+  await expect(dialog.getByRole('button',{name:/Modulator answer/})).toBeVisible();
   await close.click();
   await expect(dialog).toHaveCount(0);
   await noHorizontalOverflow(page);

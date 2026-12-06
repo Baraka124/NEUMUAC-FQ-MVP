@@ -101,7 +101,7 @@ test('research entry exposes real scientific pathways with no synthetic metrics'
   await expect.poll(()=>page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
  }
  await pathways.getByRole('link',{name:/Compare two variants/}).click();
- await expect(page.getByRole('heading',{name:'Variant comparison'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Modulator answer'})).toBeVisible();
  await page.goto('/#/workspace');
  await pathways.getByRole('link',{name:/Trace the evidence/}).click();
  await expect(page.getByRole('heading',{name:'Evidence & provenance'})).toBeVisible();
