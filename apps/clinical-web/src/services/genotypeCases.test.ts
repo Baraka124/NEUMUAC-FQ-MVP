@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import {caseInputProblem,createGenotypeCaseClient,decodeCaseSummaries,decodeSavedCase} from './genotypeCases';
+import {caseInputProblem,createGenotypeCaseClient,decodeCaseNotices,decodeCaseSummaries,decodeSavedCase} from './genotypeCases';
 
 const config={endpoint:'https://example.supabase.co',publishableKey:'sb_publishable_test',enabled:true};
 const session={getAccessToken:async()=>'jwt-member'};
@@ -74,5 +74,32 @@ describe('genotype case client',()=>{
  it('archives with an empty 204 answer',async()=>{
   const t=vi.fn(async()=>new Response(null,{status:204}));
   await expect(createGenotypeCaseClient(config,session,t as unknown as typeof fetch).archive('2')).resolves.toBeUndefined();
+ });
+});
+
+describe('case watch notices',()=>{
+ // Real notice from the first case-watch run (7 Dec 2026): a case saved under rule v4, re-answered under v8.
+ const LIVE=[{id:1,caseId:2,caseCode:null,alleles:['F508del','G551D'],detectedAt:'2026-12-07T00:10:00+00:00',since:'saved',ruleFrom:'genotype-answer-v4',ruleTo:'genotype-answer-v8',seen:false,
+  changes:[{regimen:'tezacaftor_ivacaftor',role:'us',from:'check',to:'eligible',product:'Symdeko',basis:'Allele 2 is G551D, listed among the responsive mutations in the label (label of 21 Aug 2026).',source:'https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=210491'}]}];
+ it('decodes the live notice',()=>{
+  const [n]=decodeCaseNotices(LIVE);
+  expect(n).toMatchObject({id:'1',caseId:'2',since:'saved',ruleFrom:'genotype-answer-v4',ruleTo:'genotype-answer-v8'});
+  expect(n!.changes[0]).toMatchObject({regimen:'tezacaftor_ivacaftor',role:'us',from:'check',to:'eligible'});
+  expect(n!.changes[0]!.source).toContain('accessdata.fda.gov');
+ });
+ it('drops unofficial links and malformed changes, and refuses non-lists',()=>{
+  const [n]=decodeCaseNotices([{...LIVE[0],changes:[{...LIVE[0]!.changes[0],source:'https://example.org/x'},{regimen:'eti',role:'xx',from:'a',to:'b'}]}]);
+  expect(n!.changes).toHaveLength(1);expect(n!.changes[0]!.source).toBeNull();
+  expect(decodeCaseNotices([{...LIVE[0],changes:[]}])).toEqual([]);
+  expect(()=>decodeCaseNotices({})).toThrow();
+ });
+ it('lists and marks notices through the member endpoints',async()=>{
+  const calls:{url:string;body:unknown}[]=[];
+  const t=(async(u:string,i:RequestInit)=>{calls.push({url:u,body:JSON.parse(String(i.body))});return new Response(JSON.stringify(u.endsWith('nfq_case_notices')?LIVE:1),{status:200});}) as unknown as typeof fetch;
+  const c=createGenotypeCaseClient({endpoint:'https://x.supabase.co',publishableKey:'pk',enabled:true},{getAccessToken:async()=>'tok'},t);
+  expect((await c.notices())).toHaveLength(1);
+  expect(await c.markSeen(['1','bad'])).toBe(1);
+  expect(calls.map(x=>x.url.split('/').pop())).toEqual(['nfq_case_notices','nfq_case_notice_seen']);
+  expect(calls[1]!.body).toEqual({p_ids:[1]});
  });
 });

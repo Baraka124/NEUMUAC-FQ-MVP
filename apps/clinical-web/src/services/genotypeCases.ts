@@ -78,7 +78,26 @@ export function decodeSavedCase(payload:unknown):SavedCase{
   author:s(payload.author,200),ruleVersion,answer,retired,current:answerOf(payload.current),changed:payload.changed===true});
 }
 
+/** Case watch: a saved case whose answer changed after a nightly re-check (nfq_case_notices). */
+export type NoticeRole='eu'|'us'|'ch';
+export interface CaseNoticeChange{readonly regimen:string;readonly role:NoticeRole;readonly from:string;readonly to:string;readonly product:string|null;readonly basis:string|null;readonly source:string|null}
+export interface CaseNotice{readonly id:string;readonly caseId:string;readonly caseCode:string|null;readonly alleles:readonly [string,string];readonly detectedAt:string;readonly since:'saved'|'last_check';readonly ruleFrom:string|null;readonly ruleTo:string|null;readonly changes:readonly CaseNoticeChange[];readonly seen:boolean}
+const OFFICIAL_SOURCE=/^https:\/\/(www\.ema\.europa\.eu|www\.accessdata\.fda\.gov|www\.swissmedicinfo-pro\.ch)\//;
+const opt=(v:unknown,max=600)=>typeof v==='string'&&v.length>0&&v.length<=max?v:null;
+export function decodeCaseNotices(p:unknown):CaseNotice[]{
+ if(!Array.isArray(p))throw bad();
+ return p.filter(isObj).flatMap(n=>{
+  const al=Array.isArray(n.alleles)?n.alleles:[];const changes=(Array.isArray(n.changes)?n.changes:[]).filter(isObj).flatMap(c=>{
+   const role=c.role;if(role!=='eu'&&role!=='us'&&role!=='ch')return [];const regimen=opt(c.regimen,60),from=opt(c.from,30),to=opt(c.to,30);if(!regimen||!from||!to)return [];
+   const src=opt(c.source,400);return [Object.freeze({regimen,role,from,to,product:opt(c.product,80),basis:opt(c.basis,1200),source:src&&OFFICIAL_SOURCE.test(src)?src:null})];});
+  if(!changes.length||typeof al[0]!=='string'||typeof al[1]!=='string'||(n.since!=='saved'&&n.since!=='last_check'))return [];
+  try{return [Object.freeze({id:sid(n.id),caseId:sid(n.caseId),caseCode:opt(n.caseCode,24),alleles:Object.freeze([al[0].slice(0,200),al[1].slice(0,200)]) as readonly [string,string],
+   detectedAt:s(n.detectedAt,60),since:n.since,ruleFrom:opt(n.ruleFrom,60),ruleTo:opt(n.ruleTo,60),changes:Object.freeze(changes),seen:n.seen===true})];}catch{return [];}
+ });
+}
 export interface GenotypeCaseClient{
+ notices(includeSeen?:boolean):Promise<CaseNotice[]>;
+ markSeen(ids:readonly string[]):Promise<number>;
  save(first:string,second:string,caseCode:string,note:string):Promise<{id:string;savedAt:string}>;
  list():Promise<SavedCaseSummary[]>;
  get(id:string):Promise<SavedCase>;
@@ -120,6 +139,8 @@ export function createGenotypeCaseClient(config:ReadOnlyConfig,session:Pick<Auth
    return {id:sid(r.id),savedAt:s(r.savedAt,60)};
   },
   async list(){return decodeCaseSummaries(await call('nfq_genotype_case_list',{p_limit:50}));},
+  async notices(includeSeen=false){return decodeCaseNotices(await call('nfq_case_notices',{p_include_seen:includeSeen,p_limit:50}));},
+  async markSeen(ids){const ok=ids.filter(i=>ID.test(i)).map(Number);if(!ok.length)return 0;const r=await call('nfq_case_notice_seen',{p_ids:ok});return typeof r==='number'?r:0;},
   async get(id){
    if(!ID.test(id))throw new GenotypeCaseError('not-found','That saved case is no longer available.');
    return decodeSavedCase(await call('nfq_genotype_case_get',{p_id:Number(id)}));
