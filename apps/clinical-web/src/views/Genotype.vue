@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {previewExport} from '../documents/preview';
 import {computed,ref,watch,onUnmounted,nextTick} from 'vue';
-import {t} from '../i18n';
+import {locale,t} from '../i18n';
 import {useRoute,useRouter,RouterLink} from 'vue-router';
 import {createReadOnlyRepository,readConfigFromEnvironment,variantDisplayName,type RealVariant} from '../services/liveVariants';
 import {authController,authSessionProvider} from '../services/authSession';
@@ -217,7 +217,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
   <div class="genotype-comparison">
    <section v-for="slot in [0,1] as const" :key="slot" class="genotype-locus" :aria-label="t('geno.slot',{n:slot+1})">
     <div class="genotype-topline">
-     <span class="section-label">VARIANT {{slot+1}}</span>
+     <span class="section-label">{{t('geno.slotLabel',{n:slot+1})}}</span>
      <button v-if="chosen[slot].value" type="button" @click="clear(slot)">{{t('geno.clear')}}</button>
     </div>
     <label :for="'genotype-search-'+slot">{{t('geno.search',{n:slot+1})}}</label>
@@ -226,8 +226,8 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
     <div v-if="error[slot].value" role="alert" class="nfq-pair-recovery"><span>{{error[slot].value}}</span><button type="button" @click="retrySlot(slot)">{{t('gi.retry')}}</button></div>
     <div v-if="results[slot].value.length&&!chosen[slot].value" class="genotype-suggestions">
      <button v-for="item in results[slot].value" :key="item.id" type="button" @click="select(slot,item)">
-      <strong>{{variantDisplayName(item)}}</strong><span>{{item.proteinName||item.cdnaName||'Additional notation not recorded'}}</span>
-      <small v-if="foundVia[slot].value[item.id]" class="nfq-pair-found-via" data-testid="genotype-found-via">Found via {{foundVia[slot].value[item.id]}}</small>
+      <strong>{{variantDisplayName(item)}}</strong><span>{{item.proteinName||item.cdnaName||t('geno.noNotation')}}</span>
+      <small v-if="foundVia[slot].value[item.id]" class="nfq-pair-found-via" data-testid="genotype-found-via">{{t('geno.foundVia',{via:foundVia[slot].value[item.id]})}}</small>
      </button>
     </div>
     <template v-if="chosen[slot].value">
@@ -240,7 +240,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
      <RouterLink :to="{path:'/variants/'+chosen[slot].value!.id,query:comparisonReturn?{from:comparisonReturn}:{}}">{{t('geno.openRecord')}}</RouterLink>
      <section class="genotype-references">
       <button type="button" class="disclosure-button" :aria-expanded="showCitations[slot].value" @click="showCitations[slot].value=!showCitations[slot].value">
-       <span>Recorded references{{referenceState[slot].value==='loaded'?' · '+citations[slot].value.length:''}}</span>
+       <span>{{t('geno.recordedRefs')}}{{referenceState[slot].value==='loaded'?' · '+citations[slot].value.length:''}}</span>
        <span aria-hidden="true">{{showCitations[slot].value?'−':'+'}}</span>
       </button>
       <div v-if="showCitations[slot].value">
@@ -260,7 +260,7 @@ onUnmounted(()=>{stopReads(0);stopReads(1);});
   </div>
   <p v-if="sameVariant" role="status" class="nfq-pair-duplicate">{{t('geno.same')}}</p>
   <div v-if="hasPair" class="nfq-pair-ready" data-testid="pair-results-navigation">
-   <span role="status" aria-live="polite" data-testid="pair-data-readiness">{{t('geno.both')}} <span class="nfq-pair-ready-sep" aria-hidden="true">·</span> {{pairReadinessText(pairReadiness)}}</span>
+   <span role="status" aria-live="polite" data-testid="pair-data-readiness">{{t('geno.both')}} <span class="nfq-pair-ready-sep" aria-hidden="true">·</span> {{pairReadinessText(pairReadiness,locale==='es'?'es':'en')}}</span>
    <button type="button" aria-controls="pair-drugs-title" @click="focusTherapyResults">{{t('geno.viewTherapy')}}</button>
   </div>
   <GenotypeAnswer v-if="chosen[0].value&&chosen[1].value" :first="chosen[0].value.id" :second="chosen[1].value.id"/>

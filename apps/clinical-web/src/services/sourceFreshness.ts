@@ -52,7 +52,7 @@ const MONTHS_ES:Record<string,string>={Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',M
 const es=(t:string)=>t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,m=>MONTHS_ES[m]??m)
  .replace(/^revised /,'revisada el ').replace(/^agreed /,'acordado el ').replace(/^published online /,'publicado en línea el ').replace(/^published /,'publicado en ')
  .replace(/^label of (\d{4}) \(supplement (\d+)\)/,'ficha de $1 (suplemento $2)').replace(/^label of /,'ficha de ').replace(/^release of /,'versión del ')
- .replace(/^snapshot of /,'copia del ').replace(/^current label \(Drugs@FDA\)/,'ficha vigente (Drugs@FDA)').replace(/^in force since (\d{4}) \(consolidated\)/,'en vigor desde $1 (texto consolidado)');
+ .replace(/^valid from /,'vigente desde el ').replace(/^snapshot of /,'copia del ').replace(/^current label \(Drugs@FDA\)/,'ficha vigente (Drugs@FDA)').replace(/^in force since (\d{4}) \(consolidated\)/,'en vigor desde $1 (texto consolidado)');
 /** The same line in Spanish: issuer · date of the information (revision) · date consulted. */
 export function freshnessTextEs(s:SourceFreshness):string{
  const rev=s.revision&&!s.issuedText.includes(s.revision)&&!s.issuedText.includes('(')?' ('+s.revision+')':'';

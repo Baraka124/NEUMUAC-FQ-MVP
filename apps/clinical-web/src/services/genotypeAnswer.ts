@@ -47,7 +47,8 @@ export const STATUS_TEXT:Readonly<Record<LabelStatus,string>>=Object.freeze({eli
 const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 const s=(v:unknown,max=600)=>typeof v==='string'&&v.length<=max?v:null;
 const n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v:null;
-const OFFICIAL=/^https:\/\/(www\.ema\.europa\.eu|www\.accessdata\.fda\.gov)\//;
+// Official label hosts: EMA, FDA and Swissmedic (AIPS professional information).
+const OFFICIAL=/^https:\/\/(www\.ema\.europa\.eu|www\.accessdata\.fda\.gov|www\.swissmedicinfo-pro\.ch)\//;
 const STATUSES:readonly LabelStatus[]=['eligible','not_eligible','undetermined','check'];
 
 function label(v:unknown):LabelAnswer|null{
