@@ -9,6 +9,7 @@ describe('14H22 truthful two-variant therapy readiness',()=>{
  });
  it('has a meaningful status for every exact allowed state',()=>{
   const phases:PairReadiness[]=['loading','ready','error','unavailable'];
-  expect(new Set(phases.map(pairReadinessText)).size).toBe(4);
+  expect(new Set(phases.map(p=>pairReadinessText(p))).size).toBe(4);
+  expect(new Set(phases.map(p=>pairReadinessText(p,'es'))).size).toBe(4);
  });
 });

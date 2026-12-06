@@ -21,10 +21,10 @@ import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../service
 import {alleleCausality,configuredRoute,routeReason,type RouteStep} from '../services/rareRoute';
 import type {RegimenId} from '../services/genotypeAnswer';
 import {configuredFreshness,freshnessText as freshnessEn,freshnessTextEs,type Freshness,type SourceFreshness} from '../services/sourceFreshness';
-import {basisEs,STATUS_ES} from '../services/answerEs';
+import {ageTextEs,basisEs,CLASS_I_MEANING_ES,LAB_ES,PASSPORT_ES,STATUS_ES} from '../services/answerEs';
 import {locale} from '../i18n';
 
-const props=withDefaults(defineProps<{first?:string;second?:string;frozen?:GenotypeAnswer|null;saved?:CaseDetails|null;kicker?:string}>(),{first:'',second:'',frozen:null,saved:null,kicker:'Genotype answer'});
+const props=withDefaults(defineProps<{first?:string;second?:string;frozen?:GenotypeAnswer|null;saved?:CaseDetails|null;kicker?:string}>(),{first:'',second:'',frozen:null,saved:null,kicker:''});
 const load=configuredGenotypeAnswer();
 const loadPassport=configuredPassport();
 const passports=ref<readonly [AllelePassport|null,AllelePassport|null]>([null,null]);
@@ -56,6 +56,38 @@ const freshnessText=(s:SourceFreshness)=>es.value?freshnessTextEs(s):freshnessEn
 const W=computed(()=>es.value
  ?{medicine:'Medicamento',eu:'UE (EMA) · aplica en España',us:'EE. UU. (FDA)',ch:'Suiza (Swissmedic)',official:'Texto oficial',sns:'España · SNS',original:'texto original en inglés',route:'Más allá de la ficha técnica · siguientes pasos',safe:'Antes de empezar · ficha técnica (UE)',passport:'Los dos alelos · pasaporte de evidencia',trials:'Ensayos clínicos',posted:'Resultados publicados'}
  :{medicine:'Medicine',eu:'EU (EMA) · applies in Spain',us:'US (FDA)',ch:'Switzerland (Swissmedic)',official:'Official text',sns:'Spain · SNS',original:'original English text',route:'Beyond the label · next steps',safe:'Before starting · EU product information',passport:'The two alleles · evidence passport',trials:'Clinical trials',posted:'Results posted'});
+// Interface wording. Clinical sentences go through say(): approved Spanish or the English original, marked.
+const L=computed(()=>es.value
+ ?{kicker:'Respuesta de moduladores',preparing:'Preparando la respuesta…',age:'Edad (opcional, no se guarda)',years:'Años',months:'Meses',ageProblem:'Introduzca años enteros (0–120) y meses (0–11).',
+   fhirTitle:'FHIR R4 · HL7 Genomics Reporting 3.0.0, para la historia clínica',mdtPdf:'Informe MDT · PDF',previewPdf:'Ver la respuesta · PDF',loading:'Aplicando las reglas de la ficha técnica…',
+   failed:'No se pudo preparar la respuesta.',retry:'Reintentar',grid:'Moduladores: una respuesta por jurisdicción',complex:'Alelo complejo',
+   safeIntro:'Lo que pide cada ficha técnica antes y después de empezar, para los medicamentos dentro o cerca de la indicación de la UE. No se pregunta ni se guarda nada del paciente.',
+   searching:'Buscando en ClinicalTrials.gov…',unreachable:'No se pudo consultar ClinicalTrials.gov.',full:'Búsqueda completa',names:'nombra'}
+ :{kicker:'Genotype answer',preparing:'Preparing the answer…',age:'Age (optional, not stored)',years:'Years',months:'Months',ageProblem:'Enter whole years (0–120) and months (0–11).',
+   fhirTitle:'FHIR R4 · HL7 Genomics Reporting 3.0.0, for the health record',mdtPdf:'MDT report · PDF',previewPdf:'Preview answer · PDF',loading:'Applying the label rules…',
+   failed:'The genotype answer could not be prepared.',retry:'Retry',grid:'Modulators: one answer per jurisdiction',complex:'Complex allele',
+   safeIntro:'What each product information asks before and after starting, for the medicines within or close to the EU label. Nothing about the patient is asked or kept.',
+   searching:'Searching ClinicalTrials.gov…',unreachable:'ClinicalTrials.gov could not be reached.',full:'Full search',names:'names'});
+const ageT=(t:string)=>es.value?ageTextEs(t):t;
+const P=computed(()=>es.value?PASSPORT_ES:{allele:'Allele',structure:'Structure',cls:'Class',fdaList:'FDA ETI list',euTexts:'EU texts',classIList:'Class I list',lab:'Lab · vanzacaftor',
+ notListed:'Not listed',notInClinvar:'Not in ClinVar',notNamedEu:'Not named in the EU texts held',notOnList:'Not on the list',notTested:'Not tested in the study',sources:PASSPORT_SOURCES});
+const classLine=(a:AlleleAnswer)=>{
+ if(!es.value)return classText(a);
+ if(a.euTable4)return 'No es de clase I: figura en la tabla 4 de Alyftrek (UE) como variante con respuesta'+(a.euTable4.splice?' (splicing no canónico)':'')+(a.cftrClass?' (catálogo: clase '+a.cftrClass+')':'');
+ if(a.cftrClass)return 'Clase '+a.cftrClass+' (catálogo)';
+ if(!a.predicted||a.predicted.category==='undetermined')return 'No registrada; no se puede predecir a partir del cambio';
+ return (a.predicted.category==='null'?'Clase I prevista':'No es de clase I (previsto)')+' — '+say(a.predicted.basis).text;
+};
+const euLine=(p:AllelePassport)=>{
+ if(!es.value)return euLabelText(p);
+ const parts:string[]=[];
+ if(p.kalydecoEu)parts.push('Kalydeco en monoterapia');
+ if(p.symkeviEu)parts.push('Symkevi (con F508del)');
+ if(p.alyftrekEu)parts.push('Alyftrek, tabla 4'+(p.alyftrekEu.clinical?' · datos clínicos':p.alyftrekEu.hbe?' · datos clínicos de ETI + HBE':p.alyftrekEu.nonCanonicalSplice?' · extrapolado (splicing)':' · datos in vitro'));
+ return parts.length?parts.join('; '):PASSPORT_ES.notNamedEu;
+};
+const classILine=(p:AllelePassport)=>!es.value?classIText(p):p.classI?(CLASS_I_MEANING_ES[p.classI.meaning]??p.classI.meaning):PASSPORT_ES.notOnList;
+const labLine=(p:AllelePassport)=>!es.value?labText(p):p.lab?(LAB_ES[p.lab.response]??p.lab.response)+' in vitro'+(p.lab.spliceFlag?' (puede afectar al splicing)':''):PASSPORT_ES.notTested;
 const loadFresh=configuredFreshness();
 const fresh=ref<Freshness|null>(null);
 if(loadFresh)void loadFresh().then(m=>{fresh.value=m;}).catch(()=>{});
@@ -68,7 +100,7 @@ const loadAge=configuredAgeCheck();
 const ageYears=ref('');const ageMonths=ref('');
 const ageMonthsTotal=computed(()=>toMonths(ageYears.value,ageMonths.value));
 const ageRows=ref<ReadonlyMap<RegimenId,AgeRow>|null>(null);
-const ageProblem=computed(()=>(ageYears.value.trim()||ageMonths.value.trim())&&ageMonthsTotal.value===null?'Enter whole years (0–120) and months (0–11).':'');
+const ageProblem=computed(()=>(ageYears.value.trim()||ageMonths.value.trim())&&ageMonthsTotal.value===null?L.value.ageProblem:'');
 let ageCtl:AbortController|null=null;let ageTimer:ReturnType<typeof setTimeout>|null=null;
 watch(ageMonthsTotal,m=>{
  if(ageTimer)clearTimeout(ageTimer);ageCtl?.abort();
@@ -100,10 +132,12 @@ onUnmounted(()=>ctl?.abort());
 
 const tone=(l:LabelAnswer)=>l.status==='eligible'?'yes':l.status==='not_eligible'?'no':'maybe';
 const sourceText=(a:AlleleAnswer,k:'cftr2'|'clinvar')=>{
- const v=a[k];if(!v.value)return k==='cftr2'?'Not listed':'Not in ClinVar';
+ const v=a[k];if(!v.value)return k==='cftr2'?P.value.notListed:P.value.notInClinvar;
  return k==='cftr2'?v.value:v.value+(v.stars!==null?' · '+'★'.repeat(v.stars)+'☆'.repeat(Math.max(0,4-v.stars)):'');
 };
-const t6Text=(a:AlleleAnswer)=>a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed';
+const t6Text=(a:AlleleAnswer)=>es.value
+ ?(a.f508del?'F508del (nombrada en la indicación)':a.fdaTable6?`Tabla 6 · ${a.fdaTable6.sublist==='clinical'?'datos clínicos':'datos in vitro'}`:PASSPORT_ES.notListed)
+ :(a.f508del?'F508del (named in the indication)':a.fdaTable6?`Table 6 · ${a.fdaTable6.sublist==='clinical'?'clinical data':'in vitro data'}`:'Not listed');
 // The same answer for the health record: FHIR R4, HL7 Genomics Reporting IG 3.0.0. No patient is included.
 function fhir(){
  if(!answer.value)return;
@@ -118,31 +152,31 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
  <section class="nfq-ga" aria-labelledby="nfq-ga-title" data-testid="genotype-answer">
   <header class="nfq-ga-head">
    <div>
-    <p class="nfq-ga-kicker">{{kicker}}</p>
-    <h2 id="nfq-ga-title">{{answer?answer.alleles[0].legacyName+' / '+answer.alleles[1].legacyName:'Preparing the answer…'}}</h2>
-    <p v-if="answer" class="nfq-ga-note">{{answer.jurisdictionNote}}</p>
-    <p v-if="answer?.phaseNote" class="nfq-ga-phase" data-testid="genotype-phase-note">{{answer.phaseNote}}</p>
+    <p class="nfq-ga-kicker">{{kicker||L.kicker}}</p>
+    <h2 id="nfq-ga-title">{{answer?answer.alleles[0].legacyName+' / '+answer.alleles[1].legacyName:L.preparing}}</h2>
+    <p v-if="answer" class="nfq-ga-note">{{say(answer.jurisdictionNote).text}}<small v-if="!say(answer.jurisdictionNote).complete" class="nfq-ga-orig"> ({{W.original}})</small></p>
+    <p v-if="answer?.phaseNote" class="nfq-ga-phase" data-testid="genotype-phase-note">{{say(answer.phaseNote).text}}<small v-if="!say(answer.phaseNote).complete" class="nfq-ga-orig"> ({{W.original}})</small></p>
     <div v-if="answer&&loadAge" class="nfq-ga-age" data-testid="genotype-age">
-     <span>Age (optional, not stored)</span>
-     <label>Years<input v-model="ageYears" inputmode="numeric" maxlength="3" autocomplete="off" data-testid="genotype-age-years"></label>
-     <label>Months<input v-model="ageMonths" inputmode="numeric" maxlength="2" autocomplete="off" data-testid="genotype-age-months"></label>
+     <span>{{L.age}}</span>
+     <label>{{L.years}}<input v-model="ageYears" inputmode="numeric" maxlength="3" autocomplete="off" data-testid="genotype-age-years"></label>
+     <label>{{L.months}}<input v-model="ageMonths" inputmode="numeric" maxlength="2" autocomplete="off" data-testid="genotype-age-months"></label>
      <small v-if="ageProblem" role="alert">{{ageProblem}}</small>
     </div>
    </div>
    <div v-if="answer" class="nfq-ga-exports">
-    <button type="button" class="nfq-ga-fhir" data-testid="genotype-answer-fhir" title="FHIR R4 · HL7 Genomics Reporting 3.0.0, for the health record" @click="fhir">FHIR · JSON</button>
-    <button type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">{{saved?'MDT report · PDF':'Preview answer · PDF'}}</button>
+    <button type="button" class="nfq-ga-fhir" data-testid="genotype-answer-fhir" :title="L.fhirTitle" @click="fhir">FHIR · JSON</button>
+    <button type="button" class="nfq-ga-pdf" data-testid="genotype-answer-pdf" @click="pdf">{{saved?L.mdtPdf:L.previewPdf}}</button>
    </div>
   </header>
-  <p v-if="state==='loading'" role="status" class="nfq-ga-muted">Applying the label rules…</p>
-  <p v-else-if="state==='error'" role="alert" class="nfq-ga-muted">The genotype answer could not be prepared. <button type="button" class="nfq-ga-link" @click="run">Retry</button></p>
+  <p v-if="state==='loading'" role="status" class="nfq-ga-muted">{{L.loading}}</p>
+  <p v-else-if="state==='error'" role="alert" class="nfq-ga-muted">{{L.failed}} <button type="button" class="nfq-ga-link" @click="run">{{L.retry}}</button></p>
   <template v-else-if="answer">
    <div v-if="answer.alleles.some(a=>a.complex)" class="nfq-ga-complex" role="note" data-testid="genotype-complex">
-    <b>Complex allele</b>
-    <span v-for="(a,i) in answer.alleles" v-show="a.complex" :key="i">Allele {{i+1}} is {{a.complex?.components.join(' + ')}} on the same chromosome<template v-if="a.complex?.nullComponent">, including a change that stops protein production</template>.</span>
-    <span>The labels list some complex alleles by name; one that is not listed is not counted as its parts. Response can differ from that of each variant alone.</span>
+    <b>{{L.complex}}</b>
+    <span v-for="(a,i) in answer.alleles" v-show="a.complex" :key="i"><template v-if="es">El alelo {{i+1}} es {{a.complex?.components.join(' + ')}} en el mismo cromosoma<template v-if="a.complex?.nullComponent">, con un cambio que impide producir proteína</template>.</template><template v-else>Allele {{i+1}} is {{a.complex?.components.join(' + ')}} on the same chromosome<template v-if="a.complex?.nullComponent">, including a change that stops protein production</template>.</template></span>
+    <span>{{es?'Las fichas técnicas nombran algunos alelos complejos; uno que no figura no se cuenta como sus partes. La respuesta puede diferir de la de cada variante por separado.':'The labels list some complex alleles by name; one that is not listed is not counted as its parts. Response can differ from that of each variant alone.'}}</span>
    </div>
-   <div class="nfq-ga-grid" role="table" aria-label="Modulators: one answer per jurisdiction" :data-cols="answer.regimens.some(r=>r.ch)?3:2">
+   <div class="nfq-ga-grid" role="table" :aria-label="L.grid" :data-cols="answer.regimens.some(r=>r.ch)?3:2">
     <div role="row" class="nfq-ga-row head">
      <span role="columnheader">{{W.medicine}}</span>
      <span role="columnheader">{{W.eu}}</span>
@@ -153,7 +187,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
      <span role="cell" class="nfq-ga-drug"><strong>{{REGIMEN_SHORT[r.id]}}</strong><small>{{r.name}} · {{REGIMEN_BRANDS[r.id]}}</small></span>
      <span v-for="{role,l} in cells(r)" :key="role" role="cell" class="nfq-ga-cell" :data-tone="tone(l)">
       <b :data-testid="'status-'+role+'-'+r.id">{{statusText(l)}}</b>
-      <small>{{l.product}} · {{l.ageText}}</small>
+      <small>{{l.product}} · {{ageT(l.ageText)}}</small>
       <span :data-testid="'basis-'+role+'-'+r.id">{{say(l.basis).text}}<small v-if="!say(l.basis).complete" class="nfq-ga-orig"> ({{W.original}})</small></span>
       <em v-if="l.flag">{{say(l.flag).text}}<small v-if="!say(l.flag).complete" class="nfq-ga-orig"> ({{W.original}})</small></em>
       <a :href="l.source" target="_blank" rel="noopener noreferrer">{{W.official}}</a>
@@ -192,7 +226,7 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
 
    <section v-if="safe&&startable(answer).length" class="nfq-ga-safe" aria-labelledby="nfq-ga-safe-title" data-testid="genotype-safe-start">
     <h3 id="nfq-ga-safe-title" class="nfq-ga-h3">{{W.safe}}</h3>
-    <p class="nfq-ga-muted">What each product information asks before and after starting, for the medicines within or close to the EU label. Nothing about the patient is asked or kept.</p>
+    <p class="nfq-ga-muted">{{L.safeIntro}}</p>
     <details v-for="r in startable(answer)" :key="r.id" class="nfq-ga-safe-med" :data-testid="'safe-start-'+r.id">
      <summary><b>{{REGIMEN_SHORT[r.id]}}</b> · {{r.eu.product}}</summary>
      <div v-for="g in grouped(safe.byRegimen.get(r.id)!)" :key="g.title" class="nfq-ga-safe-group">
@@ -211,38 +245,38 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
    <h3 class="nfq-ga-h3">{{W.passport}}</h3>
    <div class="nfq-ga-alleles">
     <article v-for="(a,i) in answer.alleles" :key="i" class="nfq-ga-allele" :data-testid="'genotype-allele-'+(i+1)">
-     <header><small>Allele {{i+1}}</small><RouterLink :to="'/variants/'+a.id">{{a.legacyName}}</RouterLink></header>
+     <header><small>{{P.allele}} {{i+1}}</small><RouterLink :to="'/variants/'+a.id">{{a.legacyName}}</RouterLink></header>
      <p class="nfq-ga-muted">{{[a.proteinName,a.cdnaName].filter(Boolean).join(' · ')||'—'}}</p>
      <dl>
       <div><dt>CFTR2</dt><dd :data-tone="a.cftr2.tone">{{sourceText(a,'cftr2')}}</dd></div>
       <div><dt>ClinVar</dt><dd :data-tone="a.clinvar.tone">{{sourceText(a,'clinvar')}}</dd></div>
-      <div v-if="a.complex"><dt>Structure</dt><dd data-testid="genotype-allele-structure">{{complexText(a)}}</dd></div>
-      <div><dt>Class</dt><dd :data-predicted="!a.cftrClass&&a.predicted?.category!=='undetermined'||undefined" data-testid="genotype-allele-class">{{classText(a)}}</dd></div>
-      <div><dt>FDA ETI list</dt><dd>{{t6Text(a)}}</dd></div>
+      <div v-if="a.complex"><dt>{{P.structure}}</dt><dd data-testid="genotype-allele-structure">{{complexText(a)}}</dd></div>
+      <div><dt>{{P.cls}}</dt><dd :data-predicted="!a.cftrClass&&a.predicted?.category!=='undetermined'||undefined" data-testid="genotype-allele-class">{{classLine(a)}}</dd></div>
+      <div><dt>{{P.fdaList}}</dt><dd>{{t6Text(a)}}</dd></div>
       <template v-if="passports[i]">
-       <div><dt>EU texts</dt><dd data-testid="passport-eu">{{euLabelText(passports[i]!)}}</dd></div>
-       <div><dt>Class I list</dt><dd data-testid="passport-class-i">{{classIText(passports[i]!)}}</dd></div>
-       <div><dt>Lab · vanzacaftor</dt><dd data-testid="passport-lab" :data-lab="passports[i]!.lab?.response">{{labText(passports[i]!)}}</dd></div>
+       <div><dt>{{P.euTexts}}</dt><dd data-testid="passport-eu">{{euLine(passports[i]!)}}</dd></div>
+       <div><dt>{{P.classIList}}</dt><dd data-testid="passport-class-i">{{classILine(passports[i]!)}}</dd></div>
+       <div><dt>{{P.lab}}</dt><dd data-testid="passport-lab" :data-lab="passports[i]!.lab?.response">{{labLine(passports[i]!)}}</dd></div>
       </template>
      </dl>
     </article>
    </div>
 
-   <p v-if="passports[0]&&passports[1]" class="nfq-ga-muted nfq-ga-sources" data-testid="passport-sources">{{PASSPORT_SOURCES}}</p>
+   <p v-if="passports[0]&&passports[1]" class="nfq-ga-muted nfq-ga-sources" data-testid="passport-sources">{{P.sources}}</p>
 
    <h3 class="nfq-ga-h3">{{W.trials}}</h3>
    <ul v-if="reported.length" class="nfq-ga-trials nfq-ga-reported" data-testid="trials-reported">
-    <li v-for="t in reported" :key="t.nctId"><b>{{W.posted}} {{dayText(t.resultsPosted!)}}:</b> <a :href="t.url+'?tab=results'" target="_blank" rel="noopener noreferrer">{{t.nctId}}</a> {{t.title}} <small>names {{t.names.join(', ')}}</small></li>
+    <li v-for="t in reported" :key="t.nctId"><b>{{W.posted}} {{dayText(t.resultsPosted!)}}:</b> <a :href="t.url+'?tab=results'" target="_blank" rel="noopener noreferrer">{{t.nctId}}</a> {{t.title}} <small>{{L.names}} {{t.names.join(', ')}}</small></li>
    </ul>
-   <p v-if="trialState==='loading'" role="status" class="nfq-ga-muted">Searching ClinicalTrials.gov…</p>
-   <p v-else-if="trialState==='error'" class="nfq-ga-muted">ClinicalTrials.gov could not be reached.</p>
+   <p v-if="trialState==='loading'" role="status" class="nfq-ga-muted">{{L.searching}}</p>
+   <p v-else-if="trialState==='error'" class="nfq-ga-muted">{{L.unreachable}}</p>
    <template v-else-if="trials">
-    <p class="nfq-ga-muted">{{trials.openTotal}} open of {{trials.total}} trials naming {{trials.term}}<template v-if="answer.alleles.some(a=>a.f508del)&&!answer.alleles.every(a=>a.f508del)"> (F508del left out: trials enrolling it are the standard modulator programme)</template>. <a :href="trials.searchUrl" target="_blank" rel="noopener noreferrer">Full search</a></p>
+    <p class="nfq-ga-muted"><template v-if="es">{{trials.openTotal}} abiertos de {{trials.total}} ensayos que nombran {{trials.term}}<template v-if="answer.alleles.some(a=>a.f508del)&&!answer.alleles.every(a=>a.f508del)"> (sin F508del: los ensayos que la incluyen son el programa habitual de moduladores)</template>.</template><template v-else>{{trials.openTotal}} open of {{trials.total}} trials naming {{trials.term}}<template v-if="answer.alleles.some(a=>a.f508del)&&!answer.alleles.every(a=>a.f508del)"> (F508del left out: trials enrolling it are the standard modulator programme)</template>.</template> <a :href="trials.searchUrl" target="_blank" rel="noopener noreferrer">{{L.full}}</a></p>
     <ul v-if="trials.trials.length" class="nfq-ga-trials">
      <li v-for="t in trials.trials" :key="t.nctId"><a :href="t.url" target="_blank" rel="noopener noreferrer">{{t.nctId}}</a> {{t.title}} <small>{{TRIAL_STATUS[t.status]??t.status}}{{t.phases.length?' · '+phaseLabel(t.phases):''}}</small></li>
     </ul>
    </template>
-   <p class="nfq-ga-notice" role="note">{{answer.notice}}</p>
+   <p class="nfq-ga-notice" role="note">{{say(answer.notice).text}}<small v-if="!say(answer.notice).complete" class="nfq-ga-orig"> ({{W.original}})</small></p>
   </template>
  </section>
 </template>

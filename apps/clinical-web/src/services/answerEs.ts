@@ -45,6 +45,14 @@ const predicted=(t:string)=>{for(const [re,f] of PREDICTED){const m=t.match(re);
 
 /** One sentence of a basis, with its Spanish template. */
 const SENTENCES:readonly [RegExp,(m:RegExpMatchArray)=>string|null][]=[
+ // Fixed notes of the answer (jurisdiction, phase, notice).
+ [/^In Spain the EU \(EMA\) marketing authorisation applies\.$/,()=>'En España se aplica la autorización de comercialización de la UE (EMA).'],
+ [/^The FDA \(US\) and Swissmedic \(Switzerland\) texts are shown for comparison; each column follows its own authority\.$/,()=>'Los textos de la FDA (EE.UU.) y de Swissmedic (Suiza) se muestran como comparación; cada columna sigue a su propia autoridad.'],
+ [/^The FDA \(US\) text is shown for comparison; each column follows its own authority\.$/,()=>'El texto de la FDA (EE.UU.) se muestra como comparación; cada columna sigue a su propia autoridad.'],
+ [/^The two alleles are assumed to be on different chromosomes \(in trans\)\.$/,()=>'Se asume que los dos alelos están en cromosomas distintos (en trans).'],
+ [/^If phase is not confirmed, or a targeted panel was used, a variant in cis \(for example (\S+) with (\S+)\) may be missed and change the answer\.$/,m=>`Si la fase no está confirmada, o se usó un panel dirigido, puede pasar inadvertida una variante en cis (por ejemplo, ${m[1]} con ${m[2]}) que cambie la respuesta.`],
+ [/^Label rules applied to the catalogue record for clinician and MDT review\.$/,()=>'Reglas de la ficha técnica aplicadas al registro del catálogo, para revisión clínica y del comité multidisciplinar.'],
+ [/^Not a prescription; age, phase \(assumed in trans\) and the full product information must be checked\.$/,()=>'No es una prescripción: deben comprobarse la edad, la fase (se asume en trans) y la ficha técnica completa.'],
  [/^Allele ([12]) is F508del\.$/,m=>`El alelo ${m[1]} es F508del.`],
  [/^Both alleles are F508del\.$/,()=>'Ambos alelos son F508del.'],
  [/^Both alleles are F508del, which is not listed in label Table 3 \(revision (\S+)\)\.$/,m=>`Ambos alelos son F508del, que no figura en la tabla 3 de la ficha técnica de la FDA (revisión ${m[1]}).`],
@@ -145,3 +153,18 @@ export function basisEs(text:string|null|undefined):Rendered{
  const out=sentences(text).map(s=>{for(const [re,f] of SENTENCES){const m=s.match(re);if(m){const r=f(m);if(r)return r;}}complete=false;return s;});
  return Object.freeze({text:out.join(' '),complete});
 }
+
+/** Authorised age as written in each label, in Spanish. Unknown forms are returned unchanged. */
+export function ageTextEs(t:string):string{
+ let m=t.match(/^age (\d+)\+$/);if(m)return `desde ${m[1]} ${m[1]==='1'?'año':'años'}`;
+ m=t.match(/^from (\d+) (month|months|year|years)$/);if(m)return `desde ${m[1]} ${m[2].startsWith('month')?(m[1]==='1'?'mes':'meses'):(m[1]==='1'?'año':'años')}`;
+ m=t.match(/^tablets from (\d+) years( \(.+\))?$/);if(m)return `comprimidos desde ${m[1]} años${m[2]??''}`;
+ m=t.match(/^granules from (\d+) (months|years)( \(.+\))?$/);if(m)return `granulado desde ${m[1]} ${m[2]==='months'?'meses':'años'}${m[3]??''}`;
+ return t;
+}
+/** Evidence-passport wording in Spanish (labels and fixed values). */
+export const PASSPORT_ES=Object.freeze({allele:'Alelo',structure:'Estructura',cls:'Clase',fdaList:'Lista ETI de la FDA',euTexts:'Textos de la UE',classIList:'Lista de clase I',lab:'Laboratorio · vanzacaftor',
+ notListed:'No figura',notInClinvar:'No figura en ClinVar',notNamedEu:'No figura en los textos de la UE disponibles',notOnList:'No figura en la lista',notTested:'No estudiada',
+ sources:'UE: ficha técnica de la EMA (Kalydeco y Symkevi, sección 4.1; Alyftrek, sección 5.1, tabla 4), consultada el 3 dic 2026. Clase I: Burgel PR et al., eClinicalMedicine 2025;88:103476. Laboratorio: Bihler H et al., J Cyst Fibros 2026, doi:10.1016/j.jcf.2026.08.010 (células FRT, vanzacaftor/tezacaftor/ivacaftor).'});
+export const CLASS_I_MEANING_ES:Readonly<Record<string,string>>=Object.freeze({'True class I (no CFTR protein)':'Clase I verdadera (sin proteína CFTR)','Exceptional class I, probably ETI-responsive':'Clase I excepcional, probablemente con respuesta a ETI'});
+export const LAB_ES:Readonly<Record<string,string>>=Object.freeze({responsive:'Con respuesta',borderline:'Respuesta límite',non_responsive:'Sin respuesta'});

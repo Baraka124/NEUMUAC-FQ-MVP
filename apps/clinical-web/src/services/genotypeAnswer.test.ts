@@ -106,3 +106,20 @@ describe('genotype answer',()=>{
  });
 });
 
+
+describe('Swiss column (live payload, 2026-12-06)',()=>{
+ it('keeps answers whose official source is Swissmedic AIPS',()=>{
+  const ch={flag:null,basis:'Neither allele is F508del or listed in the Swiss product information (Table 7, valid from 1 Jul 2026).',minAge:2,source:'https://www.swissmedicinfo-pro.ch/SearchPage?authnr=67773',status:'not_eligible',product:'Trikafta'};
+  const eu={flag:null,basis:'Allele 1 is class II in the catalogue (not class I).',minAge:2,source:'https://www.ema.europa.eu/en/medicines/human/EPAR/kaftrio',status:'eligible',product:'Kaftrio + Kalydeco'};
+  const us={flag:null,basis:'x',minAge:2,source:'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/212273.pdf',status:'eligible',product:'Trikafta'};
+  const g=decodeGenotypeAnswer({alleles:[{id:637,legacyName:'I1005R'},{id:19,legacyName:'G542X'}],regimens:[{id:'eti',name:'Elexacaftor / tezacaftor / ivacaftor',eu,us,ch,complexEvidence:[]},{id:'alyftrek',name:'Vanzacaftor / tezacaftor / deutivacaftor',eu,us,ch,complexEvidence:[]}],jurisdictionNote:'n',notice:'n',phaseNote:null});
+  expect(g.regimens[0]!.ch?.status).toBe('not_eligible');
+  expect(g.regimens[0]!.ch?.source).toContain('swissmedicinfo-pro.ch');
+ });
+ it('still refuses a source outside the official hosts',()=>{
+  const bad={flag:null,basis:'b',minAge:2,source:'https://example.org/label',status:'eligible',product:'X'};
+  const eu={flag:null,basis:'b',minAge:2,source:'https://www.ema.europa.eu/a',status:'eligible',product:'K'};
+  const g=decodeGenotypeAnswer({alleles:[{id:1,legacyName:'A'},{id:2,legacyName:'B'}],regimens:[{id:'eti',name:'n',eu,us:eu,ch:bad,complexEvidence:[]},{id:'alyftrek',name:'n',eu,us:eu,ch:bad,complexEvidence:[]}],jurisdictionNote:'n',notice:'n',phaseNote:null});
+  expect(g.regimens[0]!.ch).toBeNull();
+ });
+});

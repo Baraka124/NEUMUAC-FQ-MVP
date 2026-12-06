@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {basisEs,GLOSSARY,sentences,STATUS_ES} from './answerEs';
+import {ageTextEs,basisEs,GLOSSARY,sentences,STATUS_ES} from './answerEs';
 
 // Every sentence pattern the answer rules produced over a sample of 723 reference genotypes
 // (4-5 Dec 2026), with real variant names, plus the notes on complex alleles.
@@ -81,4 +81,18 @@ describe('Spanish answer',()=>{
   expect(sentences('Change (p.Leu145His) here. Next c.1521_1523delCTT one.')).toEqual(['Change (p.Leu145His) here.','Next c.1521_1523delCTT one.']);
  });
  it('cites a source for every glossary term',()=>{expect(GLOSSARY.every(g=>g.source.length>10)).toBe(true);});
+});
+
+describe('fixed answer notes and ages in Spanish',()=>{
+ it('renders the live jurisdiction, phase and notice sentences completely',()=>{
+  for(const t of ['In Spain the EU (EMA) marketing authorisation applies. The FDA (US) and Swissmedic (Switzerland) texts are shown for comparison; each column follows its own authority.',
+   'The two alleles are assumed to be on different chromosomes (in trans). If phase is not confirmed, or a targeted panel was used, a variant in cis (for example L467F with F508del) may be missed and change the answer.',
+   'Label rules applied to the catalogue record for clinician and MDT review. Not a prescription; age, phase (assumed in trans) and the full product information must be checked.'])
+   expect(basisEs(t).complete).toBe(true);
+  expect(basisEs('The two alleles are assumed to be on different chromosomes (in trans).').text).toBe('Se asume que los dos alelos están en cromosomas distintos (en trans).');
+ });
+ it('translates the age forms used by the labels',()=>{
+  expect(ageTextEs('age 2+')).toBe('desde 2 años');expect(ageTextEs('age 1+')).toBe('desde 1 año');expect(ageTextEs('from 1 month')).toBe('desde 1 mes');
+  expect(ageTextEs('tablets from 6 years (25 kg)')).toBe('comprimidos desde 6 años (25 kg)');expect(ageTextEs('something new')).toBe('something new');
+ });
 });
