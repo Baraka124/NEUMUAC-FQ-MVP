@@ -4,7 +4,9 @@ import {computed,onMounted,ref,watch} from 'vue';
 import {dateTime,locale,t} from '../i18n';
 import {authController} from '../services/authSession';
 import {researcherRole} from '../services/researchRole';
-import {caseInputProblem,configuredGenotypeCaseClient,GenotypeCaseError,type SavedCaseSummary} from '../services/genotypeCases';
+import {caseInputProblem,configuredGenotypeCaseClient,GenotypeCaseError,type CaseNotice,type SavedCaseSummary} from '../services/genotypeCases';
+import {STATUS_TEXT} from '../services/genotypeAnswer';
+import {basisEs,STATUS_ES} from '../services/answerEs';
 import {REGIMEN_SHORT,type RegimenId} from '../services/genotypeAnswer';
 
 const props=defineProps<{firstId:string|null;secondId:string|null}>();
@@ -15,9 +17,19 @@ const saving=ref(false);const status=ref('');const error=ref('');
 const cases=ref<SavedCaseSummary[]>([]);const listState=ref<'idle'|'loading'|'ready'|'error'>('idle');
 const problem=computed(()=>{const p=caseInputProblem(code.value,note.value);if(!p)return null;return p.startsWith('Case code')?t('gc.codeProblem'):t('gc.noteProblem');});
 
+// Case watch: answers of saved cases that changed after a nightly re-check.
+const notices=ref<CaseNotice[]>([]);
+async function loadNotices(){if(!client||!member.value)return;try{notices.value=await client.notices();}catch{notices.value=[];}}
+async function markSeen(){if(!client||!notices.value.length)return;try{await client.markSeen(notices.value.map(n=>n.id));notices.value=[];}catch{error.value=t('gc.noticeSeenFailed');}}
+const ROLE:Record<string,{en:string;es:string}>={eu:{en:'EU',es:'UE'},us:{en:'US',es:'EE.UU.'},ch:{en:'Switzerland',es:'Suiza'}};
+const es=computed(()=>locale.value==='es');
+const roleText=(r:string)=>es.value?ROLE[r]?.es??r:ROLE[r]?.en??r;
+const statusText=(x:string)=>(es.value?STATUS_ES:STATUS_TEXT)[x as keyof typeof STATUS_TEXT]??x;
+const basisText=(b:string|null)=>b?(es.value?basisEs(b).text:b):'';
+const regimenText=(k:string)=>REGIMEN_SHORT[k as RegimenId]??k;
 async function load(){
  if(!client||!member.value)return;
- listState.value='loading';
+ listState.value='loading';void loadNotices();
  try{cases.value=await client.list();listState.value='ready';}catch{listState.value='error';}
 }
 onMounted(load);
@@ -49,6 +61,21 @@ function euLine(c:SavedCaseSummary):string{
 <template>
  <section v-if="member" class="nfq-gc" aria-labelledby="nfq-gc-title" data-testid="genotype-cases">
   <h2 id="nfq-gc-title">{{t('gc.title')}}</h2>
+  <section v-if="notices.length" class="nfq-gc-notices" aria-labelledby="nfq-gc-notices-title" data-testid="case-notices">
+   <header><h3 id="nfq-gc-notices-title">{{t('gc.noticesTitle',{n:notices.length})}}</h3><button type="button" data-testid="case-notices-seen" @click="markSeen">{{t('gc.noticesSeen')}}</button></header>
+   <p class="nfq-gc-notices-intro">{{t('gc.noticesIntro')}}</p>
+   <article v-for="n in notices" :key="n.id" class="nfq-gc-notice" :data-testid="'case-notice-'+n.id">
+    <p class="nfq-gc-notice-head"><b>{{n.caseCode||t('gc.case',{id:n.caseId})}}</b> · {{n.alleles[0]}} / {{n.alleles[1]}} · <span>{{n.since==='saved'?t('gc.noticeSinceSaved'):t('gc.noticeSinceCheck')}} · {{fmt(n.detectedAt)}}</span></p>
+    <ul>
+     <li v-for="(c,i) in n.changes" :key="i" :data-to="c.to">
+      <b>{{regimenText(c.regimen)}} · {{roleText(c.role)}}</b>: {{statusText(c.from)}} → <strong>{{statusText(c.to)}}</strong>
+      <small v-if="c.basis"> {{basisText(c.basis)}}</small>
+      <a v-if="c.source" :href="c.source" target="_blank" rel="noopener noreferrer">{{t('gc.noticeSource')}}</a>
+     </li>
+    </ul>
+    <router-link :to="{path:'/genotype/report',query:{case:n.caseId}}">{{t('gc.report')}}</router-link>
+   </article>
+  </section>
   <form v-if="firstId&&secondId" class="nfq-gc-form" @submit.prevent="save">
    <label>{{t('gc.code')}} <span>{{t('gc.codeHint')}}</span>
     <input v-model="code" maxlength="24" pattern="[A-Za-z0-9_-]{1,24}" placeholder="e.g. MDT-2026-014" autocomplete="off"></label>
@@ -94,4 +121,14 @@ function euLine(c:SavedCaseSummary):string{
 .nfq-gc-actions a{color:var(--nfq-accent-text)}
 .nfq-gc-actions button{font:inherit;font-size:13px;background:none;border:0;color:var(--nfq-danger);cursor:pointer;padding:0}
 @media(max-width:640px){.nfq-gc-form{grid-template-columns:1fr}.nfq-gc-list li{flex-direction:column;align-items:flex-start}}
+.nfq-gc-notices{border:1px solid var(--nfq-accent,#2979ff);border-radius:12px;padding:14px 16px;margin:10px 0 16px;background:color-mix(in srgb,var(--nfq-accent,#2979ff) 7%,transparent)}
+.nfq-gc-notices header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nfq-gc-notices h3{margin:0;font-size:1rem}
+.nfq-gc-notices-intro{margin:6px 0 10px;font-size:.9rem;opacity:.85}
+.nfq-gc-notice{padding:10px 0;border-top:1px solid var(--nfq-line,#e2e7ee)}
+.nfq-gc-notice-head{margin:0 0 6px}
+.nfq-gc-notice-head span{opacity:.75;font-size:.88rem}
+.nfq-gc-notice ul{margin:0 0 6px;padding-left:18px}
+.nfq-gc-notice li{margin:4px 0}
+.nfq-gc-notice li small{display:block;opacity:.8}
 </style>
