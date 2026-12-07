@@ -2,10 +2,10 @@
 import type {ReadOnlyConfig} from './liveVariants';
 import type {AuthController} from './authSession';
 
-export const ACTIVITY_KINDS=['database','rule','correction','passport','reference','source','alert','literature','helios','setting','access','case','cohort','response'] as const;
+export const ACTIVITY_KINDS=['database','rule','correction','passport','reference','source','alert','literature','helios','setting','access','case','cohort','response','dossier'] as const;
 export type ActivityKind=typeof ACTIVITY_KINDS[number];
 export const ACTIVITY_LABEL:Readonly<Record<ActivityKind,string>>=Object.freeze({database:'Database changes',rule:'Rules',correction:'Corrections',
- passport:'Change passports',reference:'Reference checks',source:'Source checks',alert:'Source alerts',literature:'Literature',helios:'Helios',setting:'Settings',access:'Access',case:'Case watch',cohort:'Clinic view',response:'Response evidence'});
+ passport:'Change passports',reference:'Reference checks',source:'Source checks',alert:'Source alerts',literature:'Literature',helios:'Helios',setting:'Settings',access:'Access',case:'Case watch',cohort:'Clinic view',response:'Response evidence',dossier:'Evidence requests'});
 export interface IssuedDocument{readonly code:string;readonly kind:string;readonly title:string;readonly issuedAt:string;readonly issuedBy:string|null}
 export interface ActivityEvent{readonly at:string;readonly kind:ActivityKind;readonly title:string;readonly detail:string|null;readonly by:string|null}
 export interface AdminActivity{readonly since:string;readonly documents:readonly IssuedDocument[];readonly events:readonly ActivityEvent[]}

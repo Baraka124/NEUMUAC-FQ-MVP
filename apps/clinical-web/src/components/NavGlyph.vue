@@ -72,6 +72,11 @@ defineProps<{name:string}>();
    <rect class="g-fill" x="3.5" y="4" width="17" height="16" rx="3"/>
    <rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.5h17M10 4v16"/>
   </template>
+  <!-- Evidence requests: a dossier folder -->
+  <template v-else-if="name==='/evidence-requests'">
+   <path class="g-fill" d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>
+   <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M8 12.5h8M8 15.5h5"/>
+  </template>
   <!-- Quality and validation: a measured seal -->
   <template v-else-if="name==='/quality'">
    <path class="g-fill" d="M12 2.8l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 19.6l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2Z"/>
