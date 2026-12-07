@@ -67,6 +67,11 @@ defineProps<{name:string}>();
    <circle class="g-fill" cx="12" cy="8" r="4"/>
    <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a7.5 7.5 0 0 1 15 0v1"/>
   </template>
+  <!-- Clinic view: a grid of pairs -->
+  <template v-else-if="name==='/cohort'">
+   <rect class="g-fill" x="3.5" y="4" width="17" height="16" rx="3"/>
+   <rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.5h17M10 4v16"/>
+  </template>
   <!-- Quality and validation: a measured seal -->
   <template v-else-if="name==='/quality'">
    <path class="g-fill" d="M12 2.8l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 19.6l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2Z"/>

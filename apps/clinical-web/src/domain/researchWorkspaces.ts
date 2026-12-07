@@ -15,6 +15,7 @@ export const WORKSPACE_GROUPS:readonly WorkspaceGroup[]=Object.freeze(['clinical
 export const researchWorkspaces:readonly ResearchWorkspace[]=Object.freeze([
   {id:'overview',name:'Home',path:'/workspace',description:'Research entry and available tools',keywords:['home','start','overview'],group:'clinical'},
   {id:'genotype',name:'Modulator answer',path:'/genotype',description:'One or two alleles: what each regulator allows, with the official text behind every line',keywords:['genotype','pair','compare','compound','modulator','eligibility','trikafta','alyftrek','kaftrio'],group:'clinical'},
+  {id:'cohort',name:'Clinic view',path:'/cohort',description:'A unit\'s genotype list answered for every medicine in the EU, the US and Switzerland',keywords:['clinic','unit','cohort','list','pharmacy','batch','planning'],group:'clinical'},
   {id:'variants',name:'Variants',path:'/variants',description:'Live CFTR nomenclature, classification and evidence',keywords:['search','hgvs','class','f508del'],group:'clinical'},
   {id:'quality',name:'Quality & validation',path:'/quality',description:'Measured every night against CFTR2, ClinVar and the official labels',keywords:['quality','validation','accuracy','agreement','benchmark'],group:'evidence'},
   {id:'evidence',name:'Sources & evidence',path:'/evidence',description:'Recorded source links and scientific provenance',keywords:['literature','references','pubmed','sources','curation','evidence'],group:'evidence'},
