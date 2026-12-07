@@ -163,7 +163,7 @@ export function ageTextEs(t:string):string{
  return t;
 }
 /** Evidence-passport wording in Spanish (labels and fixed values). */
-export const PASSPORT_ES=Object.freeze({allele:'Alelo',structure:'Estructura',cls:'Clase',fdaList:'Lista ETI de la FDA',euTexts:'Textos de la UE',classIList:'Lista de clase I',lab:'Laboratorio · vanzacaftor',
+export const PASSPORT_ES=Object.freeze({allele:'Alelo',structure:'Estructura',cls:'Clase',fdaList:'Lista ETI de la FDA',euTexts:'Textos de la UE',classIList:'Lista de clase I',lab:'Laboratorio · vanzacaftor',observed:'Respuesta observada · programa francés',
  notListed:'No figura',notInClinvar:'No figura en ClinVar',notNamedEu:'No figura en los textos de la UE disponibles',notOnList:'No figura en la lista',notTested:'No estudiada',
  sources:'UE: ficha técnica de la EMA (Kalydeco y Symkevi, sección 4.1; Alyftrek, sección 5.1, tabla 4), consultada el 3 dic 2026. Clase I: Burgel PR et al., eClinicalMedicine 2025;88:103476. Laboratorio: Bihler H et al., J Cyst Fibros 2026, doi:10.1016/j.jcf.2026.08.010 (células FRT, vanzacaftor/tezacaftor/ivacaftor).'});
 export const CLASS_I_MEANING_ES:Readonly<Record<string,string>>=Object.freeze({'True class I (no CFTR protein)':'Clase I verdadera (sin proteína CFTR)','Exceptional class I, probably ETI-responsive':'Clase I excepcional, probablemente con respuesta a ETI'});

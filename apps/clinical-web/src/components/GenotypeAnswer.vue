@@ -15,7 +15,7 @@ import {saveBlob} from '../documents/save';
 import {fhirFilename,genotypeAnswerBundle} from '../services/fhir/genomicsExport';
 import {track} from '../services/usage';
 import {ageLine,configuredAgeCheck,toMonths,type AgeRow} from '../services/ageCheck';
-import {classIText,configuredPassport,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
+import {classIText,configuredPassport,euLabelText,labText,observedText,OBSERVED_SOURCE,OBSERVED_SOURCE_ES,PASSPORT_SOURCES,type AllelePassport} from '../services/allelePassport';
 import {configuredEsFinancing,snsLine,type EsFinancing} from '../services/esFinancing';
 import {configuredSafeStart,grouped,TOPIC_LABEL,type SafeStart} from '../services/safeStart';
 import {alleleCausality,configuredRoute,routeReason,type RouteStep} from '../services/rareRoute';
@@ -69,7 +69,7 @@ const L=computed(()=>es.value
    safeIntro:'What each product information asks before and after starting, for the medicines within or close to the EU label. Nothing about the patient is asked or kept.',
    searching:'Searching ClinicalTrials.gov…',unreachable:'ClinicalTrials.gov could not be reached.',full:'Full search',names:'names'});
 const ageT=(t:string)=>es.value?ageTextEs(t):t;
-const P=computed(()=>es.value?PASSPORT_ES:{allele:'Allele',structure:'Structure',cls:'Class',fdaList:'FDA ETI list',euTexts:'EU texts',classIList:'Class I list',lab:'Lab · vanzacaftor',
+const P=computed(()=>es.value?PASSPORT_ES:{allele:'Allele',structure:'Structure',cls:'Class',fdaList:'FDA ETI list',euTexts:'EU texts',classIList:'Class I list',lab:'Lab · vanzacaftor',observed:'Observed response · French programme',
  notListed:'Not listed',notInClinvar:'Not in ClinVar',notNamedEu:'Not named in the EU texts held',notOnList:'Not on the list',notTested:'Not tested in the study',sources:PASSPORT_SOURCES});
 const classLine=(a:AlleleAnswer)=>{
  if(!es.value)return classText(a);
@@ -257,12 +257,13 @@ function pdf(){if(answer.value)openPreview(genotypeAnswerDocument(answer.value,t
        <div><dt>{{P.euTexts}}</dt><dd data-testid="passport-eu">{{euLine(passports[i]!)}}</dd></div>
        <div><dt>{{P.classIList}}</dt><dd data-testid="passport-class-i">{{classILine(passports[i]!)}}</dd></div>
        <div><dt>{{P.lab}}</dt><dd data-testid="passport-lab" :data-lab="passports[i]!.lab?.response">{{labLine(passports[i]!)}}</dd></div>
+       <div v-if="passports[i]!.observed.length"><dt>{{P.observed}}</dt><dd data-testid="passport-observed" :data-observed="passports[i]!.observed[0]?.category">{{observedText(passports[i]!,es?'es':'en')}}</dd></div>
       </template>
      </dl>
     </article>
    </div>
 
-   <p v-if="passports[0]&&passports[1]" class="nfq-ga-muted nfq-ga-sources" data-testid="passport-sources">{{P.sources}}</p>
+   <p v-if="passports[0]&&passports[1]" class="nfq-ga-muted nfq-ga-sources" data-testid="passport-sources">{{P.sources}}<template v-if="passports.some(p=>p?.observed.length)"> {{es?OBSERVED_SOURCE_ES:OBSERVED_SOURCE}}</template></p>
 
    <h3 class="nfq-ga-h3">{{W.trials}}</h3>
    <ul v-if="reported.length" class="nfq-ga-trials nfq-ga-reported" data-testid="trials-reported">
