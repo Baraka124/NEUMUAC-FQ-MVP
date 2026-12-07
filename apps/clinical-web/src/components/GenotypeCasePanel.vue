@@ -121,11 +121,11 @@ function euLine(c:SavedCaseSummary):string{
 .nfq-gc-actions a{color:var(--nfq-accent-text)}
 .nfq-gc-actions button{font:inherit;font-size:13px;background:none;border:0;color:var(--nfq-danger);cursor:pointer;padding:0}
 @media(max-width:640px){.nfq-gc-form{grid-template-columns:1fr}.nfq-gc-list li{flex-direction:column;align-items:flex-start}}
-.nfq-gc-notices{border:1px solid var(--nfq-accent,#2979ff);border-radius:12px;padding:14px 16px;margin:10px 0 16px;background:color-mix(in srgb,var(--nfq-accent,#2979ff) 7%,transparent)}
+.nfq-gc-notices{border:1px solid var(--nfq-accent);border-radius:12px;padding:14px 16px;margin:10px 0 16px;background:color-mix(in srgb,var(--nfq-accent) 7%,transparent)}
 .nfq-gc-notices header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .nfq-gc-notices h3{margin:0;font-size:1rem}
 .nfq-gc-notices-intro{margin:6px 0 10px;font-size:.9rem;opacity:.85}
-.nfq-gc-notice{padding:10px 0;border-top:1px solid var(--nfq-line,#e2e7ee)}
+.nfq-gc-notice{padding:10px 0;border-top:1px solid var(--nfq-line)}
 .nfq-gc-notice-head{margin:0 0 6px}
 .nfq-gc-notice-head span{opacity:.75;font-size:.88rem}
 .nfq-gc-notice ul{margin:0 0 6px;padding-left:18px}
