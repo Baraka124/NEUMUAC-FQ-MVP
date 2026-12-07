@@ -10,7 +10,6 @@ import {configuredEvidenceClient,dossierCsv,dossierDocument,dossierReadme,dossie
  officialText,paperCitation,parseTerms,progressShare,responseText,zip,type Dossier,type Module,type RequestSummary} from '../services/evidenceRequests';
 import {openPreview} from '../documents/preview';
 import {saveBlob} from '../documents/save';
-import {loadPdfAssets,renderPdf} from '../documents/pdf';
 
 const client=configuredEvidenceClient(authController);
 const member=computed(()=>!!client&&authController?.state.phase==='signed-in'&&researcherRole.phase==='verified'&&researcherRole.role!==null);
@@ -101,6 +100,8 @@ async function downloadZip(){
  const d=dossier.value;if(!d)return;exporting.value=true;
  try{
   const enc=new TextEncoder();
+  // The PDF engine is loaded on demand, as for every other export, so the app bundle stays small.
+  const {renderPdf,loadPdfAssets}=await import('../documents/pdf');
   const pdf=await renderPdf(dossierDocument(d),await loadPdfAssets());
   const bytes=zip([{name:base.value+'/dossier.pdf',data:pdf},{name:base.value+'/findings.csv',data:enc.encode(dossierCsv(d))},
    {name:base.value+'/references.ris',data:enc.encode(dossierRis(d))},{name:base.value+'/README.txt',data:enc.encode(dossierReadme(d))}]);
