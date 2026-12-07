@@ -2,6 +2,7 @@
 import {computed,onUnmounted,ref,watch} from 'vue';
 import {RouterLink} from 'vue-router';
 import ContextHelp from '../components/ContextHelp.vue';
+import ResponseEvidenceReview from '../components/ResponseEvidenceReview.vue';
 import {authController} from '../services/authSession';
 import {researcherRole,refreshResearcherRole} from '../services/researchRole';
 import {readConfigFromEnvironment} from '../services/liveVariants';
@@ -138,6 +139,7 @@ function refreshMembership():void{
     <RouterLink to="/reports">Recorded chronology reports <span aria-hidden="true">→</span></RouterLink>
    </div>
   </section>
+  <ResponseEvidenceReview v-if="signedIn&&researcherRole.phase==='verified'&&researcherRole.role==='administrator'"/>
   <p class="nfq-gov-footer-note">Research governance surface only. This workspace does not publish clinical decisions, assign permissions or produce a signed institutional audit.</p>
  </div>
 </template>

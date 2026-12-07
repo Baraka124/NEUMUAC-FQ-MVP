@@ -13,7 +13,7 @@ import type {TrialSearch} from './liveTrials';
 import {STATUS_LABEL as TRIAL_STATUS,phaseLabel} from './liveTrials';
 import {freshnessText,freshnessTextEs,type Freshness} from './sourceFreshness';
 import {basisEs,STATUS_ES} from './answerEs';
-import {classIText,euLabelText,labText,PASSPORT_SOURCES,type AllelePassport} from './allelePassport';
+import {classIText,euLabelText,labText,observedText,OBSERVED_SOURCE,PASSPORT_SOURCES,type AllelePassport} from './allelePassport';
 
 export type LabelStatus='eligible'|'not_eligible'|'undetermined'|'check';
 export interface LabelAnswer{readonly product:string;readonly status:LabelStatus;readonly basis:string;readonly flag:string|null;readonly minAge:number;readonly ageText:string;readonly source:string}
@@ -214,8 +214,9 @@ export function genotypeAnswerDocument(g:GenotypeAnswer,trials:TrialSearch|null,
     [inline('EU texts'),inline(euLabelText(pa)),inline(euLabelText(pb))],
     [inline('FDA Kalydeco Table 3'),inline(pa.kalydecoUs?'Listed':'Not among the names held'),inline(pb.kalydecoUs?'Listed':'Not among the names held')],
     [inline('Class I list (Burgel 2025)'),inline(classIText(pa)),inline(classIText(pb))],
-    [inline('Lab response to vanzacaftor (Bihler 2026)'),inline(labText(pa)),inline(labText(pb))]]},
-   {type:'paragraph',tone:'muted',text:inline(PASSPORT_SOURCES)});
+    [inline('Lab response to vanzacaftor (Bihler 2026)'),inline(labText(pa)),inline(labText(pb))],
+    ...(pa.observed.length||pb.observed.length?[[inline('Observed response (Burgel 2024)'),inline(observedText(pa)??'Not in the reviewed records'),inline(observedText(pb)??'Not in the reviewed records')]]:[])]},
+   {type:'paragraph',tone:'muted',text:inline(PASSPORT_SOURCES+(pa.observed.length||pb.observed.length?' '+OBSERVED_SOURCE:''))});
  }
  if(trials){
   blocks.push({type:'heading',level:2,text:'Clinical trials (ClinicalTrials.gov)'});
